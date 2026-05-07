@@ -20,6 +20,7 @@ openhausakte/
 ├── ACCEPTANCE_CRITERIA.md
 ├── FILEMAP.md
 ├── PROJECT_STATUS.md
+├── VERSION
 │
 ├── app/
 │   ├── public/
@@ -41,6 +42,7 @@ openhausakte/
 │   │   │   ├── Database.php
 │   │   │   ├── View.php
 │   │   │   ├── Auth.php
+│   │   │   ├── AppVersion.php
 │   │   │   ├── Csrf.php
 │   │   │   ├── UploadManager.php
 │   │   │   ├── QrCodeService.php

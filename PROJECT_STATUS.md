@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Raumdokumente, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Raumdokumente, Suche, QR-Links und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -31,6 +31,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 23:12 Europe/Berlin: Workflow "Wartung erledigen" umgesetzt. Aktive Wartungsregeln koennen per geschuetztem Formular erledigt werden; dabei werden `last_done_at` und `next_due_at` aktualisiert, ein Wartungsereignis gespeichert und ein Timeline-Eintrag am Geraet erzeugt.
 
 2026-05-07 23:28 Europe/Berlin: Infrastruktur-Fix fuer HEAD-Requests umgesetzt. HEAD wird zentral wie GET geroutet, der Response-Body wird unterdrueckt, und geschuetzte Routen behalten ihr GET-Verhalten mit Redirect nach `/login`.
+
+2026-05-07 23:42 Europe/Berlin: Versionsanzeige und Tablet-Layout-Fix umgesetzt. Die Fusszeile zeigt vor Login `OpenHausakte v0.1.0-dev` und nach Login zusaetzlich den Build-Hinweis; Login, Dashboard und Formular-Panels wurden fuer Tablet-Breiten sauberer zentriert und verbreitert.
 
 ## Erledigt
 
@@ -70,6 +72,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Geraete-Wartungsregeln mit Intervall, berechneter Faelligkeit, Geraetedetail-Liste und Dashboard-Uebersicht implementiert
 - [x] Wartung als erledigt markieren, Wartungshistorie speichern und Timeline-Ereignis erzeugen implementiert
 - [x] HEAD-Requests fuer GET-Routen ohne Response-Body unterstuetzt
+- [x] sichtbare Versionsanzeige fuer lokale/VPS-Staende implementiert
+- [x] Tablet-Layout fuer Login, Dashboard und Formulare geprueft und angepasst
 
 ## Geänderte Dateien
 
@@ -79,6 +83,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `composer.json`
 - `composer.lock`
 - `DATABASE.md`
+- `VERSION`
 - `docker/php/Dockerfile`
 - `docker/nginx/default.conf`
 - `FILEMAP.md`
@@ -96,6 +101,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Controllers/ObjectController.php`
 - `app/src/Controllers/RoomController.php`
 - `app/src/Core/App.php`
+- `app/src/Core/AppVersion.php`
 - `app/src/Core/Auth.php`
 - `app/src/Core/Controller.php`
 - `app/src/Core/Csrf.php`
@@ -190,6 +196,9 @@ Lokale, nicht zu versionierende Datei:
 - Git wurde im Projektordner initialisiert; `.env` und `vendor/` werden nicht eingecheckt.
 - Phase 1 nutzt jetzt eine bewusst kleine Router-/Controller-Struktur statt eines schweren Frameworks.
 - HEAD-Requests werden in `App` zentral als GET geroutet; der erzeugte Body wird verworfen, damit Statuscode und Header wie bei GET bleiben.
+- Versionsdaten kommen aus `APP_VERSION`, sonst aus `VERSION`; der Build-Hinweis kommt aus `APP_BUILD`, sonst aus dem kurzen Git-Hash, sonst `unbekannt`.
+- Der Build-Hinweis ist nur nach Login sichtbar, damit technische Details nicht unnoetig auf der oeffentlichen Login-Seite stehen.
+- Login bleibt als fokussiertes Panel kompakt; Formulare und Dashboard nutzen auf Tablet-Breiten mehr Platz, ohne die Mobile-First-Kartenstruktur umzubauen.
 - Fehler werden serverseitig in `app/storage/logs/app.log` als JSON-Lines protokolliert; die 500-Seite zeigt keine Stacktraces.
 - Passwortaenderungen bleiben Teil der einfachen lokalen Benutzerverwaltung; es wird keine komplexe Rollen- oder Benutzerverwaltung vorgezogen.
 - `objects` und `rooms` aus `002_create_core_tables.sql` bleiben die Basistabellen; `005_add_rooms_is_active.sql` ergaenzt nur Soft-Delete fuer Raeume.
@@ -562,3 +571,27 @@ Lokale, nicht zu versionierende Datei:
   - Befehl: Login-Seite per GET geladen, Login per POST mit CSRF gegen `/login`, geschuetztes Dashboard aufgerufen, POST `/objects` ohne CSRF getestet
   - Ergebnis: Login-Formular wird per GET ausgeliefert, Login-POST liefert `302 Location: /dashboard`, Dashboard ist danach mit HTTP 200 erreichbar, POST ohne CSRF liefert weiterhin HTTP 403
   - Offene Fehler: keine
+
+- 2026-05-07 23:42 Europe/Berlin
+  - Bereich: Docker-Build und Containerstart
+  - Befehl: `docker compose up -d --build`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen; Web erreichbar auf `http://localhost:8081`
+  - Offene Fehler: keine
+
+- 2026-05-07 23:42 Europe/Berlin
+  - Bereich: PHP-Syntax
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler in App-, Template- und Bin-Dateien, inklusive `AppVersion`
+  - Offene Fehler: keine
+
+- 2026-05-07 23:42 Europe/Berlin
+  - Bereich: Version, Login, CSRF und HEAD-Regression
+  - Befehl: `curl`-Pruefung fuer `/login`, Login-POST mit CSRF, `/dashboard`, POST `/objects` ohne CSRF sowie `curl -I` fuer `/`, `/login` und `/dashboard`
+  - Ergebnis: Login zeigt `OpenHausakte v0.1.0-dev` ohne Build-Hinweis; nach Login zeigt das Layout zusaetzlich `Build ...`; Dashboard liefert HTTP 200; POST ohne CSRF liefert HTTP 403; HEAD-Verhalten bleibt unveraendert korrekt
+  - Offene Fehler: keine
+
+- 2026-05-07 23:42 Europe/Berlin
+  - Bereich: Rendered UI / Tablet-Layout
+  - Befehl: Playwright-Fallback gegen `http://localhost:8081` mit Viewports `375x667`, `768x1024` und `1024x768`; Screenshots unter `/tmp/openhausakte-*.png`
+  - Ergebnis: Login ist mobil und auf Tablet horizontal zentriert; Version ist vor Login sichtbar; Dashboard nutzt auf Tablet 720px Inhaltsbreite, Build-Hinweis ist nach Login vorhanden; keine horizontale Scrollbar; keine relevanten Console-Fehler
+  - Offene Fehler: Browser-Plugin-Node-REPL war in dieser Sitzung nicht als Tool verfuegbar, daher Playwright-Fallback ausserhalb des Repos genutzt

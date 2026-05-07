@@ -33,6 +33,7 @@ Status-Legende:
 - [x] Fehlerseiten 403/404/500 erstellen
 - [x] Logging-Grundlage erstellen
 - [x] HEAD-Requests fuer GET-Routen unterstuetzen
+- [x] sichtbare Versionsanzeige fuer lokale/VPS-Staende ergaenzen
 
 ## Phase 2 – Authentifizierung
 
@@ -141,6 +142,7 @@ Status-Legende:
 - [ ] grundlegenden Service Worker optional implementieren
 - [ ] Kamera-/Dateiupload mobil testen
 - [ ] große Buttons für Schnellaktionen
+- [x] Tablet-Layout fuer Login, Dashboard und Formulare pruefen/anpassen
 - [ ] responsive Tabellen vermeiden oder mobil umbrechen
 - [ ] Offline-Funktion nur vorbereiten, nicht erzwingen
 

@@ -51,6 +51,8 @@ Wichtige Werte liegen in `.env`.
 
 ```env
 APP_PORT=8080
+APP_VERSION=0.1.0-dev
+APP_BUILD=local
 DB_DATABASE=openhausakte
 DB_USERNAME=openhausakte
 DB_PASSWORD=change_me
@@ -61,6 +63,7 @@ UPLOAD_MAX_MB=20
 ```
 
 `.env` darf nicht versioniert werden. Als Vorlage dient `.env.example`.
+`APP_VERSION` und `APP_BUILD` koennen pro Deployment gesetzt werden, damit lokale und VPS-Staende in der Fusszeile unterscheidbar sind.
 
 ## Persistenz
 

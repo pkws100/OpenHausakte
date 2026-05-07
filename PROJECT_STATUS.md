@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Raumdokumente, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt. Raumdokumente, Suche und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -33,6 +33,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 23:28 Europe/Berlin: Infrastruktur-Fix fuer HEAD-Requests umgesetzt. HEAD wird zentral wie GET geroutet, der Response-Body wird unterdrueckt, und geschuetzte Routen behalten ihr GET-Verhalten mit Redirect nach `/login`.
 
 2026-05-07 23:42 Europe/Berlin: Versionsanzeige und Tablet-Layout-Fix umgesetzt. Die Fusszeile zeigt vor Login `OpenHausakte v0.1.0-dev` und nach Login zusaetzlich den Build-Hinweis; Login, Dashboard und Formular-Panels wurden fuer Tablet-Breiten sauberer zentriert und verbreitert.
+
+2026-05-08 00:00 Europe/Berlin: QR-Codes fuer Raeume und Geraete umgesetzt. QR-Links bleiben Login-pflichtig, fuehren auf interne Detail-/Listenrouten, werden lokal als SVG erzeugt und koennen ueber einfache Druckansichten ausgegeben werden. Redirect-Back nach Login fuer sichere interne GET-/HEAD-Ziele wurde ergaenzt.
 
 ## Erledigt
 
@@ -74,6 +76,9 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] HEAD-Requests fuer GET-Routen ohne Response-Body unterstuetzt
 - [x] sichtbare Versionsanzeige fuer lokale/VPS-Staende implementiert
 - [x] Tablet-Layout fuer Login, Dashboard und Formulare geprueft und angepasst
+- [x] geschuetzte QR-Codes fuer Raeume implementiert
+- [x] geschuetzte QR-Codes fuer Geraete implementiert
+- [x] QR-Druckansichten fuer Raeume und Geraete implementiert
 
 ## Geänderte Dateien
 
@@ -99,6 +104,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Controllers/EventController.php`
 - `app/src/Controllers/MaintenanceController.php`
 - `app/src/Controllers/ObjectController.php`
+- `app/src/Controllers/QrController.php`
 - `app/src/Controllers/RoomController.php`
 - `app/src/Core/App.php`
 - `app/src/Core/AppVersion.php`
@@ -108,6 +114,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Core/Database.php`
 - `app/src/Core/Env.php`
 - `app/src/Core/Logger.php`
+- `app/src/Core/QrCodeService.php`
 - `app/src/Core/Router.php`
 - `app/src/Core/Session.php`
 - `app/src/Core/UploadManager.php`
@@ -145,6 +152,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/objects/index.php`
 - `app/templates/objects/show.php`
 - `app/templates/objects/form.php`
+- `app/templates/qr/print.php`
 - `app/templates/rooms/index.php`
 - `app/templates/rooms/form.php`
 - `app/templates/errors/403.php`
@@ -166,10 +174,10 @@ Lokale, nicht zu versionierende Datei:
 
 - [ ] Dashboard um weitere Schnellaktionen, zuletzt geaenderte Geraete und Sucheinstieg erweitern
 - [ ] Objektfoto optional unterstuetzen
-- [ ] Raumfoto, Raumdetailseite und QR-Code fuer Raum umsetzen
-- [ ] Geraetefotos, Geraete-QR-Code und einfache Geraetesuche umsetzen
+- [ ] Raumfoto und separate Raumdetailseite umsetzen
+- [ ] Geraetefotos und einfache Geraetesuche umsetzen
 - [ ] automatische Ereignisse fuer Geraeteanlage, Aenderung und Dokumentupload ergaenzen
-- [ ] Raumdokumente, QR-Links, Suche und PDF-Export umsetzen
+- [ ] Raumdokumente, Suche und PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
 
 ## Bekannte Risiken / Probleme
@@ -179,8 +187,8 @@ Lokale, nicht zu versionierende Datei:
 - Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
 - Geraete-Dokumente sind umgesetzt; Raumdokumente, Foto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
 - Wartungserledigung und Wartungshistorie sind umgesetzt; optionale Foto-/Dokumentanhaenge direkt beim Wartungserledigen bleiben offen.
-- Raumfotos, Raum-QR-Codes und Geraete im Raum sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
-- Geraetefotos, Geraete-QR-Codes und automatische Timeline-Ereignisse sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
+- Raumfotos und eine separate Raumdetailseite bleiben offen; Raum-QR-Codes fuehren im MVP auf die bestehende Geraeteliste des Raums.
+- Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
 
 ## Entscheidungen
@@ -203,10 +211,10 @@ Lokale, nicht zu versionierende Datei:
 - Passwortaenderungen bleiben Teil der einfachen lokalen Benutzerverwaltung; es wird keine komplexe Rollen- oder Benutzerverwaltung vorgezogen.
 - `objects` und `rooms` aus `002_create_core_tables.sql` bleiben die Basistabellen; `005_add_rooms_is_active.sql` ergaenzt nur Soft-Delete fuer Raeume.
 - Objekt- und Raum-Loeschen archiviert Datensaetze statt sie hart zu loeschen. Beim Objektarchivieren werden zugehoerige aktive Raeume ebenfalls archiviert.
-- `rooms.qr_token` wird intern weiter befuellt, aber in diesem Schritt nicht als QR-Code-Funktion angezeigt.
+- `rooms.qr_token` wird fuer geschuetzte interne Raum-QR-Links genutzt; Ziel ist die bestehende Geraeteliste `/assets?room_id=...`.
 - `assets` aus `002_create_core_tables.sql` bleibt die Basistabelle; `006_add_assets_is_active.sql` ergaenzt nur Soft-Delete fuer Geraete.
 - Geraete-Loeschen archiviert Datensaetze statt sie hart zu loeschen und setzt zusaetzlich `status = archived`.
-- `assets.qr_token` wird intern weiter befuellt, aber in diesem Schritt nicht als QR-Code-Funktion angezeigt.
+- `assets.qr_token` wird fuer geschuetzte interne Geraete-QR-Links genutzt; Ziel ist die Geraete-Detailseite `/assets/show?id=...`.
 - `asset_events` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `007_add_asset_events_is_active.sql` ergaenzt nur Soft-Delete fuer manuelle Geraete-Ereignisse.
 - Ereignisse werden in diesem Schritt manuell gepflegt. Automatische Ereignisse bei Geraeteanlage, Dokumentupload oder Wartung bleiben offen.
 - Fuer Ereigniskosten wird nur `cost_amount` verwendet; `cost_currency` bleibt in diesem Schritt leer.
@@ -220,7 +228,9 @@ Lokale, nicht zu versionierende Datei:
 - `maintenance_events` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `010_add_maintenance_events_title.sql` ergaenzt nur den kurzen Titel fuer erledigte Wartungen.
 - Wartungserledigungen werden in einer Transaktion gespeichert: `maintenance_events` wird angelegt, die Wartungsregel neu terminiert und ein `asset_events`-Eintrag mit `event_type = maintenance` erzeugt.
 - `maintenance_events.done_by` und `cost_currency` bleiben in diesem Schritt leer, weil der eingeloggte Benutzer ueber `created_by_user_id` und die Kosten ueber `cost_amount` gespeichert werden.
-- Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine QR-Codes, keine Exporte und keine Wartungsanhaenge um.
+- QR-Codes werden lokal mit `chillerlan/php-qrcode` als SVG erzeugt und nicht als Dateien gespeichert.
+- QR-Links sind keine anonymen Freigabelinks; ohne Login greift der normale Auth-Schutz und sichere interne Ziel-URLs werden nach erfolgreichem Login fortgesetzt.
+- Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine PDF-Exporte, keine NFC-Funktion, keine Etikettendrucker-Integration und keine Wartungsanhaenge um.
 
 ## Testprotokoll
 
@@ -594,4 +604,34 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Rendered UI / Tablet-Layout
   - Befehl: Playwright-Fallback gegen `http://localhost:8081` mit Viewports `375x667`, `768x1024` und `1024x768`; Screenshots unter `/tmp/openhausakte-*.png`
   - Ergebnis: Login ist mobil und auf Tablet horizontal zentriert; Version ist vor Login sichtbar; Dashboard nutzt auf Tablet 720px Inhaltsbreite, Build-Hinweis ist nach Login vorhanden; keine horizontale Scrollbar; keine relevanten Console-Fehler
+  - Offene Fehler: Browser-Plugin-Node-REPL war in dieser Sitzung nicht als Tool verfuegbar, daher Playwright-Fallback ausserhalb des Repos genutzt
+
+- 2026-05-08 00:00 Europe/Berlin
+  - Bereich: Docker-Build und Containerstart
+  - Befehl: `docker compose up -d --build`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen; Web erreichbar auf `http://localhost:8081`
+  - Offene Fehler: keine
+
+- 2026-05-08 00:00 Europe/Berlin
+  - Bereich: PHP-Syntax
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler in App-, Template- und Bin-Dateien, inklusive QR-Controller, QR-Service und QR-Template
+  - Offene Fehler: keine
+
+- 2026-05-08 00:00 Europe/Berlin
+  - Bereich: QR-Flows, Login und Zugriffsschutz
+  - Befehl: Login per `curl` mit CSRF; Raumansicht `/assets?room_id=3`, Geraetedetail `/assets/show?id=2`, Druckansichten `/qr/room/print?id=3` und `/qr/asset/print?id=2`, QR-Token-Routen, ungueltiger Token und POST `/objects` ohne CSRF geprueft
+  - Ergebnis: Login erfolgreich; Raum- und Geraeteseiten zeigen QR-Code-Abschnitte; beide Druckansichten zeigen Titel, SVG-QR-Code, Klartext und Link; eingeloggte QR-Links leiten auf die passende Zielseite; ungueltiger Token liefert HTTP 404; POST ohne CSRF liefert HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-08 00:00 Europe/Berlin
+  - Bereich: QR-Redirect-Back und HEAD-Regression
+  - Befehl: QR-Link ausgeloggt aufgerufen, danach mit derselben Session eingeloggt und Weiterleitung verfolgt; `curl -I http://localhost:8081/`, `/login`, `/dashboard` und `/qr/asset?token=...`
+  - Ergebnis: Ausgeloggter QR-Link leitet nach `/login`; Login leitet danach sicher auf den urspruenglichen internen QR-Link und weiter zur Geraeteseite; HEAD `/`, `/dashboard` und QR-Link leiten nach `/login`, HEAD `/login` liefert HTTP 200
+  - Offene Fehler: keine
+
+- 2026-05-08 00:00 Europe/Berlin
+  - Bereich: Rendered UI / QR-Code-Anzeige
+  - Befehl: Playwright-Screenshot-Fallback mit eingeloggter Storage-State auf `/assets?room_id=3`, `/assets/show?id=2`, `/qr/asset/print?id=2` bei `768x1024` und Raumansicht bei `375x667`
+  - Ergebnis: QR-Bloecke und Druckansicht rendern sichtbar mit SVG; Tablet- und Mobile-Screenshots zeigen keine offensichtliche horizontale Ueberdehnung; Screenshots liegen unter `/tmp/openhausakte-qr-*.png`
   - Offene Fehler: Browser-Plugin-Node-REPL war in dieser Sitzung nicht als Tool verfuegbar, daher Playwright-Fallback ausserhalb des Repos genutzt

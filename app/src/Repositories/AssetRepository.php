@@ -48,6 +48,31 @@ final class AssetRepository
         return $asset ?: null;
     }
 
+    public function findByQrTokenForUser(string $token, array $user): ?array
+    {
+        $sql = 'SELECT a.*, c.name AS category_name, r.name AS room_name, r.object_id,
+                o.name AS object_name, o.owner_user_id
+            FROM assets a
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            LEFT JOIN asset_categories c ON c.id = a.category_id
+            WHERE a.qr_token = :qr_token AND a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1';
+        $params = ['qr_token' => $token];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' AND o.owner_user_id = :owner_user_id';
+            $params['owner_user_id'] = (int) $user['id'];
+        }
+
+        $sql .= ' LIMIT 1';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+        $asset = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $asset ?: null;
+    }
+
     public function categories(): array
     {
         $statement = Database::connection()->query(

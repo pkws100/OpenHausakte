@@ -360,6 +360,56 @@ textarea {
     font-weight: 700;
 }
 
+.qr-panel {
+    display: grid;
+    gap: 16px;
+    align-items: center;
+}
+
+.qr-code-frame {
+    width: min(100%, 220px);
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.qr-code-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.qr-code-frame-large {
+    width: min(100%, 320px);
+    margin-inline: auto;
+}
+
+.qr-link-text {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f7f9f7;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+.qr-print-page {
+    width: min(100%, 640px);
+}
+
+.qr-print-card {
+    justify-items: center;
+    text-align: center;
+}
+
+.qr-print-actions {
+    justify-content: center;
+}
+
 .form-grid {
     display: grid;
     gap: 16px;
@@ -433,5 +483,36 @@ dd {
 
     .form-grid {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .qr-panel {
+        grid-template-columns: auto 1fr;
+    }
+}
+
+@media print {
+    body,
+    .app-main {
+        background: #ffffff;
+    }
+
+    .app-header,
+    .app-footer,
+    .flash,
+    .qr-print-actions {
+        display: none !important;
+    }
+
+    .app-main {
+        padding: 0;
+    }
+
+    .content-block.qr-print-card {
+        border: 0;
+        box-shadow: none;
+    }
+
+    .qr-print-page {
+        width: 100%;
     }
 }

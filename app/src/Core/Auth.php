@@ -83,10 +83,49 @@ final class Auth
         $user = self::user();
 
         if ($user === null) {
+            self::rememberIntendedUrl();
             header('Location: /login');
             exit;
         }
 
         return $user;
+    }
+
+    public static function consumeIntendedUrl(): ?string
+    {
+        $url = $_SESSION['intended_url'] ?? null;
+        unset($_SESSION['intended_url']);
+
+        if (!is_string($url) || !self::isSafeRelativeUrl($url)) {
+            return null;
+        }
+
+        return $url;
+    }
+
+    private static function rememberIntendedUrl(): void
+    {
+        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+        if (!in_array($method, ['GET', 'HEAD'], true)) {
+            return;
+        }
+
+        $url = $_SERVER['REQUEST_URI'] ?? '/';
+
+        if (!self::isSafeRelativeUrl($url) || str_starts_with($url, '/login')) {
+            return;
+        }
+
+        $_SESSION['intended_url'] = $url;
+    }
+
+    private static function isSafeRelativeUrl(string $url): bool
+    {
+        if ($url === '' || !str_starts_with($url, '/') || str_starts_with($url, '//')) {
+            return false;
+        }
+
+        return !preg_match('/[\x00-\x1F\x7F]/', $url);
     }
 }

@@ -74,7 +74,7 @@ Status-Legende:
 - [ ] Raumfoto hochladen
 - [ ] Raum-Detailseite
 - [x] Geräte im Raum anzeigen
-- [ ] QR-Code für Raum erzeugen
+- [x] QR-Code für Raum erzeugen
 - [x] Schnellaktion „Gerät in diesem Raum anlegen“
 
 ## Phase 6 – Geräte / Assets
@@ -88,7 +88,7 @@ Status-Legende:
 - [ ] Hauptfoto hochladen
 - [ ] Typenschildfoto hochladen
 - [x] Geräte-Detailseite erstellen
-- [ ] QR-Code für Gerät erzeugen
+- [x] QR-Code für Gerät erzeugen
 - [x] Geräte-Timeline anzeigen
 - [ ] einfache Suche nach Gerät, Seriennummer, Hersteller, Modell
 

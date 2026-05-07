@@ -14,6 +14,23 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
         <a class="primary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
     </div>
 
+    <div class="content-block qr-section">
+        <div class="section-heading">
+            <h2>Raum-QR-Code</h2>
+            <a class="secondary-button" href="<?= $e($roomQr['printLink']) ?>">Druckansicht</a>
+        </div>
+        <div class="qr-panel">
+            <div class="qr-code-frame" aria-label="QR-Code fuer diesen Raum">
+                <?= $roomQr['svg'] ?>
+            </div>
+            <div>
+                <p><strong><?= $e($room['object_name']) ?> / <?= $e($room['name']) ?></strong></p>
+                <p class="meta-line">Geschuetzter interner Link zur Geraeteliste dieses Raums.</p>
+                <p class="qr-link-text"><?= $e($roomQr['relativeLink']) ?></p>
+            </div>
+        </div>
+    </div>
+
     <?php if ($assets === []): ?>
         <div class="empty-state">
             <strong>Noch keine Geraete</strong>

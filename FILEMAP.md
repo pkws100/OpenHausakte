@@ -57,6 +57,7 @@ openhausakte/
 │   │   │   ├── DocumentController.php
 │   │   │   ├── MaintenanceController.php
 │   │   │   ├── EventController.php
+│   │   │   ├── QrController.php
 │   │   │   ├── SearchController.php
 │   │   │   └── ExportController.php
 │   │   │
@@ -109,6 +110,7 @@ openhausakte/
 │   │   │   └── form.php
 │   │   │
 │   │   ├── assets/
+│   │   │   ├── index.php
 │   │   │   ├── show.php
 │   │   │   ├── form.php
 │   │   │   └── quick_create.php
@@ -124,6 +126,9 @@ openhausakte/
 │   │   │
 │   │   ├── search/
 │   │   │   └── results.php
+│   │   │
+│   │   ├── qr/
+│   │   │   └── print.php
 │   │   │
 │   │   └── errors/
 │   │       ├── 403.php

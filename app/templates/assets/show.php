@@ -56,6 +56,23 @@ $display = static fn (?string $value): string => $value === null || $value === '
         </dl>
     </div>
 
+    <div class="content-block qr-section">
+        <div class="section-heading">
+            <h2>Geraete-QR-Code</h2>
+            <a class="secondary-button" href="<?= $e($assetQr['printLink']) ?>">Druckansicht</a>
+        </div>
+        <div class="qr-panel">
+            <div class="qr-code-frame" aria-label="QR-Code fuer dieses Geraet">
+                <?= $assetQr['svg'] ?>
+            </div>
+            <div>
+                <p><strong><?= $e($asset['object_name']) ?> / <?= $e($asset['room_name']) ?> / <?= $e($asset['name']) ?></strong></p>
+                <p class="meta-line">Geschuetzter interner Link zur Detailseite dieses Geraets.</p>
+                <p class="qr-link-text"><?= $e($assetQr['relativeLink']) ?></p>
+            </div>
+        </div>
+    </div>
+
     <?php if (!empty($asset['condition_note']) || !empty($asset['notes'])): ?>
         <div class="content-block">
             <h2>Notizen</h2>

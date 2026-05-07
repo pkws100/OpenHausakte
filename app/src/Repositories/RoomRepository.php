@@ -45,6 +45,28 @@ final class RoomRepository
         return $room ?: null;
     }
 
+    public function findByQrTokenForUser(string $token, array $user): ?array
+    {
+        $sql = 'SELECT r.*, o.name AS object_name, o.owner_user_id
+            FROM rooms r
+            INNER JOIN objects o ON o.id = r.object_id
+            WHERE r.qr_token = :qr_token AND r.is_active = 1 AND o.is_active = 1';
+        $params = ['qr_token' => $token];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' AND o.owner_user_id = :owner_user_id';
+            $params['owner_user_id'] = (int) $user['id'];
+        }
+
+        $sql .= ' LIMIT 1';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+        $room = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $room ?: null;
+    }
+
     public function create(int $objectId, array $data): int
     {
         $statement = Database::connection()->prepare(

@@ -7,6 +7,7 @@ namespace OpenHausakte\Controllers;
 use OpenHausakte\Core\Auth;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
+use OpenHausakte\Core\QrCodeService;
 use OpenHausakte\Core\Session;
 use OpenHausakte\Repositories\AssetRepository;
 use OpenHausakte\Repositories\DocumentRepository;
@@ -30,7 +31,8 @@ final class AssetController extends Controller
         private readonly DocumentRepository $documents = new DocumentRepository(),
         private readonly EventRepository $events = new EventRepository(),
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
-        private readonly RoomRepository $rooms = new RoomRepository()
+        private readonly RoomRepository $rooms = new RoomRepository(),
+        private readonly QrCodeService $qrCodes = new QrCodeService()
     ) {
     }
 
@@ -48,6 +50,7 @@ final class AssetController extends Controller
             'title' => 'Geraete',
             'room' => $room,
             'assets' => $this->assets->allForRoom((int) $room['id']),
+            'roomQr' => $this->qrData('/qr/room?token=' . rawurlencode((string) $room['qr_token']), '/qr/room/print?id=' . (int) $room['id']),
             'statusLabels' => self::STATUS_LABELS,
         ]);
     }
@@ -73,6 +76,7 @@ final class AssetController extends Controller
             'events' => $this->events->allForAsset((int) $asset['id']),
             'eventTypeLabels' => EventController::EVENT_TYPE_LABELS,
             'statusLabels' => self::STATUS_LABELS,
+            'assetQr' => $this->qrData('/qr/asset?token=' . rawurlencode((string) $asset['qr_token']), '/qr/asset/print?id=' . (int) $asset['id']),
         ]);
     }
 
@@ -208,6 +212,15 @@ final class AssetController extends Controller
     private function assetFromQuery(array $user): ?array
     {
         return $this->assets->findForUser($this->positiveInt($_GET['id'] ?? null), $user);
+    }
+
+    private function qrData(string $relativeLink, string $printLink): array
+    {
+        return [
+            'relativeLink' => $relativeLink,
+            'printLink' => $printLink,
+            'svg' => $this->qrCodes->svg($this->qrCodes->absoluteUrl($relativeLink)),
+        ];
     }
 
     private function assetData(): array

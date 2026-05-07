@@ -11,6 +11,7 @@ use OpenHausakte\Controllers\DocumentController;
 use OpenHausakte\Controllers\EventController;
 use OpenHausakte\Controllers\MaintenanceController;
 use OpenHausakte\Controllers\ObjectController;
+use OpenHausakte\Controllers\QrController;
 use OpenHausakte\Controllers\RoomController;
 use OpenHausakte\Core\App;
 use OpenHausakte\Core\Auth;
@@ -24,6 +25,7 @@ $documentController = new DocumentController();
 $eventController = new EventController();
 $maintenanceController = new MaintenanceController();
 $objectController = new ObjectController();
+$qrController = new QrController();
 $roomController = new RoomController();
 
 $router->get('/', static function (): void {
@@ -77,5 +79,9 @@ $router->post('/maintenance-rules/update', [$maintenanceController, 'update']);
 $router->get('/maintenance-rules/complete', [$maintenanceController, 'completeForm']);
 $router->post('/maintenance-rules/complete', [$maintenanceController, 'complete']);
 $router->post('/maintenance-rules/delete', [$maintenanceController, 'delete']);
+$router->get('/qr/room', [$qrController, 'roomRedirect']);
+$router->get('/qr/asset', [$qrController, 'assetRedirect']);
+$router->get('/qr/room/print', [$qrController, 'roomPrint']);
+$router->get('/qr/asset/print', [$qrController, 'assetPrint']);
 
 (new App($router))->run();

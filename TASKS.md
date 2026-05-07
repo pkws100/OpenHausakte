@@ -1,0 +1,154 @@
+# TASKS.md – Entwicklungsplan OpenHausakte
+
+Diese Datei wird von Codex fortlaufend gepflegt.
+
+Status-Legende:
+
+- `[ ]` offen
+- `[~]` in Arbeit
+- `[x]` erledigt
+- `[!]` blockiert/Problem
+
+## Phase 0 – Projektinitialisierung
+
+- [x] Projektstruktur gemäß `FILEMAP.md` anlegen
+- [x] `docker-compose.yml` erstellen
+- [x] `.env.example` erstellen
+- [x] PHP-Container konfigurieren
+- [x] Nginx-Container konfigurieren
+- [x] MariaDB-Container konfigurieren
+- [x] Composer initialisieren
+- [x] README mit Installationsschritten ergänzen
+- [x] Projekt lokal per Docker starten
+
+## Phase 1 – Grundsystem
+
+- [x] Datenbankverbindung implementieren
+- [x] Migrationssystem implementieren
+- [x] Basistabellen anlegen
+- [x] Admin-Seed oder Setup-Assistent erstellen
+- [x] Routing-Grundstruktur erstellen
+- [ ] BaseController oder ähnliche Grundklasse erstellen
+- [x] Template-Layout erstellen
+- [ ] Fehlerseiten 403/404/500 erstellen
+- [ ] Logging-Grundlage erstellen
+
+## Phase 2 – Authentifizierung
+
+- [x] Login-Seite erstellen
+- [x] Logout implementieren
+- [x] Passwort-Hashing mit `password_hash()` implementieren
+- [x] Session-Schutz implementieren
+- [x] CSRF-Schutz implementieren
+- [x] geschützte Routen absichern
+- [x] Admin-Benutzer anlegen
+- [ ] Passwortänderung für eingeloggten Benutzer implementieren
+
+## Phase 3 – Dashboard
+
+- [ ] Mobile-First-Dashboard erstellen
+- [ ] Schnellaktionen anzeigen
+- [ ] fällige Wartungen anzeigen
+- [ ] demnächst fällige Wartungen anzeigen
+- [ ] zuletzt geänderte Geräte anzeigen
+- [ ] Sucheinstieg anzeigen
+
+## Phase 4 – Objekte
+
+- [ ] Objektliste erstellen
+- [ ] Objekt anlegen
+- [ ] Objekt bearbeiten
+- [ ] Objekt deaktivieren/löschen
+- [ ] Objekt-Detailseite erstellen
+- [ ] Objektfoto optional unterstützen
+- [ ] Räume eines Objekts anzeigen
+
+## Phase 5 – Räume
+
+- [ ] Raumliste je Objekt
+- [ ] Raum anlegen
+- [ ] Raum bearbeiten
+- [ ] Raumfoto hochladen
+- [ ] Raum-Detailseite
+- [ ] Geräte im Raum anzeigen
+- [ ] QR-Code für Raum erzeugen
+- [ ] Schnellaktion „Gerät in diesem Raum anlegen“
+
+## Phase 6 – Geräte / Assets
+
+- [ ] Gerät anlegen
+- [ ] Gerät bearbeiten
+- [ ] Gerätstatus verwalten
+- [ ] Hersteller/Modell/Seriennummer speichern
+- [ ] Kaufdatum/Installationsdatum/Garantie speichern
+- [ ] Hauptfoto hochladen
+- [ ] Typenschildfoto hochladen
+- [ ] Geräte-Detailseite erstellen
+- [ ] QR-Code für Gerät erzeugen
+- [ ] Geräte-Timeline anzeigen
+- [ ] einfache Suche nach Gerät, Seriennummer, Hersteller, Modell
+
+## Phase 7 – Dokumente
+
+- [ ] Dokumente pro Gerät hochladen
+- [ ] Dokumente pro Raum hochladen
+- [ ] Dokumenttypen unterstützen
+- [ ] sichere Dateinamen erzeugen
+- [ ] Dateitypen prüfen
+- [ ] Uploadgrößenlimit erzwingen
+- [ ] Dokumentliste anzeigen
+- [ ] Dokument herunterladen/anzeigen
+- [ ] Dokument löschen
+- [ ] Zugriffsschutz für Dokumente sicherstellen
+
+## Phase 8 – Wartungen
+
+- [ ] Wartungsregel pro Gerät anlegen
+- [ ] Intervall in Tagen/Monaten/Jahren speichern
+- [ ] nächste Fälligkeit berechnen
+- [ ] Wartung als erledigt markieren
+- [ ] Wartungsereignis mit Notiz speichern
+- [ ] optional Foto/Dokument zur Wartung hochladen
+- [ ] fällige Wartungen im Dashboard anzeigen
+- [ ] Wartungshistorie im Gerät anzeigen
+
+## Phase 9 – Timeline / Ereignisse
+
+- [ ] Ereignistabelle implementieren
+- [ ] automatische Ereignisse erzeugen bei Erstellung, Änderung, Wartung, Dokumentupload
+- [ ] manuelles Ereignis erfassen
+- [ ] Ereignistypen definieren
+- [ ] Timeline auf Geräte-Detailseite anzeigen
+- [ ] Timeline filterbar machen, falls einfach möglich
+
+## Phase 10 – Export
+
+- [ ] PDF-Export für einzelnes Gerät implementieren
+- [ ] Geräte-PDF enthält Stammdaten, Fotos, Dokumentliste, Wartungen, Timeline
+- [ ] PDF-Export für Raum vorbereiten
+- [ ] ZIP-Export für Gerät vorbereiten oder dokumentieren
+- [ ] keine Fake-Exportbuttons ohne Funktion anzeigen
+
+## Phase 11 – PWA und Smartphone-Komfort
+
+- [ ] Manifest erstellen
+- [ ] App-Icons hinterlegen
+- [ ] grundlegenden Service Worker optional implementieren
+- [ ] Kamera-/Dateiupload mobil testen
+- [ ] große Buttons für Schnellaktionen
+- [ ] responsive Tabellen vermeiden oder mobil umbrechen
+- [ ] Offline-Funktion nur vorbereiten, nicht erzwingen
+
+## Phase 12 – Tests und Qualität
+
+- [ ] `php -l` über alle PHP-Dateien ausführen
+- [ ] einfache PHPUnit-Tests für Kernlogik ergänzen
+- [ ] Migrationen auf leerer DB testen
+- [ ] Docker-Neustart testen
+- [ ] Login/Logout manuell testen
+- [ ] CRUD-Flows manuell testen
+- [ ] Uploads manuell testen
+- [ ] Wartungsberechnung testen
+- [ ] PDF-Export testen
+- [ ] README finalisieren
+- [ ] `ACCEPTANCE_CRITERIA.md` Punkt für Punkt prüfen

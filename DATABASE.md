@@ -1,0 +1,374 @@
+# DATABASE.md – Datenmodell OpenHausakte
+
+## Grundsätze
+
+- MariaDB verwenden
+- UTF-8 / `utf8mb4`
+- alle Tabellen mit `id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY`
+- `created_at`, `updated_at` wo sinnvoll
+- Soft-Delete bevorzugt bei wichtigen Daten
+- keine harten Löschungen für Historien, sofern vermeidbar
+- Prepared Statements verwenden
+- Migrationen versionieren und idempotent ausführbar machen
+
+## Hauptentitäten
+
+### users
+
+Benutzer des Systems.
+
+Felder:
+
+- id
+- email
+- password_hash
+- display_name
+- role
+- is_active
+- last_login_at
+- created_at
+- updated_at
+
+Rollen im MVP:
+
+- admin
+- user
+
+### objects
+
+Ein Objekt ist ein Haus, eine Wohnung, Werkstatt, Büro, Laden oder Kundenobjekt.
+
+Felder:
+
+- id
+- owner_user_id
+- name
+- address_line1
+- address_line2
+- postal_code
+- city
+- country
+- description
+- photo_path
+- is_active
+- created_at
+- updated_at
+
+### rooms
+
+Räume oder Bereiche innerhalb eines Objekts.
+
+Felder:
+
+- id
+- object_id
+- name
+- description
+- photo_path
+- sort_order
+- qr_token
+- created_at
+- updated_at
+
+Beispiele:
+
+- Küche
+- Bad
+- Heizraum
+- Keller
+- Garage
+- PV-Anlage
+- Serverraum
+- Außenbereich
+
+### asset_categories
+
+Kategorien für Geräte/Anlagen.
+
+Felder:
+
+- id
+- name
+- icon
+- description
+- sort_order
+- created_at
+- updated_at
+
+Startkategorien:
+
+- Haushalt
+- Heizung
+- Klima/Lüftung
+- Elektro
+- Netzwerk/IT
+- PV/Energie
+- Sanitär
+- Sicherheit
+- Werkzeug/Maschinen
+- Kassen-/Bürotechnik
+- Sonstiges
+
+### assets
+
+Geräte, Anlagen oder technische Gegenstände.
+
+Felder:
+
+- id
+- room_id
+- category_id
+- name
+- manufacturer
+- model
+- serial_number
+- inventory_number
+- purchase_date
+- install_date
+- warranty_until
+- status
+- condition_note
+- notes
+- main_photo_path
+- nameplate_photo_path
+- qr_token
+- created_at
+- updated_at
+
+Statuswerte im MVP:
+
+- active
+- defective
+- repaired
+- replaced
+- disposed
+- archived
+
+Pflichtfelder im MVP:
+
+- room_id
+- name
+
+Alles andere optional.
+
+### documents
+
+Dokumente und Dateien zu Objekten, Räumen, Geräten oder Wartungen.
+
+Felder:
+
+- id
+- related_type
+- related_id
+- document_type
+- original_filename
+- stored_filename
+- storage_path
+- mime_type
+- file_size
+- checksum_sha256
+- title
+- description
+- uploaded_by_user_id
+- created_at
+- updated_at
+
+related_type:
+
+- object
+- room
+- asset
+- maintenance_event
+- asset_event
+
+document_type:
+
+- invoice
+- receipt
+- warranty
+- manual
+- photo
+- repair_invoice
+- maintenance_report
+- certificate
+- other
+
+### maintenance_rules
+
+Wiederkehrende Wartungsregeln.
+
+Felder:
+
+- id
+- asset_id
+- title
+- description
+- interval_value
+- interval_unit
+- last_done_at
+- next_due_at
+- is_active
+- created_at
+- updated_at
+
+interval_unit:
+
+- days
+- months
+- years
+
+Beispiele:
+
+- Rauchmelder prüfen jährlich
+- Klimaanlage reinigen alle 6 Monate
+- Wasserfilter wechseln alle 6 Monate
+- Heizung warten jährlich
+
+### maintenance_events
+
+Konkrete erledigte Wartungen.
+
+Felder:
+
+- id
+- maintenance_rule_id
+- asset_id
+- done_at
+- done_by
+- cost_amount
+- cost_currency
+- note
+- created_by_user_id
+- created_at
+- updated_at
+
+Nach Erfassung einer Wartung muss `maintenance_rules.last_done_at` und `next_due_at` aktualisiert werden.
+
+### asset_events
+
+Timeline-Ereignisse pro Gerät.
+
+Felder:
+
+- id
+- asset_id
+- event_type
+- event_date
+- title
+- description
+- cost_amount
+- cost_currency
+- created_by_user_id
+- created_at
+- updated_at
+
+event_type:
+
+- created
+- purchased
+- installed
+- document_uploaded
+- maintenance_done
+- defect
+- repaired
+- replaced
+- disposed
+- note
+
+### tags
+
+Freie Tags.
+
+Felder:
+
+- id
+- name
+- color
+- created_at
+- updated_at
+
+### asset_tags
+
+Zuordnung Asset ↔ Tag.
+
+Felder:
+
+- asset_id
+- tag_id
+
+Composite Primary Key:
+
+- asset_id
+- tag_id
+
+### settings
+
+Globale Einstellungen.
+
+Felder:
+
+- id
+- setting_key
+- setting_value
+- created_at
+- updated_at
+
+Mögliche Werte:
+
+- app_name
+- default_timezone
+- upload_max_mb
+- instance_id
+
+## Beziehungen
+
+- users 1:n objects
+- objects 1:n rooms
+- rooms 1:n assets
+- asset_categories 1:n assets
+- assets 1:n maintenance_rules
+- assets 1:n maintenance_events
+- assets 1:n asset_events
+- documents polymorph zu object/room/asset/maintenance_event/asset_event
+- assets n:m tags
+
+## Migrationsvorgabe
+
+Codex soll ein einfaches Migrationssystem bauen:
+
+- Migrationen liegen in `app/database/migrations`
+- Dateinamen z. B. `001_create_users.sql`
+- ausgeführte Migrationen werden in Tabelle `schema_migrations` gespeichert
+- Migrationen dürfen mehrfach gestartet werden, ohne Daten zu zerstören
+- Befehl z. B. `php bin/migrate.php`
+
+## Seed-Daten
+
+Für Entwicklung:
+
+- Admin-User aus `.env`
+- Beispielobjekt optional nur im Dev-Modus
+- Standardkategorien automatisch anlegen
+
+## Indexe
+
+Mindestens:
+
+- users.email UNIQUE
+- objects.owner_user_id
+- rooms.object_id
+- assets.room_id
+- assets.category_id
+- assets.serial_number
+- assets.qr_token UNIQUE
+- rooms.qr_token UNIQUE
+- documents.related_type, documents.related_id
+- maintenance_rules.asset_id
+- maintenance_rules.next_due_at
+- maintenance_events.asset_id
+- asset_events.asset_id
+- asset_events.event_date
+
+## Datenschutz
+
+Dokumente können sensible Daten enthalten. Dokumente dürfen nicht direkt öffentlich aus `/public/uploads` ausgeliefert werden. Zugriff muss über eine geschützte Download-Route erfolgen.

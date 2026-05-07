@@ -1,0 +1,164 @@
+# DOCKER.md – Container-Architektur OpenHausakte
+
+## Ziel
+
+OpenHausakte muss per Docker Compose reproduzierbar gestartet werden können.
+
+## Dienste
+
+### web
+
+Nginx oder Apache.
+
+Bevorzugt:
+
+- Nginx
+- Port 8080 lokal auf Container-Port 80
+- leitet PHP an `php-fpm` weiter
+
+### app
+
+PHP-FPM Container.
+
+Empfohlen:
+
+- PHP 8.3 oder aktuelle stabile PHP-8-Version
+- Composer
+- benötigte Extensions:
+  - pdo_mysql
+  - mbstring
+  - intl optional
+  - gd
+  - zip
+  - fileinfo
+  - session
+  - opcache
+
+### db
+
+MariaDB.
+
+Empfohlen:
+
+- MariaDB 10.11 LTS oder kompatibel
+- eigenes Volume für Daten
+- nicht öffentlich exponieren
+
+## Docker Compose Zielstruktur
+
+Beispiel-Ziel:
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./app:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  app:
+    build:
+      context: ./docker/php
+    volumes:
+      - ./app:/var/www/html
+      - app_storage:/var/www/html/storage
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-openhausakte}
+      MYSQL_USER: ${DB_USERNAME:-openhausakte}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-openhausakte}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
+  app_storage:
+```
+
+Codex soll die finale Datei selbst erzeugen und auf Funktionsfähigkeit prüfen.
+
+## .env.example
+
+Muss enthalten:
+
+```env
+APP_NAME=OpenHausakte
+APP_ENV=dev
+APP_DEBUG=true
+APP_URL=http://localhost:8080
+APP_PORT=8080
+APP_TIMEZONE=Europe/Berlin
+
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=openhausakte
+DB_USERNAME=openhausakte
+DB_PASSWORD=change_me
+DB_ROOT_PASSWORD=change_root_me
+
+ADMIN_EMAIL=admin@example.local
+ADMIN_PASSWORD=change_admin_password
+
+UPLOAD_MAX_MB=20
+```
+
+## Startbefehle
+
+README muss enthalten:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php bin/migrate.php
+docker compose exec app php bin/seed.php
+```
+
+Oder, wenn Composer bereits im Build läuft, entsprechend angepasst.
+
+## Persistenz
+
+Persistente Daten:
+
+- MariaDB-Daten
+- Uploads/Dokumente
+- optional Logs
+
+## Backup-Hinweis
+
+README soll Beispiel enthalten:
+
+```bash
+docker compose exec db mariadb-dump -u openhausakte -p openhausakte > backup.sql
+tar -czf uploads-backup.tar.gz ./app/storage
+```
+
+## Reverse Proxy
+
+MVP muss lokal laufen. Für Produktivbetrieb hinter Reverse Proxy dokumentieren:
+
+- HTTPS erforderlich
+- `APP_URL` korrekt setzen
+- Uploadlimit im Reverse Proxy beachten
+- Datenbank nicht exponieren
+
+## Healthcheck optional
+
+Später sinnvoll:
+
+- Web-Healthcheck
+- DB-Healthcheck
+- App-Healthcheck
+
+Nicht zwingend für MVP.

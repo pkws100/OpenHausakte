@@ -1,0 +1,14 @@
+.env
+/.idea/
+/.vscode/
+/vendor/
+/app/vendor/
+/app/storage/uploads/*
+/app/storage/cache/*
+/app/storage/exports/*
+/app/storage/logs/*
+!/app/storage/uploads/.gitkeep
+!/app/storage/cache/.gitkeep
+!/app/storage/exports/.gitkeep
+!/app/storage/logs/.gitkeep
+.DS_Store

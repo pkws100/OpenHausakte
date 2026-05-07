@@ -13,6 +13,10 @@ services:
     build:
       context: ./docker/php
     working_dir: /var/www/html
+    command: >
+      sh -lc "mkdir -p app/storage/uploads app/storage/cache app/storage/exports app/storage/logs
+      && chown -R www-data:www-data app/storage
+      && php-fpm"
     env_file:
       - .env
     volumes:

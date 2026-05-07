@@ -9,6 +9,7 @@ use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Session;
 use OpenHausakte\Repositories\AssetRepository;
+use OpenHausakte\Repositories\DocumentRepository;
 use OpenHausakte\Repositories\EventRepository;
 use OpenHausakte\Repositories\RoomRepository;
 
@@ -25,6 +26,7 @@ final class AssetController extends Controller
 
     public function __construct(
         private readonly AssetRepository $assets = new AssetRepository(),
+        private readonly DocumentRepository $documents = new DocumentRepository(),
         private readonly EventRepository $events = new EventRepository(),
         private readonly RoomRepository $rooms = new RoomRepository()
     ) {
@@ -61,6 +63,8 @@ final class AssetController extends Controller
         $this->render('assets/show', [
             'title' => $asset['name'],
             'asset' => $asset,
+            'documents' => $this->documents->allForAsset((int) $asset['id']),
+            'documentTypeLabels' => DocumentController::DOCUMENT_TYPE_LABELS,
             'events' => $this->events->allForAsset((int) $asset['id']),
             'eventTypeLabels' => EventController::EVENT_TYPE_LABELS,
             'statusLabels' => self::STATUS_LABELS,

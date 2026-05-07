@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung sowie manuelle Geraete-Ereignisse mit Timeline sind als geschuetzte Mobile-First-Flows umgesetzt. Uploads, Wartungsplanung, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline sowie geschuetzte Geraete-Dokumente mit sicherem Upload/Download sind als Mobile-First-Flows umgesetzt. Raumdokumente, Wartungsplanung, Suche, QR-Links und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -23,6 +23,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 20:11 Europe/Berlin: Geraete-/Asset-Verwaltung umgesetzt. Geraete koennen innerhalb eines aktiven Raums angelegt, gelistet, angezeigt, bearbeitet und per CSRF-geschuetztem POST archiviert werden. `assets.is_active` wurde per idempotenter Migration ergaenzt.
 
 2026-05-07 20:51 Europe/Berlin: Manuelle Geraete-Ereignisse und Timeline umgesetzt. Ereignisse koennen am Geraet angelegt, im Geraetedetail chronologisch angezeigt, bearbeitet und per CSRF-geschuetztem POST archiviert werden. `asset_events.is_active` wurde per idempotenter Migration ergaenzt.
+
+2026-05-07 22:19 Europe/Berlin: Geraete-Dokumentenverwaltung umgesetzt. Dokumente koennen am Geraet hochgeladen, im Geraetedetail gelistet, ueber eine geschuetzte Route angezeigt/heruntergeladen und per CSRF-geschuetztem POST archiviert werden. `documents.asset_id` und `documents.is_active` wurden per idempotenter Migration ergaenzt.
 
 ## Erledigt
 
@@ -58,6 +60,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Geraeteliste je Raum, Geraeteanlage, Geraetebearbeitung und Geraetearchivierung implementiert
 - [x] Geraete-Detailseite mit Stammdaten implementiert
 - [x] manuelle Geraete-Ereignisse und Timeline im Geraetedetail implementiert
+- [x] Geraete-Dokumente mit sicherem Upload, Liste, geschuetztem Download und Archivierung implementiert
 
 ## Geänderte Dateien
 
@@ -76,6 +79,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Controllers/AuthController.php`
 - `app/src/Controllers/AssetController.php`
 - `app/src/Controllers/DashboardController.php`
+- `app/src/Controllers/DocumentController.php`
 - `app/src/Controllers/EventController.php`
 - `app/src/Controllers/ObjectController.php`
 - `app/src/Controllers/RoomController.php`
@@ -88,7 +92,9 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Core/Logger.php`
 - `app/src/Core/Router.php`
 - `app/src/Core/Session.php`
+- `app/src/Core/UploadManager.php`
 - `app/src/Core/View.php`
+- `app/src/Repositories/DocumentRepository.php`
 - `app/src/Repositories/ObjectRepository.php`
 - `app/src/Repositories/RoomRepository.php`
 - `app/src/Repositories/AssetRepository.php`
@@ -100,6 +106,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/database/migrations/005_add_rooms_is_active.sql`
 - `app/database/migrations/006_add_assets_is_active.sql`
 - `app/database/migrations/007_add_asset_events_is_active.sql`
+- `app/database/migrations/008_add_asset_documents_fields.sql`
 - `app/bin/migrate.php`
 - `app/bin/seed.php`
 - `app/bin/healthcheck.php`
@@ -111,6 +118,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/assets/show.php`
 - `app/templates/assets/form.php`
 - `app/templates/asset_events/form.php`
+- `app/templates/documents/form.php`
 - `app/templates/objects/index.php`
 - `app/templates/objects/show.php`
 - `app/templates/objects/form.php`
@@ -138,15 +146,15 @@ Lokale, nicht zu versionierende Datei:
 - [ ] Raumfoto, Raumdetailseite und QR-Code fuer Raum umsetzen
 - [ ] Geraetefotos, Geraete-QR-Code und einfache Geraetesuche umsetzen
 - [ ] automatische Ereignisse fuer Geraeteanlage, Aenderung, Dokumentupload und Wartung ergaenzen
-- [ ] Uploads, Wartungsplanung, QR-Links, Suche und PDF-Export umsetzen
+- [ ] Raumdokumente, Wartungsplanung, QR-Links, Suche und PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
 
 ## Bekannte Risiken / Probleme
 
 - Lokaler Port `8080` war beim Test bereits belegt. Testlauf erfolgte deshalb auf `http://localhost:8081`.
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
-- Upload-, Wartungsplanungs-, Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
-- Upload- und Dokumentensicherheit muessen in den naechsten Schritten zentral und konsequent umgesetzt werden.
+- Wartungsplanungs-, Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
+- Geraete-Dokumente sind umgesetzt; Raumdokumente, Foto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
 - Raumfotos, Raum-QR-Codes und Geraete im Raum sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
 - Geraetefotos, Geraete-QR-Codes und automatische Timeline-Ereignisse sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
@@ -174,6 +182,11 @@ Lokale, nicht zu versionierende Datei:
 - `asset_events` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `007_add_asset_events_is_active.sql` ergaenzt nur Soft-Delete fuer manuelle Geraete-Ereignisse.
 - Ereignisse werden in diesem Schritt manuell gepflegt. Automatische Ereignisse bei Geraeteanlage, Dokumentupload oder Wartung bleiben offen.
 - Fuer Ereigniskosten wird nur `cost_amount` verwendet; `cost_currency` bleibt in diesem Schritt leer.
+- `documents` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `008_add_asset_documents_fields.sql` ergaenzt nur `asset_id`, `is_active`, Index und Foreign Key fuer Geraete-Dokumente.
+- Neue Geraete-Dokumente setzen sowohl `asset_id` als auch die bestehende polymorphe Zuordnung `related_type = asset` und `related_id = asset_id`.
+- Uploads liegen unter `app/storage/uploads/documents/assets/{asset_id}` ausserhalb von `app/public` und werden nur ueber geschuetzte Controller-Routen ausgeliefert.
+- Archivieren von Dokumenten setzt `documents.is_active = 0`; die Datei bleibt physisch erhalten.
+- Das Docker-Compose-App-Startkommando legt Storage-Unterordner im benannten Volume an und setzt die Rechte auf `www-data`, damit PHP-FPM Uploads schreiben kann.
 
 ## Testprotokoll
 
@@ -391,4 +404,40 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Ereignis-CRUD und Timeline
   - Befehl: Testobjekt, Testraum und Testgeraet per `curl` angelegt, Ereignis per `curl` angelegt, im Geraetedetail geprueft, bearbeitet und per POST `/asset-events/delete` archiviert
   - Ergebnis: Anlegen und Bearbeiten liefern Redirect zur Geraete-Detailseite; Timeline zeigt das Ereignis und die Aenderung; Archivierung setzt `asset_events.is_active` auf `0`; Testobjekt, Testraum und Testgeraet wurden danach ebenfalls archiviert
+  - Offene Fehler: keine
+
+- 2026-05-07 22:19 Europe/Berlin
+  - Bereich: Docker-Build, Containerstart und Storage-Rechte
+  - Befehl: `docker compose up -d --build`, danach `docker compose ps` und Pruefung von `app/storage`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen; Web erreichbar auf `http://localhost:8081`; Storage-Unterordner im benannten Volume gehoeren `www-data`
+  - Offene Fehler: keine
+
+- 2026-05-07 22:19 Europe/Berlin
+  - Bereich: Migrationen auf bestehender Datenbank
+  - Befehl: `docker compose exec -T app php app/bin/migrate.php`, danach erneut derselbe Befehl
+  - Ergebnis: `008_add_asset_documents_fields.sql` wurde ausgefuehrt; erneuter Lauf ueberspringt alle acht Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-07 22:19 Europe/Berlin
+  - Bereich: Migrationen auf leerer Testdatenbank
+  - Befehl: temporaere Datenbank `openhausakte_migration_test` erstellt, `DB_DATABASE=openhausakte_migration_test php app/bin/migrate.php` zweimal ausgefuehrt, Testdatenbank danach entfernt
+  - Ergebnis: alle acht Migrationen laufen auf leerer Datenbank; zweiter Lauf ueberspringt alle Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-07 22:19 Europe/Berlin
+  - Bereich: PHP-Syntax
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler in App-, Template- und Bin-Dateien
+  - Offene Fehler: keine
+
+- 2026-05-07 22:19 Europe/Berlin
+  - Bereich: Login, Zugriffsschutz und CSRF
+  - Befehl: Login per `curl` mit CSRF-Cookie gegen `/login`; `/documents/new?asset_id=1` und `/documents/download?id=1` ohne Login; POST `/documents` ohne CSRF
+  - Ergebnis: Login erfolgreich mit `302 Location: /dashboard`; Dokumentenrouten ohne Login leiten nach `/login`; POST ohne CSRF liefert HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-07 22:19 Europe/Berlin
+  - Bereich: Dokumenten-Upload, Download und Archivierung
+  - Befehl: Testobjekt, Testraum und Testgeraet per `curl` angelegt, PNG-Datei hochgeladen, Geraetedetail geprueft, Download geprueft, `.php`-Upload getestet, Dokument per POST `/documents/delete` archiviert
+  - Ergebnis: erlaubter Upload liefert Redirect und erscheint im Geraetedetail; Download liefert HTTP 200 mit `Content-Type: image/png`; verbotener `.php`-Upload erzeugt keinen Dokumenteintrag; Archivierung setzt `documents.is_active` auf `0` und blendet das Dokument aus; Testobjekte wurden danach archiviert
   - Offene Fehler: keine

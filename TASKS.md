@@ -92,16 +92,16 @@ Status-Legende:
 
 ## Phase 7 – Dokumente
 
-- [ ] Dokumente pro Gerät hochladen
+- [x] Dokumente pro Gerät hochladen
 - [ ] Dokumente pro Raum hochladen
-- [ ] Dokumenttypen unterstützen
-- [ ] sichere Dateinamen erzeugen
-- [ ] Dateitypen prüfen
-- [ ] Uploadgrößenlimit erzwingen
-- [ ] Dokumentliste anzeigen
-- [ ] Dokument herunterladen/anzeigen
-- [ ] Dokument löschen
-- [ ] Zugriffsschutz für Dokumente sicherstellen
+- [x] Dokumenttypen unterstützen
+- [x] sichere Dateinamen erzeugen
+- [x] Dateitypen prüfen
+- [x] Uploadgrößenlimit erzwingen
+- [x] Dokumentliste anzeigen
+- [x] Dokument herunterladen/anzeigen
+- [x] Dokument löschen
+- [x] Zugriffsschutz für Dokumente sicherstellen
 
 ## Phase 8 – Wartungen
 

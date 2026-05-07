@@ -70,6 +70,40 @@ $display = static fn (?string $value): string => $value === null || $value === '
 
     <div class="content-block">
         <div class="section-heading">
+            <h2>Dokumente</h2>
+            <a class="primary-button" href="/documents/new?asset_id=<?= (int) $asset['id'] ?>">Dokument hochladen</a>
+        </div>
+
+        <?php if ($documents === []): ?>
+            <div class="empty-state">
+                <strong>Noch keine Dokumente</strong>
+                <p>Lade Belege, Rechnungen, Anleitungen, Garantieunterlagen oder Fotos zu diesem Geraet hoch.</p>
+            </div>
+        <?php else: ?>
+            <div class="card-list">
+                <?php foreach ($documents as $document): ?>
+                    <article class="entity-card">
+                        <div>
+                            <p class="eyebrow"><?= $e($documentTypeLabels[$document['document_type']] ?? $document['document_type']) ?></p>
+                            <h3><?= $e($document['title'] ?: $document['original_filename']) ?></h3>
+                            <p><?= $e($document['original_filename']) ?> · <?= number_format(((int) $document['file_size']) / 1024, 1, ',', '.') ?> KB</p>
+                        </div>
+                        <div class="inline-actions">
+                            <a class="secondary-button" href="/documents/download?id=<?= (int) $document['id'] ?>">Anzeigen</a>
+                            <form method="post" action="/documents/delete">
+                                <?= Csrf::field() ?>
+                                <input type="hidden" name="id" value="<?= (int) $document['id'] ?>">
+                                <button class="danger-button" type="submit">Archivieren</button>
+                            </form>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <div class="content-block">
+        <div class="section-heading">
             <h2>Timeline</h2>
             <a class="primary-button" href="/asset-events/new?asset_id=<?= (int) $asset['id'] ?>">Ereignis anlegen</a>
         </div>

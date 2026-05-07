@@ -28,10 +28,10 @@ Status-Legende:
 - [x] Basistabellen anlegen
 - [x] Admin-Seed oder Setup-Assistent erstellen
 - [x] Routing-Grundstruktur erstellen
-- [ ] BaseController oder ähnliche Grundklasse erstellen
+- [x] BaseController oder ähnliche Grundklasse erstellen
 - [x] Template-Layout erstellen
-- [ ] Fehlerseiten 403/404/500 erstellen
-- [ ] Logging-Grundlage erstellen
+- [x] Fehlerseiten 403/404/500 erstellen
+- [x] Logging-Grundlage erstellen
 
 ## Phase 2 – Authentifizierung
 

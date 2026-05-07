@@ -6,13 +6,15 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed sowie eine minimale echte Login/Logout-Strecke mit CSRF-Schutz sind umgesetzt und getestet. Die fachlichen CRUD-Flows, Uploads, Wartungen, Timeline, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie eine minimale echte Login/Logout-Strecke mit CSRF-Schutz sind umgesetzt und getestet. Die fachlichen CRUD-Flows, Uploads, Wartungen, Timeline, Suche, QR-Links und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
 2026-05-07 19:20 Europe/Berlin: Migrationen, Admin-Seed, Login/Logout, CSRF-Schutz und geschuetztes Dashboard ergaenzt. Migrationen, Seed und Login-Flow wurden im laufenden Docker-Setup getestet.
 
-2026-05-07 19:24 Europe/Berlin: Git-Repository initialisiert und aktueller MVP-Grundstand fuer den ersten Checkpoint vorbereitet. `.env` und generierte Vendor-Dateien bleiben durch `.gitignore` ausgeschlossen.
+2026-05-07 19:24 Europe/Berlin: Git-Repository initialisiert und aktueller MVP-Grundstand als Commit `1b81569` eingecheckt. `.env` und generierte Vendor-Dateien bleiben durch `.gitignore` ausgeschlossen.
+
+2026-05-07 19:32 Europe/Berlin: Grundsystem um kleine App-/Router-/Controller-Struktur, zentrale Fehlerbehandlung, 500-Fehlerseite und JSONL-Logging nach `app/storage/logs/app.log` erweitert.
 
 ## Erledigt
 
@@ -37,7 +39,10 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] CSRF-Schutz fuer Login/Logout implementiert
 - [x] geschuetzte Route `/dashboard` getestet
 - [x] Git-Repository initialisiert
-- [x] aktueller Grundstand fuer Checkpoint vorbereitet
+- [x] aktueller Grundstand als Checkpoint eingecheckt
+- [x] Controller-Grundlage erstellt
+- [x] Fehlerseiten 403/404/500 erstellt
+- [x] Logging-Grundlage erstellt
 
 ## Geänderte Dateien
 
@@ -53,10 +58,16 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/public/assets/js/app.js`
 - `app/public/manifest.json`
 - `app/public/service-worker.js`
+- `app/src/Controllers/AuthController.php`
+- `app/src/Controllers/DashboardController.php`
+- `app/src/Core/App.php`
 - `app/src/Core/Auth.php`
+- `app/src/Core/Controller.php`
 - `app/src/Core/Csrf.php`
 - `app/src/Core/Database.php`
 - `app/src/Core/Env.php`
+- `app/src/Core/Logger.php`
+- `app/src/Core/Router.php`
 - `app/src/Core/Session.php`
 - `app/src/Core/View.php`
 - `app/database/migrations/001_create_users.sql`
@@ -71,6 +82,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/dashboard/index.php`
 - `app/templates/errors/403.php`
 - `app/templates/errors/404.php`
+- `app/templates/errors/500.php`
 - `app/storage/uploads/.gitkeep`
 - `app/storage/cache/.gitkeep`
 - `app/storage/exports/.gitkeep`
@@ -86,8 +98,6 @@ Lokale, nicht zu versionierende Datei:
 ## Offen
 
 - [ ] Passwortaenderung fuer eingeloggten Benutzer implementieren
-- [ ] Fehlerseite 500 ergaenzen
-- [ ] Logging-Grundlage erstellen
 - [ ] Mobile-First-Layout fuer fachliche App-Seiten ausbauen
 - [ ] Dashboard, Objekte, Raeume, Geraete, Uploads, Wartungen, Timeline, QR-Links, Suche und PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
@@ -111,6 +121,8 @@ Lokale, nicht zu versionierende Datei:
 - Migrationen werden in `schema_migrations` protokolliert und beim erneuten Start uebersprungen.
 - Der Admin-Seed liest `ADMIN_EMAIL` und `ADMIN_PASSWORD` aus `.env` und speichert Passwoerter mit `password_hash()`.
 - Git wurde im Projektordner initialisiert; `.env` und `vendor/` werden nicht eingecheckt.
+- Phase 1 nutzt jetzt eine bewusst kleine Router-/Controller-Struktur statt eines schweren Frameworks.
+- Fehler werden serverseitig in `app/storage/logs/app.log` als JSON-Lines protokolliert; die 500-Seite zeigt keine Stacktraces.
 
 ## Testprotokoll
 
@@ -176,6 +188,30 @@ Lokale, nicht zu versionierende Datei:
 
 - 2026-05-07 19:24 Europe/Berlin
   - Bereich: Versionsstand
-  - Befehl: `git init`, anschliessend geplanter Commit des aktuellen Projektstands
-  - Ergebnis: Git-Repository im Projektordner angelegt; `.env` und `vendor/` sind ignoriert
+  - Befehl: `git init`, `git add .`, `git commit -m "Initial OpenHausakte MVP foundation"`
+  - Ergebnis: Git-Repository im Projektordner angelegt; Commit `1b81569` erstellt; `.env` und `vendor/` sind ignoriert
+  - Offene Fehler: keine
+
+- 2026-05-07 19:50 Europe/Berlin
+  - Bereich: Grundsystem, Routing und Fehlerbehandlung
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler in App-, Template- und Bin-Dateien
+  - Offene Fehler: keine
+
+- 2026-05-07 19:50 Europe/Berlin
+  - Bereich: HTTP-Routing
+  - Befehl: `curl -i http://localhost:8081/login`, `curl -i http://localhost:8081/does-not-exist`
+  - Ergebnis: Login-Seite antwortet mit HTTP 200; unbekannte Route antwortet mit HTTP 404 und Fehlerlayout
+  - Offene Fehler: keine
+
+- 2026-05-07 19:50 Europe/Berlin
+  - Bereich: Logging
+  - Befehl: `docker compose exec -T app php -r 'require "vendor/autoload.php"; \OpenHausakte\Core\Logger::info("logging smoke test", ["area" => "phase1"]);'`
+  - Ergebnis: Logeintrag wurde in `app/storage/logs/app.log` geschrieben; Laufzeitlogs sind per `.gitignore` ausgeschlossen
+  - Offene Fehler: keine
+
+- 2026-05-07 19:50 Europe/Berlin
+  - Bereich: Login und geschuetztes Dashboard nach Router-Refactor
+  - Befehl: Login per `curl` mit CSRF-Cookie gegen `/login`, danach Abruf `/dashboard`
+  - Ergebnis: erfolgreicher Login liefert `302 Location: /dashboard`; Dashboard zeigt angemeldeten Admin
   - Offene Fehler: keine

@@ -87,7 +87,7 @@ Status-Legende:
 - [ ] Typenschildfoto hochladen
 - [x] Geräte-Detailseite erstellen
 - [ ] QR-Code für Gerät erzeugen
-- [ ] Geräte-Timeline anzeigen
+- [x] Geräte-Timeline anzeigen
 - [ ] einfache Suche nach Gerät, Seriennummer, Hersteller, Modell
 
 ## Phase 7 – Dokumente
@@ -116,11 +116,13 @@ Status-Legende:
 
 ## Phase 9 – Timeline / Ereignisse
 
-- [ ] Ereignistabelle implementieren
+- [x] Ereignistabelle implementieren
 - [ ] automatische Ereignisse erzeugen bei Erstellung, Änderung, Wartung, Dokumentupload
-- [ ] manuelles Ereignis erfassen
-- [ ] Ereignistypen definieren
-- [ ] Timeline auf Geräte-Detailseite anzeigen
+- [x] manuelles Ereignis erfassen
+- [x] Ereignis bearbeiten
+- [x] Ereignis archivieren/löschen
+- [x] Ereignistypen definieren
+- [x] Timeline auf Geräte-Detailseite anzeigen
 - [ ] Timeline filterbar machen, falls einfach möglich
 
 ## Phase 10 – Export

@@ -68,6 +68,45 @@ $display = static fn (?string $value): string => $value === null || $value === '
         </div>
     <?php endif; ?>
 
+    <div class="content-block">
+        <div class="section-heading">
+            <h2>Timeline</h2>
+            <a class="primary-button" href="/asset-events/new?asset_id=<?= (int) $asset['id'] ?>">Ereignis anlegen</a>
+        </div>
+
+        <?php if ($events === []): ?>
+            <div class="empty-state">
+                <strong>Noch keine Ereignisse</strong>
+                <p>Lege ein Ereignis an, um Kauf, Installation, Defekte, Reparaturen oder Notizen zu dokumentieren.</p>
+            </div>
+        <?php else: ?>
+            <div class="timeline-list">
+                <?php foreach ($events as $event): ?>
+                    <article class="timeline-item">
+                        <div>
+                            <p class="eyebrow"><?= $e($eventTypeLabels[$event['event_type']] ?? $event['event_type']) ?> · <?= $e($event['event_date']) ?></p>
+                            <h3><?= $e($event['title']) ?></h3>
+                            <?php if (!empty($event['description'])): ?>
+                                <p><?= nl2br($e($event['description'])) ?></p>
+                            <?php endif; ?>
+                            <?php if ($event['cost_amount'] !== null): ?>
+                                <p class="meta-line">Kosten: <?= $e((string) $event['cost_amount']) ?></p>
+                            <?php endif; ?>
+                        </div>
+                        <div class="inline-actions">
+                            <a class="secondary-button" href="/asset-events/edit?id=<?= (int) $event['id'] ?>">Bearbeiten</a>
+                            <form method="post" action="/asset-events/delete">
+                                <?= Csrf::field() ?>
+                                <input type="hidden" name="id" value="<?= (int) $event['id'] ?>">
+                                <button class="danger-button" type="submit">Archivieren</button>
+                            </form>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
     <div class="inline-actions">
         <a class="secondary-button" href="/assets?room_id=<?= (int) $asset['room_id'] ?>">Zur Geraeteliste</a>
         <form method="post" action="/assets/delete">

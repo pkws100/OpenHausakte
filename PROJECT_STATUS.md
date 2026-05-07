@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung sind als geschuetzte Mobile-First-CRUD-Flows umgesetzt. Uploads, Wartungen, Timeline, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung sowie manuelle Geraete-Ereignisse mit Timeline sind als geschuetzte Mobile-First-Flows umgesetzt. Uploads, Wartungsplanung, Suche, QR-Links und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -21,6 +21,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 20:03 Europe/Berlin: Objekt- und Raumverwaltung umgesetzt. Objekte und Raeume koennen angelegt, bearbeitet, angezeigt und per CSRF-geschuetztem POST archiviert werden. Raum-Loeschen nutzt eine neue idempotente Migration fuer `rooms.is_active`.
 
 2026-05-07 20:11 Europe/Berlin: Geraete-/Asset-Verwaltung umgesetzt. Geraete koennen innerhalb eines aktiven Raums angelegt, gelistet, angezeigt, bearbeitet und per CSRF-geschuetztem POST archiviert werden. `assets.is_active` wurde per idempotenter Migration ergaenzt.
+
+2026-05-07 20:51 Europe/Berlin: Manuelle Geraete-Ereignisse und Timeline umgesetzt. Ereignisse koennen am Geraet angelegt, im Geraetedetail chronologisch angezeigt, bearbeitet und per CSRF-geschuetztem POST archiviert werden. `asset_events.is_active` wurde per idempotenter Migration ergaenzt.
 
 ## Erledigt
 
@@ -55,6 +57,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Raumliste je Objekt, Raumanlage, Raumbearbeitung und Raumarchivierung implementiert
 - [x] Geraeteliste je Raum, Geraeteanlage, Geraetebearbeitung und Geraetearchivierung implementiert
 - [x] Geraete-Detailseite mit Stammdaten implementiert
+- [x] manuelle Geraete-Ereignisse und Timeline im Geraetedetail implementiert
 
 ## Geänderte Dateien
 
@@ -73,6 +76,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Controllers/AuthController.php`
 - `app/src/Controllers/AssetController.php`
 - `app/src/Controllers/DashboardController.php`
+- `app/src/Controllers/EventController.php`
 - `app/src/Controllers/ObjectController.php`
 - `app/src/Controllers/RoomController.php`
 - `app/src/Core/App.php`
@@ -88,12 +92,14 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Repositories/ObjectRepository.php`
 - `app/src/Repositories/RoomRepository.php`
 - `app/src/Repositories/AssetRepository.php`
+- `app/src/Repositories/EventRepository.php`
 - `app/database/migrations/001_create_users.sql`
 - `app/database/migrations/002_create_core_tables.sql`
 - `app/database/migrations/003_create_documents_maintenance_events.sql`
 - `app/database/migrations/004_create_tags_settings.sql`
 - `app/database/migrations/005_add_rooms_is_active.sql`
 - `app/database/migrations/006_add_assets_is_active.sql`
+- `app/database/migrations/007_add_asset_events_is_active.sql`
 - `app/bin/migrate.php`
 - `app/bin/seed.php`
 - `app/bin/healthcheck.php`
@@ -104,6 +110,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/assets/index.php`
 - `app/templates/assets/show.php`
 - `app/templates/assets/form.php`
+- `app/templates/asset_events/form.php`
 - `app/templates/objects/index.php`
 - `app/templates/objects/show.php`
 - `app/templates/objects/form.php`
@@ -129,18 +136,19 @@ Lokale, nicht zu versionierende Datei:
 - [ ] Dashboard um echte Kennzahlen, Schnellaktionen, Wartungsbereiche und Sucheinstieg erweitern
 - [ ] Objektfoto optional unterstuetzen
 - [ ] Raumfoto, Raumdetailseite und QR-Code fuer Raum umsetzen
-- [ ] Geraetefotos, Geraete-QR-Code, Geraete-Timeline und einfache Geraetesuche umsetzen
-- [ ] Uploads, Wartungen, Timeline, QR-Links, Suche und PDF-Export umsetzen
+- [ ] Geraetefotos, Geraete-QR-Code und einfache Geraetesuche umsetzen
+- [ ] automatische Ereignisse fuer Geraeteanlage, Aenderung, Dokumentupload und Wartung ergaenzen
+- [ ] Uploads, Wartungsplanung, QR-Links, Suche und PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
 
 ## Bekannte Risiken / Probleme
 
 - Lokaler Port `8080` war beim Test bereits belegt. Testlauf erfolgte deshalb auf `http://localhost:8081`.
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
-- Upload-, Wartungs-, Timeline-, Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
+- Upload-, Wartungsplanungs-, Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
 - Upload- und Dokumentensicherheit muessen in den naechsten Schritten zentral und konsequent umgesetzt werden.
 - Raumfotos, Raum-QR-Codes und Geraete im Raum sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
-- Geraetefotos, Geraete-QR-Codes und Geraete-Timeline sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
+- Geraetefotos, Geraete-QR-Codes und automatische Timeline-Ereignisse sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
 
 ## Entscheidungen
@@ -163,6 +171,9 @@ Lokale, nicht zu versionierende Datei:
 - `assets` aus `002_create_core_tables.sql` bleibt die Basistabelle; `006_add_assets_is_active.sql` ergaenzt nur Soft-Delete fuer Geraete.
 - Geraete-Loeschen archiviert Datensaetze statt sie hart zu loeschen und setzt zusaetzlich `status = archived`.
 - `assets.qr_token` wird intern weiter befuellt, aber in diesem Schritt nicht als QR-Code-Funktion angezeigt.
+- `asset_events` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `007_add_asset_events_is_active.sql` ergaenzt nur Soft-Delete fuer manuelle Geraete-Ereignisse.
+- Ereignisse werden in diesem Schritt manuell gepflegt. Automatische Ereignisse bei Geraeteanlage, Dokumentupload oder Wartung bleiben offen.
+- Fuer Ereigniskosten wird nur `cost_amount` verwendet; `cost_currency` bleibt in diesem Schritt leer.
 
 ## Testprotokoll
 
@@ -338,4 +349,46 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Geraete-CRUD
   - Befehl: Testobjekt und Testraum per `curl` angelegt, Geraet per `curl` angelegt, in Geraeteliste und Detailseite geprueft, bearbeitet und per POST `/assets/delete` archiviert
   - Ergebnis: Anlegen und Bearbeiten liefern Redirect zur Detailseite; Liste und Detailseite zeigen das Geraet; Archivierung setzt `assets.is_active` auf `0` und `status` auf `archived`; Testobjekt und Testraum wurden danach ebenfalls archiviert
+  - Offene Fehler: keine
+
+- 2026-05-07 20:51 Europe/Berlin
+  - Bereich: Versionsstand vor Timeline
+  - Befehl: `git add ...`, `git commit -m "Add asset management"`
+  - Ergebnis: Asset-Verwaltung als Commit `53bda6e` gesichert; Arbeitsbaum danach sauber
+  - Offene Fehler: keine
+
+- 2026-05-07 20:51 Europe/Berlin
+  - Bereich: Docker-Build und Containerstart
+  - Befehl: `docker compose up -d --build`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen weiter; Web erreichbar auf `http://localhost:8081`
+  - Offene Fehler: keine
+
+- 2026-05-07 20:51 Europe/Berlin
+  - Bereich: Migrationen auf bestehender Datenbank
+  - Befehl: `docker compose exec -T app php app/bin/migrate.php`, danach erneut derselbe Befehl
+  - Ergebnis: `007_add_asset_events_is_active.sql` wurde ausgefuehrt; erneuter Lauf ueberspringt alle sieben Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-07 20:51 Europe/Berlin
+  - Bereich: Migrationen auf leerer Testdatenbank
+  - Befehl: temporaere Datenbank `openhausakte_migration_test` erstellt, `DB_DATABASE=openhausakte_migration_test php app/bin/migrate.php` zweimal ausgefuehrt, Testdatenbank danach entfernt
+  - Ergebnis: alle sieben Migrationen laufen auf leerer Datenbank; zweiter Lauf ueberspringt alle Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-07 20:51 Europe/Berlin
+  - Bereich: PHP-Syntax
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler in App-, Template- und Bin-Dateien
+  - Offene Fehler: keine
+
+- 2026-05-07 20:51 Europe/Berlin
+  - Bereich: Login, Zugriffsschutz und CSRF
+  - Befehl: Login per `curl` mit CSRF-Cookie gegen `/login`; `/asset-events/new?asset_id=1` ohne Login; POST `/asset-events` ohne CSRF
+  - Ergebnis: Login erfolgreich mit `302 Location: /dashboard`; Timeline-Formular ohne Login leitet nach `/login`; POST ohne CSRF liefert HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-07 20:51 Europe/Berlin
+  - Bereich: Ereignis-CRUD und Timeline
+  - Befehl: Testobjekt, Testraum und Testgeraet per `curl` angelegt, Ereignis per `curl` angelegt, im Geraetedetail geprueft, bearbeitet und per POST `/asset-events/delete` archiviert
+  - Ergebnis: Anlegen und Bearbeiten liefern Redirect zur Geraete-Detailseite; Timeline zeigt das Ereignis und die Aenderung; Archivierung setzt `asset_events.is_active` auf `0`; Testobjekt, Testraum und Testgeraet wurden danach ebenfalls archiviert
   - Offene Fehler: keine

@@ -55,19 +55,20 @@ Status-Legende:
 
 ## Phase 4 – Objekte
 
-- [ ] Objektliste erstellen
-- [ ] Objekt anlegen
-- [ ] Objekt bearbeiten
-- [ ] Objekt deaktivieren/löschen
-- [ ] Objekt-Detailseite erstellen
+- [x] Objektliste erstellen
+- [x] Objekt anlegen
+- [x] Objekt bearbeiten
+- [x] Objekt deaktivieren/löschen
+- [x] Objekt-Detailseite erstellen
 - [ ] Objektfoto optional unterstützen
-- [ ] Räume eines Objekts anzeigen
+- [x] Räume eines Objekts anzeigen
 
 ## Phase 5 – Räume
 
-- [ ] Raumliste je Objekt
-- [ ] Raum anlegen
-- [ ] Raum bearbeiten
+- [x] Raumliste je Objekt
+- [x] Raum anlegen
+- [x] Raum bearbeiten
+- [x] Raum deaktivieren/löschen
 - [ ] Raumfoto hochladen
 - [ ] Raum-Detailseite
 - [ ] Geräte im Raum anzeigen

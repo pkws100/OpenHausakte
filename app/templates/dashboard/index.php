@@ -19,6 +19,8 @@
     </div>
 
     <div class="action-row">
+        <a class="primary-button" href="/objects">Objekte verwalten</a>
+        <a class="secondary-button" href="/objects/new">Objekt anlegen</a>
         <a class="secondary-button" href="/account/password">Passwort aendern</a>
     </div>
 </section>

@@ -20,10 +20,14 @@ $user = Auth::user();
     <header class="app-header">
         <a class="brand" href="/">OpenHausakte</a>
         <?php if ($user !== null): ?>
-            <form method="post" action="/logout">
-                <?= Csrf::field() ?>
-                <button class="link-button" type="submit">Abmelden</button>
-            </form>
+            <nav class="app-nav" aria-label="Hauptnavigation">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/objects">Objekte</a>
+                <form method="post" action="/logout">
+                    <?= Csrf::field() ?>
+                    <button class="link-button" type="submit">Abmelden</button>
+                </form>
+            </nav>
         <?php endif; ?>
     </header>
 

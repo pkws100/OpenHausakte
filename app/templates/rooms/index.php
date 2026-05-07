@@ -1,0 +1,52 @@
+<?php
+
+use OpenHausakte\Core\Csrf;
+
+$e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+?>
+<section class="page-section page-section-wide" aria-labelledby="rooms-title">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Raeume</p>
+            <h1 id="rooms-title"><?= $e($object['name']) ?></h1>
+            <p class="lead">Raeume und Bereiche dieses Objekts.</p>
+        </div>
+        <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
+    </div>
+
+    <?php if ($rooms === []): ?>
+        <div class="empty-state">
+            <strong>Noch keine Raeume</strong>
+            <p>Lege den ersten Raum fuer dieses Objekt an.</p>
+        </div>
+    <?php else: ?>
+        <div class="card-list">
+            <?php foreach ($rooms as $room): ?>
+                <article class="entity-card">
+                    <div>
+                        <h2><?= $e($room['name']) ?></h2>
+                        <p><?= $e($room['description'] ?? '') ?: 'Keine Beschreibung hinterlegt' ?></p>
+                    </div>
+                    <dl class="compact-meta">
+                        <div>
+                            <dt>Sortierung</dt>
+                            <dd><?= (int) $room['sort_order'] ?></dd>
+                        </div>
+                    </dl>
+                    <div class="inline-actions">
+                        <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
+                        <form method="post" action="/rooms/delete">
+                            <?= Csrf::field() ?>
+                            <input type="hidden" name="id" value="<?= (int) $room['id'] ?>">
+                            <button class="danger-button" type="submit">Archivieren</button>
+                        </form>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <div class="action-row">
+        <a class="secondary-button" href="/objects/show?id=<?= (int) $object['id'] ?>">Zurueck zum Objekt</a>
+    </div>
+</section>

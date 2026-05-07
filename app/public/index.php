@@ -6,6 +6,8 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 use OpenHausakte\Controllers\AuthController;
 use OpenHausakte\Controllers\DashboardController;
+use OpenHausakte\Controllers\ObjectController;
+use OpenHausakte\Controllers\RoomController;
 use OpenHausakte\Core\App;
 use OpenHausakte\Core\Auth;
 use OpenHausakte\Core\Router;
@@ -13,6 +15,8 @@ use OpenHausakte\Core\Router;
 $router = new Router();
 $authController = new AuthController();
 $dashboardController = new DashboardController();
+$objectController = new ObjectController();
+$roomController = new RoomController();
 
 $router->get('/', static function (): void {
     if (Auth::user() === null) {
@@ -29,5 +33,18 @@ $router->post('/logout', [$authController, 'logout']);
 $router->get('/account/password', [$authController, 'showPasswordForm']);
 $router->post('/account/password', [$authController, 'changePassword']);
 $router->get('/dashboard', [$dashboardController, 'index']);
+$router->get('/objects', [$objectController, 'index']);
+$router->get('/objects/show', [$objectController, 'show']);
+$router->get('/objects/new', [$objectController, 'createForm']);
+$router->post('/objects', [$objectController, 'create']);
+$router->get('/objects/edit', [$objectController, 'editForm']);
+$router->post('/objects/update', [$objectController, 'update']);
+$router->post('/objects/delete', [$objectController, 'delete']);
+$router->get('/rooms', [$roomController, 'index']);
+$router->get('/rooms/new', [$roomController, 'createForm']);
+$router->post('/rooms', [$roomController, 'create']);
+$router->get('/rooms/edit', [$roomController, 'editForm']);
+$router->post('/rooms/update', [$roomController, 'update']);
+$router->post('/rooms/delete', [$roomController, 'delete']);
 
 (new App($router))->run();

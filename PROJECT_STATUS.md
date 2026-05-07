@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Die fachlichen CRUD-Flows, Uploads, Wartungen, Timeline, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt- und Raumverwaltung sind als geschuetzte Mobile-First-CRUD-Flows umgesetzt. Geraete, Uploads, Wartungen, Timeline, Suche, QR-Links und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -17,6 +17,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 19:32 Europe/Berlin: Grundsystem um kleine App-/Router-/Controller-Struktur, zentrale Fehlerbehandlung, 500-Fehlerseite und JSONL-Logging nach `app/storage/logs/app.log` erweitert.
 
 2026-05-07 19:58 Europe/Berlin: Passwortaenderung fuer eingeloggte Benutzer mit CSRF-Schutz, aktueller Passwortpruefung, Mindestlaenge und `password_hash()` umgesetzt.
+
+2026-05-07 20:03 Europe/Berlin: Objekt- und Raumverwaltung umgesetzt. Objekte und Raeume koennen angelegt, bearbeitet, angezeigt und per CSRF-geschuetztem POST archiviert werden. Raum-Loeschen nutzt eine neue idempotente Migration fuer `rooms.is_active`.
 
 ## Erledigt
 
@@ -46,6 +48,9 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Fehlerseiten 403/404/500 erstellt
 - [x] Logging-Grundlage erstellt
 - [x] Passwortaenderung fuer eingeloggten Benutzer implementiert
+- [x] Objektliste, Objektanlage, Objektbearbeitung und Objektarchivierung implementiert
+- [x] Objekt-Detailseite mit aktiven Raeumen implementiert
+- [x] Raumliste je Objekt, Raumanlage, Raumbearbeitung und Raumarchivierung implementiert
 
 ## Geänderte Dateien
 
@@ -63,6 +68,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/public/service-worker.js`
 - `app/src/Controllers/AuthController.php`
 - `app/src/Controllers/DashboardController.php`
+- `app/src/Controllers/ObjectController.php`
+- `app/src/Controllers/RoomController.php`
 - `app/src/Core/App.php`
 - `app/src/Core/Auth.php`
 - `app/src/Core/Controller.php`
@@ -73,10 +80,13 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Core/Router.php`
 - `app/src/Core/Session.php`
 - `app/src/Core/View.php`
+- `app/src/Repositories/ObjectRepository.php`
+- `app/src/Repositories/RoomRepository.php`
 - `app/database/migrations/001_create_users.sql`
 - `app/database/migrations/002_create_core_tables.sql`
 - `app/database/migrations/003_create_documents_maintenance_events.sql`
 - `app/database/migrations/004_create_tags_settings.sql`
+- `app/database/migrations/005_add_rooms_is_active.sql`
 - `app/bin/migrate.php`
 - `app/bin/seed.php`
 - `app/bin/healthcheck.php`
@@ -84,6 +94,11 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/auth/password.php`
 - `app/templates/auth/login.php`
 - `app/templates/dashboard/index.php`
+- `app/templates/objects/index.php`
+- `app/templates/objects/show.php`
+- `app/templates/objects/form.php`
+- `app/templates/rooms/index.php`
+- `app/templates/rooms/form.php`
 - `app/templates/errors/403.php`
 - `app/templates/errors/404.php`
 - `app/templates/errors/500.php`
@@ -101,16 +116,19 @@ Lokale, nicht zu versionierende Datei:
 
 ## Offen
 
-- [ ] Mobile-First-Layout fuer fachliche App-Seiten ausbauen
-- [ ] Dashboard, Objekte, Raeume, Geraete, Uploads, Wartungen, Timeline, QR-Links, Suche und PDF-Export umsetzen
+- [ ] Dashboard um echte Kennzahlen, Schnellaktionen, Wartungsbereiche und Sucheinstieg erweitern
+- [ ] Objektfoto optional unterstuetzen
+- [ ] Raumfoto, Raumdetailseite, Geraeteanzeige im Raum und QR-Code fuer Raum umsetzen
+- [ ] Geraete, Uploads, Wartungen, Timeline, QR-Links, Suche und PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
 
 ## Bekannte Risiken / Probleme
 
 - Lokaler Port `8080` war beim Test bereits belegt. Testlauf erfolgte deshalb auf `http://localhost:8081`.
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
-- Fachliche CRUD-Flows und Uploads sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
+- Geraete-, Upload-, Wartungs- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
 - Upload- und Dokumentensicherheit muessen in den naechsten Schritten zentral und konsequent umgesetzt werden.
+- Raumfotos, Raum-QR-Codes und Geraete im Raum sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
 
 ## Entscheidungen
@@ -127,6 +145,9 @@ Lokale, nicht zu versionierende Datei:
 - Phase 1 nutzt jetzt eine bewusst kleine Router-/Controller-Struktur statt eines schweren Frameworks.
 - Fehler werden serverseitig in `app/storage/logs/app.log` als JSON-Lines protokolliert; die 500-Seite zeigt keine Stacktraces.
 - Passwortaenderungen bleiben Teil der einfachen lokalen Benutzerverwaltung; es wird keine komplexe Rollen- oder Benutzerverwaltung vorgezogen.
+- `objects` und `rooms` aus `002_create_core_tables.sql` bleiben die Basistabellen; `005_add_rooms_is_active.sql` ergaenzt nur Soft-Delete fuer Raeume.
+- Objekt- und Raum-Loeschen archiviert Datensaetze statt sie hart zu loeschen. Beim Objektarchivieren werden zugehoerige aktive Raeume ebenfalls archiviert.
+- `rooms.qr_token` wird intern weiter befuellt, aber in diesem Schritt nicht als QR-Code-Funktion angezeigt.
 
 ## Testprotokoll
 
@@ -224,4 +245,46 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Passwortaenderung
   - Befehl: Login per `curl`, POST `/account/password` mit CSRF von `change_admin_password` auf temporaeres Testpasswort, Login mit temporaerem Passwort, danach Rueckwechsel auf `change_admin_password`
   - Ergebnis: beide Passwortwechsel liefern `302 Location: /dashboard`; anschliessender Login mit dem dokumentierten Beispielpasswort ist wieder erfolgreich
+  - Offene Fehler: keine
+
+- 2026-05-07 20:03 Europe/Berlin
+  - Bereich: Docker-Build und Containerstart
+  - Befehl: `docker compose up -d --build`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen weiter; Web erreichbar auf `http://localhost:8081`
+  - Offene Fehler: keine
+
+- 2026-05-07 20:03 Europe/Berlin
+  - Bereich: Migrationen auf bestehender Datenbank
+  - Befehl: `docker compose exec -T app php app/bin/migrate.php`, danach erneut derselbe Befehl
+  - Ergebnis: `005_add_rooms_is_active.sql` wurde ausgefuehrt; erneuter Lauf ueberspringt alle fuenf Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-07 20:03 Europe/Berlin
+  - Bereich: Migrationen auf leerer Testdatenbank
+  - Befehl: temporaere Datenbank `openhausakte_migration_test` erstellt, `DB_DATABASE=openhausakte_migration_test php app/bin/migrate.php` zweimal ausgefuehrt, Testdatenbank danach entfernt
+  - Ergebnis: alle fuenf Migrationen laufen auf leerer Datenbank; zweiter Lauf ueberspringt alle Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-07 20:03 Europe/Berlin
+  - Bereich: PHP-Syntax
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler in App-, Template- und Bin-Dateien
+  - Offene Fehler: keine
+
+- 2026-05-07 20:03 Europe/Berlin
+  - Bereich: Login, Zugriffsschutz und CSRF
+  - Befehl: Login per `curl` mit CSRF-Cookie gegen `/login`; `/objects` ohne Login; POST `/objects` ohne CSRF
+  - Ergebnis: Login erfolgreich mit `302 Location: /dashboard`; `/objects` ohne Login leitet nach `/login`; POST ohne CSRF liefert HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-07 20:03 Europe/Berlin
+  - Bereich: Objekt-CRUD
+  - Befehl: Objekt per `curl` anlegen, anzeigen, bearbeiten und per POST `/objects/delete` archivieren
+  - Ergebnis: Anlegen und Bearbeiten liefern Redirect zur Detailseite; Detailseite zeigt das Objekt; Archivierung setzt `objects.is_active` auf `0`
+  - Offene Fehler: keine
+
+- 2026-05-07 20:03 Europe/Berlin
+  - Bereich: Raum-CRUD
+  - Befehl: Raum per `curl` im Testobjekt anlegen, in Raumliste pruefen, bearbeiten und per POST `/rooms/delete` archivieren
+  - Ergebnis: Anlegen und Bearbeiten liefern Redirect zur Raumliste; Raumliste zeigt den Raum; Archivierung setzt `rooms.is_active` auf `0`
   - Offene Fehler: keine

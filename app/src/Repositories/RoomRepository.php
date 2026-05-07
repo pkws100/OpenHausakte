@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenHausakte\Repositories;
+
+use OpenHausakte\Core\Database;
+use PDO;
+
+final class RoomRepository
+{
+    public function allForObject(int $objectId): array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT *
+            FROM rooms
+            WHERE object_id = :object_id AND is_active = 1
+            ORDER BY sort_order ASC, name ASC'
+        );
+        $statement->execute(['object_id' => $objectId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findForUser(int $id, array $user): ?array
+    {
+        $sql = 'SELECT r.*, o.name AS object_name, o.owner_user_id
+            FROM rooms r
+            INNER JOIN objects o ON o.id = r.object_id
+            WHERE r.id = :id AND r.is_active = 1 AND o.is_active = 1';
+        $params = ['id' => $id];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' AND o.owner_user_id = :owner_user_id';
+            $params['owner_user_id'] = (int) $user['id'];
+        }
+
+        $sql .= ' LIMIT 1';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+        $room = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $room ?: null;
+    }
+
+    public function create(int $objectId, array $data): int
+    {
+        $statement = Database::connection()->prepare(
+            'INSERT INTO rooms (object_id, name, description, sort_order, qr_token)
+            VALUES (:object_id, :name, :description, :sort_order, :qr_token)'
+        );
+        $statement->execute([
+            'object_id' => $objectId,
+            'name' => $data['name'],
+            'description' => $data['description'],
+            'sort_order' => $data['sort_order'],
+            'qr_token' => $this->qrToken(),
+        ]);
+
+        return (int) Database::connection()->lastInsertId();
+    }
+
+    public function update(int $id, array $data): void
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE rooms
+            SET name = :name,
+                description = :description,
+                sort_order = :sort_order,
+                updated_at = NOW()
+            WHERE id = :id AND is_active = 1'
+        );
+        $statement->execute([
+            'id' => $id,
+            'name' => $data['name'],
+            'description' => $data['description'],
+            'sort_order' => $data['sort_order'],
+        ]);
+    }
+
+    public function deactivate(int $id): void
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE rooms SET is_active = 0, updated_at = NOW() WHERE id = :id AND is_active = 1'
+        );
+        $statement->execute(['id' => $id]);
+    }
+
+    private function qrToken(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
+}

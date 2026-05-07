@@ -103,6 +103,30 @@ final class MaintenanceController extends Controller
         ]);
     }
 
+    public function completeForm(): void
+    {
+        $user = Auth::requireLogin();
+        $rule = $this->ruleFromQuery($user);
+
+        if ($rule === null) {
+            $this->notFound();
+            return;
+        }
+
+        $this->render('maintenance/complete_form', [
+            'title' => 'Wartung erledigen',
+            'rule' => $rule,
+            'asset' => [
+                'id' => $rule['asset_id'],
+                'name' => $rule['asset_name'],
+                'room_name' => $rule['room_name'],
+                'object_name' => $rule['object_name'],
+            ],
+            'doneAt' => date('Y-m-d'),
+            'defaultTitle' => 'Wartung: ' . $rule['title'],
+        ]);
+    }
+
     public function update(): void
     {
         $user = Auth::requireLogin();
@@ -130,6 +154,48 @@ final class MaintenanceController extends Controller
 
         $this->maintenance->update($ruleId, $data);
         Session::flash('success', 'Wartungsregel wurde aktualisiert.');
+        $this->redirect('/assets/show?id=' . (int) $rule['asset_id']);
+    }
+
+    public function complete(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            $this->forbidden();
+            return;
+        }
+
+        $ruleId = $this->positiveInt($_POST['id'] ?? null);
+        $rule = $this->maintenance->findForUser($ruleId, $user);
+
+        if ($rule === null) {
+            $this->notFound();
+            return;
+        }
+
+        $data = $this->completionData();
+
+        if ($data['done_at'] === null || $data['title'] === '') {
+            Session::flash('danger', 'Bitte Datum und Titel eintragen.');
+            $this->redirect('/maintenance-rules/complete?id=' . $ruleId);
+            return;
+        }
+
+        if ($data['cost_amount'] === false) {
+            Session::flash('danger', 'Bitte Kosten als Zahl eintragen oder leer lassen.');
+            $this->redirect('/maintenance-rules/complete?id=' . $ruleId);
+            return;
+        }
+
+        $nextDueAt = $this->addInterval(
+            $data['done_at'],
+            (int) $rule['interval_value'],
+            (string) $rule['interval_unit']
+        );
+
+        $this->maintenance->completeRule($ruleId, $rule, (int) $user['id'], $data, $nextDueAt);
+        Session::flash('success', 'Wartung wurde als erledigt gespeichert.');
         $this->redirect('/assets/show?id=' . (int) $rule['asset_id']);
     }
 
@@ -179,6 +245,16 @@ final class MaintenanceController extends Controller
             'interval_unit' => $intervalUnit,
             'last_done_at' => $lastDoneAt,
             'next_due_at' => $this->nextDueAt($lastDoneAt, $manualNextDueAt, $intervalValue, $intervalUnit),
+        ];
+    }
+
+    private function completionData(): array
+    {
+        return [
+            'done_at' => $this->dateOrNull($_POST['done_at'] ?? null),
+            'title' => trim((string) ($_POST['title'] ?? '')),
+            'note' => $this->optionalString($_POST['note'] ?? null),
+            'cost_amount' => $this->costAmount($_POST['cost_amount'] ?? null),
         ];
     }
 
@@ -244,6 +320,21 @@ final class MaintenanceController extends Controller
         $value = trim((string) $value);
 
         return $value === '' ? null : $value;
+    }
+
+    private function costAmount(mixed $value): string|false|null
+    {
+        $value = str_replace(',', '.', trim((string) $value));
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (!preg_match('/^\d+(\.\d{1,2})?$/', $value)) {
+            return false;
+        }
+
+        return number_format((float) $value, 2, '.', '');
     }
 
     private function positiveInt(mixed $value): int

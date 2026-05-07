@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download sowie Geraete-Wartungsregeln mit Dashboard-Uebersicht sind als Mobile-First-Flows umgesetzt. Raumdokumente, Wartungserledigung/-historie, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Raumdokumente, Suche, QR-Links und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -27,6 +27,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 22:19 Europe/Berlin: Geraete-Dokumentenverwaltung umgesetzt. Dokumente koennen am Geraet hochgeladen, im Geraetedetail gelistet, ueber eine geschuetzte Route angezeigt/heruntergeladen und per CSRF-geschuetztem POST archiviert werden. `documents.asset_id` und `documents.is_active` wurden per idempotenter Migration ergaenzt.
 
 2026-05-07 22:40 Europe/Berlin: Wartungsregeln fuer Geraete umgesetzt. Regeln koennen am Geraet angelegt, im Geraetedetail angezeigt, bearbeitet und per CSRF-geschuetztem POST archiviert werden. Das Dashboard zeigt aktive faellige Wartungen und demnaechst faellige Wartungen der naechsten 30 Tage.
+
+2026-05-07 23:12 Europe/Berlin: Workflow "Wartung erledigen" umgesetzt. Aktive Wartungsregeln koennen per geschuetztem Formular erledigt werden; dabei werden `last_done_at` und `next_due_at` aktualisiert, ein Wartungsereignis gespeichert und ein Timeline-Eintrag am Geraet erzeugt.
 
 ## Erledigt
 
@@ -64,6 +66,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] manuelle Geraete-Ereignisse und Timeline im Geraetedetail implementiert
 - [x] Geraete-Dokumente mit sicherem Upload, Liste, geschuetztem Download und Archivierung implementiert
 - [x] Geraete-Wartungsregeln mit Intervall, berechneter Faelligkeit, Geraetedetail-Liste und Dashboard-Uebersicht implementiert
+- [x] Wartung als erledigt markieren, Wartungshistorie speichern und Timeline-Ereignis erzeugen implementiert
 
 ## Geänderte Dateien
 
@@ -72,8 +75,10 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `.gitignore`
 - `composer.json`
 - `composer.lock`
+- `DATABASE.md`
 - `docker/php/Dockerfile`
 - `docker/nginx/default.conf`
+- `FILEMAP.md`
 - `app/public/index.php`
 - `app/public/assets/css/app.css`
 - `app/public/assets/js/app.js`
@@ -113,6 +118,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/database/migrations/007_add_asset_events_is_active.sql`
 - `app/database/migrations/008_add_asset_documents_fields.sql`
 - `app/database/migrations/009_ensure_maintenance_rules_fields.sql`
+- `app/database/migrations/010_add_maintenance_events_title.sql`
 - `app/bin/migrate.php`
 - `app/bin/seed.php`
 - `app/bin/healthcheck.php`
@@ -120,6 +126,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/auth/password.php`
 - `app/templates/auth/login.php`
 - `app/templates/dashboard/index.php`
+- `app/templates/maintenance/complete_form.php`
 - `app/templates/maintenance/rule_form.php`
 - `app/templates/assets/index.php`
 - `app/templates/assets/show.php`
@@ -152,17 +159,17 @@ Lokale, nicht zu versionierende Datei:
 - [ ] Objektfoto optional unterstuetzen
 - [ ] Raumfoto, Raumdetailseite und QR-Code fuer Raum umsetzen
 - [ ] Geraetefotos, Geraete-QR-Code und einfache Geraetesuche umsetzen
-- [ ] automatische Ereignisse fuer Geraeteanlage, Aenderung, Dokumentupload und Wartung ergaenzen
-- [ ] Raumdokumente, Wartungserledigung/-historie, QR-Links, Suche und PDF-Export umsetzen
+- [ ] automatische Ereignisse fuer Geraeteanlage, Aenderung und Dokumentupload ergaenzen
+- [ ] Raumdokumente, QR-Links, Suche und PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
 
 ## Bekannte Risiken / Probleme
 
 - Lokaler Port `8080` war beim Test bereits belegt. Testlauf erfolgte deshalb auf `http://localhost:8081`.
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
-- Wartungsregeln sind umgesetzt; Wartung als erledigt markieren, Wartungsereignisse und Wartungshistorie sind noch nicht implementiert.
 - Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
 - Geraete-Dokumente sind umgesetzt; Raumdokumente, Foto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
+- Wartungserledigung und Wartungshistorie sind umgesetzt; optionale Foto-/Dokumentanhaenge direkt beim Wartungserledigen bleiben offen.
 - Raumfotos, Raum-QR-Codes und Geraete im Raum sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
 - Geraetefotos, Geraete-QR-Codes und automatische Timeline-Ereignisse sind bewusst nicht Teil dieses kleinen Schritts und bleiben offen.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
@@ -197,7 +204,10 @@ Lokale, nicht zu versionierende Datei:
 - Das Docker-Compose-App-Startkommando legt Storage-Unterordner im benannten Volume an und setzt die Rechte auf `www-data`, damit PHP-FPM Uploads schreiben kann.
 - `maintenance_rules` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `009_ensure_maintenance_rules_fields.sql` sichert benoetigte Felder und Indizes idempotent ab.
 - Wartungsregeln unterstuetzen `days`, `weeks`, `months` und `years`; `next_due_at` wird bei gesetztem `last_done_at` aus Intervall und letztem Datum berechnet, sonst aus manuellem `next_due_at` oder aus heutigem Datum plus Intervall.
-- Dieser Schritt setzt keine Wartungserledigung, keine Wartungsereignisse, keine automatischen Timeline-Eintraege und keine Benachrichtigungen um.
+- `maintenance_events` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `010_add_maintenance_events_title.sql` ergaenzt nur den kurzen Titel fuer erledigte Wartungen.
+- Wartungserledigungen werden in einer Transaktion gespeichert: `maintenance_events` wird angelegt, die Wartungsregel neu terminiert und ein `asset_events`-Eintrag mit `event_type = maintenance` erzeugt.
+- `maintenance_events.done_by` und `cost_currency` bleiben in diesem Schritt leer, weil der eingeloggte Benutzer ueber `created_by_user_id` und die Kosten ueber `cost_amount` gespeichert werden.
+- Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine QR-Codes, keine Exporte und keine Wartungsanhaenge um.
 
 ## Testprotokoll
 
@@ -487,4 +497,40 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Wartungsregel-CRUD und Dashboard
   - Befehl: Testobjekt, Testraum und Testgeraet per `curl` angelegt, Wartungsregel mit `last_done_at` angelegt, im Geraetedetail geprueft, bearbeitet, Dashboard geprueft und per POST `/maintenance-rules/delete` archiviert
   - Ergebnis: Anlegen berechnet `next_due_at` korrekt; Bearbeiten aktualisiert Titel, Intervall und manuelles `next_due_at`; Dashboard zeigt faellige und demnaechst faellige Wartungsregeln; Archivierung setzt `maintenance_rules.is_active` auf `0` und blendet die Regel aus; Testobjekt wurde danach archiviert
+  - Offene Fehler: keine
+
+- 2026-05-07 23:12 Europe/Berlin
+  - Bereich: Docker-Build und Containerstart
+  - Befehl: `docker compose up -d --build`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen; Web erreichbar auf `http://localhost:8081`
+  - Offene Fehler: keine
+
+- 2026-05-07 23:12 Europe/Berlin
+  - Bereich: Migrationen auf bestehender Datenbank
+  - Befehl: `docker compose exec -T app php app/bin/migrate.php`, danach erneut derselbe Befehl
+  - Ergebnis: `010_add_maintenance_events_title.sql` wurde ausgefuehrt; erneuter Lauf ueberspringt alle zehn Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-07 23:12 Europe/Berlin
+  - Bereich: Migrationen auf leerer Testdatenbank
+  - Befehl: temporaere Datenbank `openhausakte_migration_test` erstellt, `DB_DATABASE=openhausakte_migration_test php app/bin/migrate.php` zweimal ausgefuehrt, Testdatenbank danach entfernt
+  - Ergebnis: alle zehn Migrationen laufen auf leerer Datenbank; zweiter Lauf ueberspringt alle Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-07 23:12 Europe/Berlin
+  - Bereich: PHP-Syntax
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler in App-, Template- und Bin-Dateien
+  - Offene Fehler: keine
+
+- 2026-05-07 23:12 Europe/Berlin
+  - Bereich: Login, Zugriffsschutz und CSRF
+  - Befehl: Login per `curl` mit CSRF-Cookie gegen `/login`; `/maintenance-rules/complete?id=...` ohne Login; POST `/maintenance-rules/complete` ohne CSRF
+  - Ergebnis: Login erfolgreich mit `302 Location: /dashboard`; Erledigen-Formular ohne Login leitet nach `/login`; POST ohne CSRF liefert HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-07 23:12 Europe/Berlin
+  - Bereich: Wartung erledigen, Timeline und Dashboard
+  - Befehl: Testobjekt, Testraum, Testgeraet und faellige Wartungsregel als Fixture angelegt; Wartung per `curl` mit Datum, Titel, Notiz und Kosten `12,34` erledigt; Datenbank, Geraetedetail und Dashboard geprueft
+  - Ergebnis: `maintenance_rules.last_done_at` wurde auf `2026-05-07` gesetzt, `next_due_at` auf `2026-05-17` berechnet, `maintenance_events` und `asset_events` wurden erzeugt, Geraetedetail zeigt Wartungshistorie und Timeline-Ereignis, Dashboard zeigt die Regel nicht mehr als faellig und als demnaechst faellig; Testobjekt wurde danach archiviert
   - Offene Fehler: keine

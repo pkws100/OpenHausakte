@@ -108,11 +108,11 @@ Status-Legende:
 - [x] Wartungsregel pro Gerät anlegen
 - [x] Intervall in Tagen/Wochen/Monaten/Jahren speichern
 - [x] nächste Fälligkeit berechnen
-- [ ] Wartung als erledigt markieren
-- [ ] Wartungsereignis mit Notiz speichern
+- [x] Wartung als erledigt markieren
+- [x] Wartungsereignis mit Notiz speichern
 - [ ] optional Foto/Dokument zur Wartung hochladen
 - [x] fällige Wartungen im Dashboard anzeigen
-- [ ] Wartungshistorie im Gerät anzeigen
+- [x] Wartungshistorie im Gerät anzeigen
 
 ## Phase 9 – Timeline / Ereignisse
 

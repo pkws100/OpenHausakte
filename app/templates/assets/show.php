@@ -129,12 +129,44 @@ $display = static fn (?string $value): string => $value === null || $value === '
                             <?php endif; ?>
                         </div>
                         <div class="inline-actions">
+                            <a class="primary-button" href="/maintenance-rules/complete?id=<?= (int) $rule['id'] ?>">Als erledigt markieren</a>
                             <a class="secondary-button" href="/maintenance-rules/edit?id=<?= (int) $rule['id'] ?>">Bearbeiten</a>
                             <form method="post" action="/maintenance-rules/delete">
                                 <?= Csrf::field() ?>
                                 <input type="hidden" name="id" value="<?= (int) $rule['id'] ?>">
                                 <button class="danger-button" type="submit">Archivieren</button>
                             </form>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <div class="content-block">
+        <h2>Erledigte Wartungen</h2>
+
+        <?php if ($maintenanceEvents === []): ?>
+            <div class="empty-state">
+                <strong>Noch keine erledigten Wartungen</strong>
+                <p>Erledigte Wartungen erscheinen hier und werden zusaetzlich in der Timeline dokumentiert.</p>
+            </div>
+        <?php else: ?>
+            <div class="card-list">
+                <?php foreach ($maintenanceEvents as $maintenanceEvent): ?>
+                    <article class="entity-card">
+                        <div>
+                            <p class="eyebrow">Erledigt am <?= $e($maintenanceEvent['done_at']) ?></p>
+                            <h3><?= $e($maintenanceEvent['title'] ?: ($maintenanceEvent['rule_title'] ?? 'Wartung')) ?></h3>
+                            <?php if (!empty($maintenanceEvent['rule_title'])): ?>
+                                <p class="meta-line">Regel: <?= $e($maintenanceEvent['rule_title']) ?></p>
+                            <?php endif; ?>
+                            <?php if (!empty($maintenanceEvent['note'])): ?>
+                                <p><?= nl2br($e($maintenanceEvent['note'])) ?></p>
+                            <?php endif; ?>
+                            <?php if ($maintenanceEvent['cost_amount'] !== null): ?>
+                                <p class="meta-line">Kosten: <?= $e((string) $maintenanceEvent['cost_amount']) ?></p>
+                            <?php endif; ?>
                         </div>
                     </article>
                 <?php endforeach; ?>

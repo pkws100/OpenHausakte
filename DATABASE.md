@@ -234,6 +234,7 @@ Felder:
 - maintenance_rule_id
 - asset_id
 - done_at
+- title
 - done_by
 - cost_amount
 - cost_currency

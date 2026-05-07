@@ -74,6 +74,8 @@ $router->get('/maintenance-rules/new', [$maintenanceController, 'createForm']);
 $router->post('/maintenance-rules', [$maintenanceController, 'create']);
 $router->get('/maintenance-rules/edit', [$maintenanceController, 'editForm']);
 $router->post('/maintenance-rules/update', [$maintenanceController, 'update']);
+$router->get('/maintenance-rules/complete', [$maintenanceController, 'completeForm']);
+$router->post('/maintenance-rules/complete', [$maintenanceController, 'complete']);
 $router->post('/maintenance-rules/delete', [$maintenanceController, 'delete']);
 
 (new App($router))->run();

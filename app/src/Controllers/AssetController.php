@@ -68,6 +68,7 @@ final class AssetController extends Controller
             'documents' => $this->documents->allForAsset((int) $asset['id']),
             'documentTypeLabels' => DocumentController::DOCUMENT_TYPE_LABELS,
             'maintenanceRules' => $this->maintenance->allForAsset((int) $asset['id']),
+            'maintenanceEvents' => $this->maintenance->eventsForAsset((int) $asset['id']),
             'intervalUnitLabels' => MaintenanceController::INTERVAL_UNIT_LABELS,
             'events' => $this->events->allForAsset((int) $asset['id']),
             'eventTypeLabels' => EventController::EVENT_TYPE_LABELS,

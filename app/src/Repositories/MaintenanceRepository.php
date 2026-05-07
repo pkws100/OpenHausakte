@@ -6,6 +6,7 @@ namespace OpenHausakte\Repositories;
 
 use OpenHausakte\Core\Database;
 use PDO;
+use Throwable;
 
 final class MaintenanceRepository
 {
@@ -16,6 +17,21 @@ final class MaintenanceRepository
             FROM maintenance_rules
             WHERE asset_id = :asset_id AND is_active = 1
             ORDER BY next_due_at ASC, title ASC'
+        );
+        $statement->execute(['asset_id' => $assetId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function eventsForAsset(int $assetId): array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT e.*, m.title AS rule_title
+            FROM maintenance_events e
+            LEFT JOIN maintenance_rules m ON m.id = e.maintenance_rule_id
+            WHERE e.asset_id = :asset_id
+            ORDER BY e.done_at DESC, e.created_at DESC
+            LIMIT 20'
         );
         $statement->execute(['asset_id' => $assetId]);
 
@@ -120,6 +136,77 @@ final class MaintenanceRepository
             'UPDATE maintenance_rules SET is_active = 0, updated_at = NOW() WHERE id = :id AND is_active = 1'
         );
         $statement->execute(['id' => $id]);
+    }
+
+    public function completeRule(int $id, array $rule, int $userId, array $data, string $nextDueAt): int
+    {
+        $pdo = Database::connection();
+
+        try {
+            $pdo->beginTransaction();
+
+            $eventStatement = $pdo->prepare(
+                'INSERT INTO maintenance_events (
+                    maintenance_rule_id, asset_id, done_at, title, done_by,
+                    cost_amount, cost_currency, note, created_by_user_id
+                ) VALUES (
+                    :maintenance_rule_id, :asset_id, :done_at, :title, NULL,
+                    :cost_amount, NULL, :note, :created_by_user_id
+                )'
+            );
+            $eventStatement->execute([
+                'maintenance_rule_id' => $id,
+                'asset_id' => (int) $rule['asset_id'],
+                'done_at' => $data['done_at'],
+                'title' => $data['title'],
+                'cost_amount' => $data['cost_amount'],
+                'note' => $data['note'],
+                'created_by_user_id' => $userId,
+            ]);
+            $maintenanceEventId = (int) $pdo->lastInsertId();
+
+            $ruleStatement = $pdo->prepare(
+                'UPDATE maintenance_rules
+                SET last_done_at = :last_done_at,
+                    next_due_at = :next_due_at,
+                    updated_at = NOW()
+                WHERE id = :id AND is_active = 1'
+            );
+            $ruleStatement->execute([
+                'id' => $id,
+                'last_done_at' => $data['done_at'],
+                'next_due_at' => $nextDueAt,
+            ]);
+
+            $timelineStatement = $pdo->prepare(
+                'INSERT INTO asset_events (
+                    asset_id, event_type, event_date, title, description,
+                    cost_amount, cost_currency, created_by_user_id
+                ) VALUES (
+                    :asset_id, :event_type, :event_date, :title, :description,
+                    :cost_amount, NULL, :created_by_user_id
+                )'
+            );
+            $timelineStatement->execute([
+                'asset_id' => (int) $rule['asset_id'],
+                'event_type' => 'maintenance',
+                'event_date' => $data['done_at'],
+                'title' => $data['title'],
+                'description' => $data['note'],
+                'cost_amount' => $data['cost_amount'],
+                'created_by_user_id' => $userId,
+            ]);
+
+            $pdo->commit();
+
+            return $maintenanceEventId;
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 
     private function dashboardRules(array $user, string $dateCondition, array $dateParams): array

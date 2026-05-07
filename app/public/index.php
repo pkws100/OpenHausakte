@@ -26,6 +26,8 @@ $router->get('/', static function (): void {
 $router->get('/login', [$authController, 'showLogin']);
 $router->post('/login', [$authController, 'login']);
 $router->post('/logout', [$authController, 'logout']);
+$router->get('/account/password', [$authController, 'showPasswordForm']);
+$router->post('/account/password', [$authController, 'changePassword']);
 $router->get('/dashboard', [$dashboardController, 'index']);
 
 (new App($router))->run();

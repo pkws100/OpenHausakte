@@ -17,4 +17,8 @@
             <strong>aktiv</strong>
         </article>
     </div>
+
+    <div class="action-row">
+        <a class="secondary-button" href="/account/password">Passwort aendern</a>
+    </div>
 </section>

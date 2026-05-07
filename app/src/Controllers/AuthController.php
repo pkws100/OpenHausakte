@@ -48,4 +48,53 @@ final class AuthController extends Controller
         Auth::logout();
         $this->redirect('/login');
     }
+
+    public function showPasswordForm(): void
+    {
+        Auth::requireLogin();
+
+        $this->render('auth/password', ['title' => 'Passwort aendern']);
+    }
+
+    public function changePassword(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            Session::flash('danger', 'Die Sitzung ist abgelaufen. Bitte erneut versuchen.');
+            $this->redirect('/account/password');
+            return;
+        }
+
+        $currentPassword = (string) ($_POST['current_password'] ?? '');
+        $newPassword = (string) ($_POST['new_password'] ?? '');
+        $newPasswordConfirmation = (string) ($_POST['new_password_confirmation'] ?? '');
+
+        if (mb_strlen($newPassword) < 10) {
+            Session::flash('danger', 'Das neue Passwort muss mindestens 10 Zeichen lang sein.');
+            $this->redirect('/account/password');
+            return;
+        }
+
+        if ($newPassword !== $newPasswordConfirmation) {
+            Session::flash('danger', 'Die neuen Passwoerter stimmen nicht ueberein.');
+            $this->redirect('/account/password');
+            return;
+        }
+
+        if ($currentPassword === $newPassword) {
+            Session::flash('danger', 'Das neue Passwort muss sich vom bisherigen Passwort unterscheiden.');
+            $this->redirect('/account/password');
+            return;
+        }
+
+        if (!Auth::changePassword((int) $user['id'], $currentPassword, $newPassword)) {
+            Session::flash('danger', 'Das aktuelle Passwort ist falsch.');
+            $this->redirect('/account/password');
+            return;
+        }
+
+        Session::flash('success', 'Passwort wurde geaendert.');
+        $this->redirect('/dashboard');
+    }
 }

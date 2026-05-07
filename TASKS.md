@@ -42,7 +42,7 @@ Status-Legende:
 - [x] CSRF-Schutz implementieren
 - [x] geschützte Routen absichern
 - [x] Admin-Benutzer anlegen
-- [ ] Passwortänderung für eingeloggten Benutzer implementieren
+- [x] Passwortänderung für eingeloggten Benutzer implementieren
 
 ## Phase 3 – Dashboard
 

@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie eine minimale echte Login/Logout-Strecke mit CSRF-Schutz sind umgesetzt und getestet. Die fachlichen CRUD-Flows, Uploads, Wartungen, Timeline, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Die fachlichen CRUD-Flows, Uploads, Wartungen, Timeline, Suche, QR-Links und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -15,6 +15,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 19:24 Europe/Berlin: Git-Repository initialisiert und aktueller MVP-Grundstand als Commit `1b81569` eingecheckt. `.env` und generierte Vendor-Dateien bleiben durch `.gitignore` ausgeschlossen.
 
 2026-05-07 19:32 Europe/Berlin: Grundsystem um kleine App-/Router-/Controller-Struktur, zentrale Fehlerbehandlung, 500-Fehlerseite und JSONL-Logging nach `app/storage/logs/app.log` erweitert.
+
+2026-05-07 19:58 Europe/Berlin: Passwortaenderung fuer eingeloggte Benutzer mit CSRF-Schutz, aktueller Passwortpruefung, Mindestlaenge und `password_hash()` umgesetzt.
 
 ## Erledigt
 
@@ -43,6 +45,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Controller-Grundlage erstellt
 - [x] Fehlerseiten 403/404/500 erstellt
 - [x] Logging-Grundlage erstellt
+- [x] Passwortaenderung fuer eingeloggten Benutzer implementiert
 
 ## Geänderte Dateien
 
@@ -78,6 +81,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/bin/seed.php`
 - `app/bin/healthcheck.php`
 - `app/templates/layout.php`
+- `app/templates/auth/password.php`
 - `app/templates/auth/login.php`
 - `app/templates/dashboard/index.php`
 - `app/templates/errors/403.php`
@@ -97,7 +101,6 @@ Lokale, nicht zu versionierende Datei:
 
 ## Offen
 
-- [ ] Passwortaenderung fuer eingeloggten Benutzer implementieren
 - [ ] Mobile-First-Layout fuer fachliche App-Seiten ausbauen
 - [ ] Dashboard, Objekte, Raeume, Geraete, Uploads, Wartungen, Timeline, QR-Links, Suche und PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
@@ -123,6 +126,7 @@ Lokale, nicht zu versionierende Datei:
 - Git wurde im Projektordner initialisiert; `.env` und `vendor/` werden nicht eingecheckt.
 - Phase 1 nutzt jetzt eine bewusst kleine Router-/Controller-Struktur statt eines schweren Frameworks.
 - Fehler werden serverseitig in `app/storage/logs/app.log` als JSON-Lines protokolliert; die 500-Seite zeigt keine Stacktraces.
+- Passwortaenderungen bleiben Teil der einfachen lokalen Benutzerverwaltung; es wird keine komplexe Rollen- oder Benutzerverwaltung vorgezogen.
 
 ## Testprotokoll
 
@@ -214,4 +218,10 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Login und geschuetztes Dashboard nach Router-Refactor
   - Befehl: Login per `curl` mit CSRF-Cookie gegen `/login`, danach Abruf `/dashboard`
   - Ergebnis: erfolgreicher Login liefert `302 Location: /dashboard`; Dashboard zeigt angemeldeten Admin
+  - Offene Fehler: keine
+
+- 2026-05-07 19:52 Europe/Berlin
+  - Bereich: Passwortaenderung
+  - Befehl: Login per `curl`, POST `/account/password` mit CSRF von `change_admin_password` auf temporaeres Testpasswort, Login mit temporaerem Passwort, danach Rueckwechsel auf `change_admin_password`
+  - Ergebnis: beide Passwortwechsel liefern `302 Location: /dashboard`; anschliessender Login mit dem dokumentierten Beispielpasswort ist wieder erfolgreich
   - Offene Fehler: keine

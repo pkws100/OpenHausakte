@@ -132,6 +132,26 @@ input {
     cursor: pointer;
 }
 
+.secondary-button,
+.secondary-link {
+    color: var(--accent);
+    font: inherit;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+}
+
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: var(--panel);
+}
+
 .flash {
     width: min(100%, 560px);
     margin: 0 auto 16px;
@@ -143,6 +163,11 @@ input {
 .flash-danger {
     background: #fde8e2;
     color: #8f2d18;
+}
+
+.flash-success {
+    background: #e4f4ea;
+    color: #1f6b43;
 }
 
 .status-grid {
@@ -164,6 +189,12 @@ input {
 .status-grid span {
     color: var(--muted);
     font-weight: 700;
+}
+
+.action-row {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
 }
 
 dl {

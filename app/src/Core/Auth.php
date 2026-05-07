@@ -56,6 +56,28 @@ final class Auth
         session_destroy();
     }
 
+    public static function changePassword(int $userId, string $currentPassword, string $newPassword): bool
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT password_hash FROM users WHERE id = :id AND is_active = 1 LIMIT 1'
+        );
+        $statement->execute(['id' => $userId]);
+        $user = $statement->fetch(PDO::FETCH_ASSOC);
+
+        if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+            return false;
+        }
+
+        $update = Database::connection()->prepare(
+            'UPDATE users SET password_hash = :password_hash, updated_at = NOW() WHERE id = :id'
+        );
+
+        return $update->execute([
+            'id' => $userId,
+            'password_hash' => password_hash($newPassword, PASSWORD_DEFAULT),
+        ]);
+    }
+
     public static function requireLogin(): array
     {
         $user = self::user();

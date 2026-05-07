@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenHausakte\Controllers;
+
+use DateInterval;
+use DateTimeImmutable;
+use OpenHausakte\Core\Auth;
+use OpenHausakte\Core\Controller;
+use OpenHausakte\Core\Csrf;
+use OpenHausakte\Core\Session;
+use OpenHausakte\Repositories\AssetRepository;
+use OpenHausakte\Repositories\MaintenanceRepository;
+
+final class MaintenanceController extends Controller
+{
+    public const INTERVAL_UNIT_LABELS = [
+        'days' => 'Tage',
+        'weeks' => 'Wochen',
+        'months' => 'Monate',
+        'years' => 'Jahre',
+    ];
+
+    public function __construct(
+        private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
+        private readonly AssetRepository $assets = new AssetRepository()
+    ) {
+    }
+
+    public function createForm(): void
+    {
+        $user = Auth::requireLogin();
+        $asset = $this->assetFromQuery($user);
+
+        if ($asset === null) {
+            $this->notFound();
+            return;
+        }
+
+        $this->render('maintenance/rule_form', [
+            'title' => 'Wartungsregel anlegen',
+            'asset' => $asset,
+            'rule' => null,
+            'intervalUnitLabels' => self::INTERVAL_UNIT_LABELS,
+            'action' => '/maintenance-rules',
+            'submitLabel' => 'Wartungsregel speichern',
+        ]);
+    }
+
+    public function create(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            $this->forbidden();
+            return;
+        }
+
+        $assetId = $this->positiveInt($_POST['asset_id'] ?? null);
+        $asset = $this->assets->findForUser($assetId, $user);
+
+        if ($asset === null) {
+            $this->notFound();
+            return;
+        }
+
+        $data = $this->ruleData();
+
+        if (!$this->validRuleData($data)) {
+            Session::flash('danger', 'Bitte Titel, Intervall und Faelligkeit korrekt eintragen.');
+            $this->redirect('/maintenance-rules/new?asset_id=' . $assetId);
+            return;
+        }
+
+        $this->maintenance->create($assetId, $data);
+        Session::flash('success', 'Wartungsregel wurde angelegt.');
+        $this->redirect('/assets/show?id=' . $assetId);
+    }
+
+    public function editForm(): void
+    {
+        $user = Auth::requireLogin();
+        $rule = $this->ruleFromQuery($user);
+
+        if ($rule === null) {
+            $this->notFound();
+            return;
+        }
+
+        $this->render('maintenance/rule_form', [
+            'title' => 'Wartungsregel bearbeiten',
+            'asset' => [
+                'id' => $rule['asset_id'],
+                'name' => $rule['asset_name'],
+                'room_name' => $rule['room_name'],
+                'object_name' => $rule['object_name'],
+            ],
+            'rule' => $rule,
+            'intervalUnitLabels' => self::INTERVAL_UNIT_LABELS,
+            'action' => '/maintenance-rules/update',
+            'submitLabel' => 'Aenderungen speichern',
+        ]);
+    }
+
+    public function update(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            $this->forbidden();
+            return;
+        }
+
+        $ruleId = $this->positiveInt($_POST['id'] ?? null);
+        $rule = $this->maintenance->findForUser($ruleId, $user);
+
+        if ($rule === null) {
+            $this->notFound();
+            return;
+        }
+
+        $data = $this->ruleData();
+
+        if (!$this->validRuleData($data)) {
+            Session::flash('danger', 'Bitte Titel, Intervall und Faelligkeit korrekt eintragen.');
+            $this->redirect('/maintenance-rules/edit?id=' . $ruleId);
+            return;
+        }
+
+        $this->maintenance->update($ruleId, $data);
+        Session::flash('success', 'Wartungsregel wurde aktualisiert.');
+        $this->redirect('/assets/show?id=' . (int) $rule['asset_id']);
+    }
+
+    public function delete(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            $this->forbidden();
+            return;
+        }
+
+        $ruleId = $this->positiveInt($_POST['id'] ?? null);
+        $rule = $this->maintenance->findForUser($ruleId, $user);
+
+        if ($rule === null) {
+            $this->notFound();
+            return;
+        }
+
+        $this->maintenance->deactivate($ruleId);
+        Session::flash('success', 'Wartungsregel wurde archiviert.');
+        $this->redirect('/assets/show?id=' . (int) $rule['asset_id']);
+    }
+
+    private function assetFromQuery(array $user): ?array
+    {
+        return $this->assets->findForUser($this->positiveInt($_GET['asset_id'] ?? null), $user);
+    }
+
+    private function ruleFromQuery(array $user): ?array
+    {
+        return $this->maintenance->findForUser($this->positiveInt($_GET['id'] ?? null), $user);
+    }
+
+    private function ruleData(): array
+    {
+        $intervalValue = $this->positiveInt($_POST['interval_value'] ?? null);
+        $intervalUnit = $this->intervalUnit($_POST['interval_unit'] ?? null);
+        $lastDoneAt = $this->dateOrNull($_POST['last_done_at'] ?? null);
+        $manualNextDueAt = $this->dateOrNull($_POST['next_due_at'] ?? null);
+
+        return [
+            'title' => trim((string) ($_POST['title'] ?? '')),
+            'description' => $this->optionalString($_POST['description'] ?? null),
+            'interval_value' => $intervalValue,
+            'interval_unit' => $intervalUnit,
+            'last_done_at' => $lastDoneAt,
+            'next_due_at' => $this->nextDueAt($lastDoneAt, $manualNextDueAt, $intervalValue, $intervalUnit),
+        ];
+    }
+
+    private function validRuleData(array $data): bool
+    {
+        return $data['title'] !== ''
+            && $data['interval_value'] > 0
+            && array_key_exists($data['interval_unit'], self::INTERVAL_UNIT_LABELS)
+            && $data['next_due_at'] !== null;
+    }
+
+    private function nextDueAt(?string $lastDoneAt, ?string $manualNextDueAt, int $intervalValue, string $intervalUnit): ?string
+    {
+        if ($intervalValue <= 0 || !array_key_exists($intervalUnit, self::INTERVAL_UNIT_LABELS)) {
+            return null;
+        }
+
+        if ($lastDoneAt !== null) {
+            return $this->addInterval($lastDoneAt, $intervalValue, $intervalUnit);
+        }
+
+        if ($manualNextDueAt !== null) {
+            return $manualNextDueAt;
+        }
+
+        return $this->addInterval(date('Y-m-d'), $intervalValue, $intervalUnit);
+    }
+
+    private function addInterval(string $date, int $intervalValue, string $intervalUnit): string
+    {
+        $dateTime = new DateTimeImmutable($date);
+        $spec = match ($intervalUnit) {
+            'days' => 'P' . $intervalValue . 'D',
+            'weeks' => 'P' . $intervalValue . 'W',
+            'months' => 'P' . $intervalValue . 'M',
+            'years' => 'P' . $intervalValue . 'Y',
+            default => 'P0D',
+        };
+
+        return $dateTime->add(new DateInterval($spec))->format('Y-m-d');
+    }
+
+    private function intervalUnit(mixed $value): string
+    {
+        $value = (string) $value;
+
+        return array_key_exists($value, self::INTERVAL_UNIT_LABELS) ? $value : 'months';
+    }
+
+    private function dateOrNull(mixed $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    private function optionalString(mixed $value): ?string
+    {
+        $value = trim((string) $value);
+
+        return $value === '' ? null : $value;
+    }
+
+    private function positiveInt(mixed $value): int
+    {
+        $int = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $int === false ? 0 : (int) $int;
+    }
+}

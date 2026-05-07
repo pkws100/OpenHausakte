@@ -46,10 +46,10 @@ Status-Legende:
 
 ## Phase 3 – Dashboard
 
-- [ ] Mobile-First-Dashboard erstellen
+- [x] Mobile-First-Dashboard erstellen
 - [ ] Schnellaktionen anzeigen
-- [ ] fällige Wartungen anzeigen
-- [ ] demnächst fällige Wartungen anzeigen
+- [x] fällige Wartungen anzeigen
+- [x] demnächst fällige Wartungen anzeigen
 - [ ] zuletzt geänderte Geräte anzeigen
 - [ ] Sucheinstieg anzeigen
 
@@ -105,13 +105,13 @@ Status-Legende:
 
 ## Phase 8 – Wartungen
 
-- [ ] Wartungsregel pro Gerät anlegen
-- [ ] Intervall in Tagen/Monaten/Jahren speichern
-- [ ] nächste Fälligkeit berechnen
+- [x] Wartungsregel pro Gerät anlegen
+- [x] Intervall in Tagen/Wochen/Monaten/Jahren speichern
+- [x] nächste Fälligkeit berechnen
 - [ ] Wartung als erledigt markieren
 - [ ] Wartungsereignis mit Notiz speichern
 - [ ] optional Foto/Dokument zur Wartung hochladen
-- [ ] fällige Wartungen im Dashboard anzeigen
+- [x] fällige Wartungen im Dashboard anzeigen
 - [ ] Wartungshistorie im Gerät anzeigen
 
 ## Phase 9 – Timeline / Ereignisse

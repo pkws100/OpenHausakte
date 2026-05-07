@@ -104,6 +104,46 @@ $display = static fn (?string $value): string => $value === null || $value === '
 
     <div class="content-block">
         <div class="section-heading">
+            <h2>Wartungen</h2>
+            <a class="primary-button" href="/maintenance-rules/new?asset_id=<?= (int) $asset['id'] ?>">Wartungsregel anlegen</a>
+        </div>
+
+        <?php if ($maintenanceRules === []): ?>
+            <div class="empty-state">
+                <strong>Noch keine Wartungsregeln</strong>
+                <p>Lege wiederkehrende Pruefungen oder Wartungen fuer dieses Geraet an.</p>
+            </div>
+        <?php else: ?>
+            <div class="card-list">
+                <?php foreach ($maintenanceRules as $rule): ?>
+                    <article class="entity-card">
+                        <div>
+                            <p class="eyebrow">Faellig am <?= $e($rule['next_due_at']) ?></p>
+                            <h3><?= $e($rule['title']) ?></h3>
+                            <p>Alle <?= (int) $rule['interval_value'] ?> <?= $e($intervalUnitLabels[$rule['interval_unit']] ?? $rule['interval_unit']) ?></p>
+                            <?php if (!empty($rule['last_done_at'])): ?>
+                                <p class="meta-line">Zuletzt erledigt: <?= $e($rule['last_done_at']) ?></p>
+                            <?php endif; ?>
+                            <?php if (!empty($rule['description'])): ?>
+                                <p><?= nl2br($e($rule['description'])) ?></p>
+                            <?php endif; ?>
+                        </div>
+                        <div class="inline-actions">
+                            <a class="secondary-button" href="/maintenance-rules/edit?id=<?= (int) $rule['id'] ?>">Bearbeiten</a>
+                            <form method="post" action="/maintenance-rules/delete">
+                                <?= Csrf::field() ?>
+                                <input type="hidden" name="id" value="<?= (int) $rule['id'] ?>">
+                                <button class="danger-button" type="submit">Archivieren</button>
+                            </form>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <div class="content-block">
+        <div class="section-heading">
             <h2>Timeline</h2>
             <a class="primary-button" href="/asset-events/new?asset_id=<?= (int) $asset['id'] ?>">Ereignis anlegen</a>
         </div>

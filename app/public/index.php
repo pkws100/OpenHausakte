@@ -9,6 +9,7 @@ use OpenHausakte\Controllers\AssetController;
 use OpenHausakte\Controllers\DashboardController;
 use OpenHausakte\Controllers\DocumentController;
 use OpenHausakte\Controllers\EventController;
+use OpenHausakte\Controllers\MaintenanceController;
 use OpenHausakte\Controllers\ObjectController;
 use OpenHausakte\Controllers\RoomController;
 use OpenHausakte\Core\App;
@@ -21,6 +22,7 @@ $assetController = new AssetController();
 $dashboardController = new DashboardController();
 $documentController = new DocumentController();
 $eventController = new EventController();
+$maintenanceController = new MaintenanceController();
 $objectController = new ObjectController();
 $roomController = new RoomController();
 
@@ -68,5 +70,10 @@ $router->get('/documents/new', [$documentController, 'createForm']);
 $router->post('/documents', [$documentController, 'create']);
 $router->get('/documents/download', [$documentController, 'download']);
 $router->post('/documents/delete', [$documentController, 'delete']);
+$router->get('/maintenance-rules/new', [$maintenanceController, 'createForm']);
+$router->post('/maintenance-rules', [$maintenanceController, 'create']);
+$router->get('/maintenance-rules/edit', [$maintenanceController, 'editForm']);
+$router->post('/maintenance-rules/update', [$maintenanceController, 'update']);
+$router->post('/maintenance-rules/delete', [$maintenanceController, 'delete']);
 
 (new App($router))->run();

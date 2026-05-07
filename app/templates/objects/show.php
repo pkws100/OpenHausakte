@@ -50,6 +50,8 @@ $address = array_filter([
                             <p><?= $e($room['description'] ?? '') ?: 'Keine Beschreibung hinterlegt' ?></p>
                         </div>
                         <div class="inline-actions">
+                            <a class="secondary-button" href="/assets?room_id=<?= (int) $room['id'] ?>">Geraete</a>
+                            <a class="secondary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
                             <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
                             <form method="post" action="/rooms/delete">
                                 <?= Csrf::field() ?>

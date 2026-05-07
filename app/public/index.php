@@ -5,6 +5,7 @@ declare(strict_types=1);
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 use OpenHausakte\Controllers\AuthController;
+use OpenHausakte\Controllers\AssetController;
 use OpenHausakte\Controllers\DashboardController;
 use OpenHausakte\Controllers\ObjectController;
 use OpenHausakte\Controllers\RoomController;
@@ -14,6 +15,7 @@ use OpenHausakte\Core\Router;
 
 $router = new Router();
 $authController = new AuthController();
+$assetController = new AssetController();
 $dashboardController = new DashboardController();
 $objectController = new ObjectController();
 $roomController = new RoomController();
@@ -46,5 +48,12 @@ $router->post('/rooms', [$roomController, 'create']);
 $router->get('/rooms/edit', [$roomController, 'editForm']);
 $router->post('/rooms/update', [$roomController, 'update']);
 $router->post('/rooms/delete', [$roomController, 'delete']);
+$router->get('/assets', [$assetController, 'index']);
+$router->get('/assets/show', [$assetController, 'show']);
+$router->get('/assets/new', [$assetController, 'createForm']);
+$router->post('/assets', [$assetController, 'create']);
+$router->get('/assets/edit', [$assetController, 'editForm']);
+$router->post('/assets/update', [$assetController, 'update']);
+$router->post('/assets/delete', [$assetController, 'delete']);
 
 (new App($router))->run();

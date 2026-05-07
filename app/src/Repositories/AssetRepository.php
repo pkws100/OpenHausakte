@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenHausakte\Repositories;
+
+use OpenHausakte\Core\Database;
+use PDO;
+
+final class AssetRepository
+{
+    public function allForRoom(int $roomId): array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT a.*, c.name AS category_name
+            FROM assets a
+            LEFT JOIN asset_categories c ON c.id = a.category_id
+            WHERE a.room_id = :room_id AND a.is_active = 1
+            ORDER BY a.updated_at DESC, a.name ASC'
+        );
+        $statement->execute(['room_id' => $roomId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findForUser(int $id, array $user): ?array
+    {
+        $sql = 'SELECT a.*, c.name AS category_name, r.name AS room_name, r.object_id,
+                o.name AS object_name, o.owner_user_id
+            FROM assets a
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            LEFT JOIN asset_categories c ON c.id = a.category_id
+            WHERE a.id = :id AND a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1';
+        $params = ['id' => $id];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' AND o.owner_user_id = :owner_user_id';
+            $params['owner_user_id'] = (int) $user['id'];
+        }
+
+        $sql .= ' LIMIT 1';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+        $asset = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $asset ?: null;
+    }
+
+    public function categories(): array
+    {
+        $statement = Database::connection()->query(
+            'SELECT id, name FROM asset_categories ORDER BY sort_order ASC, name ASC'
+        );
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function create(int $roomId, array $data): int
+    {
+        $statement = Database::connection()->prepare(
+            'INSERT INTO assets (
+                room_id, category_id, name, manufacturer, model, serial_number,
+                inventory_number, purchase_date, install_date, warranty_until,
+                status, condition_note, notes, qr_token
+            ) VALUES (
+                :room_id, :category_id, :name, :manufacturer, :model, :serial_number,
+                :inventory_number, :purchase_date, :install_date, :warranty_until,
+                :status, :condition_note, :notes, :qr_token
+            )'
+        );
+        $statement->execute([
+            'room_id' => $roomId,
+            'category_id' => $data['category_id'],
+            'name' => $data['name'],
+            'manufacturer' => $data['manufacturer'],
+            'model' => $data['model'],
+            'serial_number' => $data['serial_number'],
+            'inventory_number' => $data['inventory_number'],
+            'purchase_date' => $data['purchase_date'],
+            'install_date' => $data['install_date'],
+            'warranty_until' => $data['warranty_until'],
+            'status' => $data['status'],
+            'condition_note' => $data['condition_note'],
+            'notes' => $data['notes'],
+            'qr_token' => $this->qrToken(),
+        ]);
+
+        return (int) Database::connection()->lastInsertId();
+    }
+
+    public function update(int $id, array $data): void
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE assets
+            SET category_id = :category_id,
+                name = :name,
+                manufacturer = :manufacturer,
+                model = :model,
+                serial_number = :serial_number,
+                inventory_number = :inventory_number,
+                purchase_date = :purchase_date,
+                install_date = :install_date,
+                warranty_until = :warranty_until,
+                status = :status,
+                condition_note = :condition_note,
+                notes = :notes,
+                updated_at = NOW()
+            WHERE id = :id AND is_active = 1'
+        );
+        $statement->execute([
+            'id' => $id,
+            'category_id' => $data['category_id'],
+            'name' => $data['name'],
+            'manufacturer' => $data['manufacturer'],
+            'model' => $data['model'],
+            'serial_number' => $data['serial_number'],
+            'inventory_number' => $data['inventory_number'],
+            'purchase_date' => $data['purchase_date'],
+            'install_date' => $data['install_date'],
+            'warranty_until' => $data['warranty_until'],
+            'status' => $data['status'],
+            'condition_note' => $data['condition_note'],
+            'notes' => $data['notes'],
+        ]);
+    }
+
+    public function deactivate(int $id): void
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE assets
+            SET is_active = 0, status = :status, updated_at = NOW()
+            WHERE id = :id AND is_active = 1'
+        );
+        $statement->execute([
+            'id' => $id,
+            'status' => 'archived',
+        ]);
+    }
+
+    private function qrToken(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
+}

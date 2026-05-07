@@ -12,9 +12,10 @@ final class RoomRepository
     public function allForObject(int $objectId): array
     {
         $statement = Database::connection()->prepare(
-            'SELECT *
-            FROM rooms
-            WHERE object_id = :object_id AND is_active = 1
+            'SELECT r.*,
+                (SELECT COUNT(*) FROM assets a WHERE a.room_id = r.id AND a.is_active = 1) AS asset_count
+            FROM rooms r
+            WHERE r.object_id = :object_id AND r.is_active = 1
             ORDER BY sort_order ASC, name ASC'
         );
         $statement->execute(['object_id' => $objectId]);

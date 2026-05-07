@@ -71,20 +71,21 @@ Status-Legende:
 - [x] Raum deaktivieren/löschen
 - [ ] Raumfoto hochladen
 - [ ] Raum-Detailseite
-- [ ] Geräte im Raum anzeigen
+- [x] Geräte im Raum anzeigen
 - [ ] QR-Code für Raum erzeugen
-- [ ] Schnellaktion „Gerät in diesem Raum anlegen“
+- [x] Schnellaktion „Gerät in diesem Raum anlegen“
 
 ## Phase 6 – Geräte / Assets
 
-- [ ] Gerät anlegen
-- [ ] Gerät bearbeiten
-- [ ] Gerätstatus verwalten
-- [ ] Hersteller/Modell/Seriennummer speichern
-- [ ] Kaufdatum/Installationsdatum/Garantie speichern
+- [x] Gerät anlegen
+- [x] Gerät bearbeiten
+- [x] Gerät archivieren/löschen
+- [x] Gerätstatus verwalten
+- [x] Hersteller/Modell/Seriennummer speichern
+- [x] Kaufdatum/Installationsdatum/Garantie speichern
 - [ ] Hauptfoto hochladen
 - [ ] Typenschildfoto hochladen
-- [ ] Geräte-Detailseite erstellen
+- [x] Geräte-Detailseite erstellen
 - [ ] QR-Code für Gerät erzeugen
 - [ ] Geräte-Timeline anzeigen
 - [ ] einfache Suche nach Gerät, Seriennummer, Hersteller, Modell

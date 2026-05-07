@@ -32,8 +32,14 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
                             <dt>Sortierung</dt>
                             <dd><?= (int) $room['sort_order'] ?></dd>
                         </div>
+                        <div>
+                            <dt>Geraete</dt>
+                            <dd><?= (int) $room['asset_count'] ?></dd>
+                        </div>
                     </dl>
                     <div class="inline-actions">
+                        <a class="secondary-button" href="/assets?room_id=<?= (int) $room['id'] ?>">Geraete</a>
+                        <a class="secondary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
                         <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
                         <form method="post" action="/rooms/delete">
                             <?= Csrf::field() ?>

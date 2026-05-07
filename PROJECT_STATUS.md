@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Raumdokumente, Suche, QR-Links und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Raumdokumente, Suche, QR-Links und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -29,6 +29,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 22:40 Europe/Berlin: Wartungsregeln fuer Geraete umgesetzt. Regeln koennen am Geraet angelegt, im Geraetedetail angezeigt, bearbeitet und per CSRF-geschuetztem POST archiviert werden. Das Dashboard zeigt aktive faellige Wartungen und demnaechst faellige Wartungen der naechsten 30 Tage.
 
 2026-05-07 23:12 Europe/Berlin: Workflow "Wartung erledigen" umgesetzt. Aktive Wartungsregeln koennen per geschuetztem Formular erledigt werden; dabei werden `last_done_at` und `next_due_at` aktualisiert, ein Wartungsereignis gespeichert und ein Timeline-Eintrag am Geraet erzeugt.
+
+2026-05-07 23:28 Europe/Berlin: Infrastruktur-Fix fuer HEAD-Requests umgesetzt. HEAD wird zentral wie GET geroutet, der Response-Body wird unterdrueckt, und geschuetzte Routen behalten ihr GET-Verhalten mit Redirect nach `/login`.
 
 ## Erledigt
 
@@ -67,6 +69,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Geraete-Dokumente mit sicherem Upload, Liste, geschuetztem Download und Archivierung implementiert
 - [x] Geraete-Wartungsregeln mit Intervall, berechneter Faelligkeit, Geraetedetail-Liste und Dashboard-Uebersicht implementiert
 - [x] Wartung als erledigt markieren, Wartungshistorie speichern und Timeline-Ereignis erzeugen implementiert
+- [x] HEAD-Requests fuer GET-Routen ohne Response-Body unterstuetzt
 
 ## Geänderte Dateien
 
@@ -186,6 +189,7 @@ Lokale, nicht zu versionierende Datei:
 - Der Admin-Seed liest `ADMIN_EMAIL` und `ADMIN_PASSWORD` aus `.env` und speichert Passwoerter mit `password_hash()`.
 - Git wurde im Projektordner initialisiert; `.env` und `vendor/` werden nicht eingecheckt.
 - Phase 1 nutzt jetzt eine bewusst kleine Router-/Controller-Struktur statt eines schweren Frameworks.
+- HEAD-Requests werden in `App` zentral als GET geroutet; der erzeugte Body wird verworfen, damit Statuscode und Header wie bei GET bleiben.
 - Fehler werden serverseitig in `app/storage/logs/app.log` als JSON-Lines protokolliert; die 500-Seite zeigt keine Stacktraces.
 - Passwortaenderungen bleiben Teil der einfachen lokalen Benutzerverwaltung; es wird keine komplexe Rollen- oder Benutzerverwaltung vorgezogen.
 - `objects` und `rooms` aus `002_create_core_tables.sql` bleiben die Basistabellen; `005_add_rooms_is_active.sql` ergaenzt nur Soft-Delete fuer Raeume.
@@ -533,4 +537,28 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Wartung erledigen, Timeline und Dashboard
   - Befehl: Testobjekt, Testraum, Testgeraet und faellige Wartungsregel als Fixture angelegt; Wartung per `curl` mit Datum, Titel, Notiz und Kosten `12,34` erledigt; Datenbank, Geraetedetail und Dashboard geprueft
   - Ergebnis: `maintenance_rules.last_done_at` wurde auf `2026-05-07` gesetzt, `next_due_at` auf `2026-05-17` berechnet, `maintenance_events` und `asset_events` wurden erzeugt, Geraetedetail zeigt Wartungshistorie und Timeline-Ereignis, Dashboard zeigt die Regel nicht mehr als faellig und als demnaechst faellig; Testobjekt wurde danach archiviert
+  - Offene Fehler: keine
+
+- 2026-05-07 23:28 Europe/Berlin
+  - Bereich: Docker-Build und Containerstart
+  - Befehl: `docker compose up -d --build`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen; Web erreichbar auf `http://localhost:8081`
+  - Offene Fehler: keine
+
+- 2026-05-07 23:28 Europe/Berlin
+  - Bereich: PHP-Syntax
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler in App-, Template- und Bin-Dateien
+  - Offene Fehler: keine
+
+- 2026-05-07 23:28 Europe/Berlin
+  - Bereich: HEAD-Routing
+  - Befehl: `curl -I http://localhost:8081/`, `curl -I http://localhost:8081/login`, `curl -I http://localhost:8081/dashboard`, zusaetzlich Roh-HEAD auf `/login` zur Body-Pruefung
+  - Ergebnis: HEAD `/` liefert `302 Location: /login` statt 404, HEAD `/login` liefert `200`, HEAD `/dashboard` liefert `302 Location: /login`, HEAD `/login` hat `0` Body-Bytes
+  - Offene Fehler: keine
+
+- 2026-05-07 23:28 Europe/Berlin
+  - Bereich: Login- und CSRF-Regression
+  - Befehl: Login-Seite per GET geladen, Login per POST mit CSRF gegen `/login`, geschuetztes Dashboard aufgerufen, POST `/objects` ohne CSRF getestet
+  - Ergebnis: Login-Formular wird per GET ausgeliefert, Login-POST liefert `302 Location: /dashboard`, Dashboard ist danach mit HTTP 200 erreichbar, POST ohne CSRF liefert weiterhin HTTP 403
   - Offene Fehler: keine

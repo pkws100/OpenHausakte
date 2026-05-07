@@ -15,9 +15,16 @@ final class App
     public function run(): void
     {
         Session::start();
+        $isHeadRequest = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD';
+        $outputBufferLevel = ob_get_level();
+
+        if ($isHeadRequest) {
+            ob_start();
+        }
 
         try {
             $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+            $method = $isHeadRequest ? 'GET' : $method;
             $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
             $this->router->dispatch($method, $path);
@@ -29,6 +36,12 @@ final class App
             }
 
             View::render('errors/500', ['title' => 'Fehler']);
+        }
+
+        if ($isHeadRequest) {
+            while (ob_get_level() > $outputBufferLevel) {
+                ob_end_clean();
+            }
         }
     }
 }

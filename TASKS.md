@@ -32,6 +32,7 @@ Status-Legende:
 - [x] Template-Layout erstellen
 - [x] Fehlerseiten 403/404/500 erstellen
 - [x] Logging-Grundlage erstellen
+- [x] HEAD-Requests fuer GET-Routen unterstuetzen
 
 ## Phase 2 – Authentifizierung
 

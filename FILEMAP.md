@@ -21,6 +21,12 @@ openhausakte/
 ├── FILEMAP.md
 ├── PROJECT_STATUS.md
 ├── VERSION
+├── backups/
+│   └── (lokale Backup-Ausgabe, per .gitignore ausgeschlossen)
+│
+├── scripts/
+│   ├── backup.sh
+│   └── restore.sh
 │
 ├── app/
 │   ├── public/

@@ -74,19 +74,40 @@ Docker-Volumes speichern:
 - MariaDB-Daten
 - Uploads, Exporte, Cache und Logs unter `app/storage`
 
-## Backup-Hinweis
+## Backup und Restore
 
-Beispiel fuer ein Datenbankbackup:
+OpenHausakte bringt einfache manuelle Scripts fuer Docker-Compose-Installationen mit. Sie sichern die MariaDB-Datenbank, `app/storage` und nicht-sensitive Projektkonfiguration in ein Zeitstempel-Verzeichnis unter `backups/`.
 
-```bash
-docker compose exec db mariadb-dump -u openhausakte -p openhausakte > backup.sql
-```
-
-Beispiel fuer ein Storage-Backup:
+Backup erstellen:
 
 ```bash
-tar -czf openhausakte-storage-backup.tar.gz ./app/storage
+bash scripts/backup.sh
 ```
+
+Das Script erzeugt z. B.:
+
+```text
+backups/openhausakte-YYYYmmdd-HHMMSS/
+backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Restore zuerst gefahrlos pruefen:
+
+```bash
+bash scripts/restore.sh --dry-run backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Restore ausfuehren:
+
+```bash
+bash scripts/restore.sh --yes backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Wichtig:
+
+- `.env` wird bewusst nicht mitgesichert, weil dort Secrets stehen. Diese Datei separat sicher verwahren.
+- Waehrend Backup und Restore keine Uploads oder schreibenden Aktionen in der App ausfuehren.
+- Restore ist destruktiv: Datenbank und `app/storage` werden durch den Stand aus dem Backup ersetzt.
 
 ## Produktivbetrieb
 

@@ -136,14 +136,38 @@ Persistente Daten:
 - Uploads/Dokumente
 - optional Logs
 
-## Backup-Hinweis
+## Backup und Restore
 
-README soll Beispiel enthalten:
+Die MVP-Grundlage nutzt manuelle Scripts, keine Cloud-Sicherung, kein S3 und keinen Cronjob.
+
+Backup erstellen:
 
 ```bash
-docker compose exec db mariadb-dump -u openhausakte -p openhausakte > backup.sql
-tar -czf uploads-backup.tar.gz ./app/storage
+bash scripts/backup.sh
 ```
+
+Das Backup enthaelt:
+
+- `database.sql` aus dem MariaDB-Container
+- `storage.tar.gz` mit `app/storage`
+- nicht-sensitive Konfigurationsdateien wie `.env.example`, `docker-compose.yml`, `docker/`, `VERSION`, `composer.json` und `composer.lock`
+- `manifest.txt` mit Zeitstempel, Git-Hash und Hinweisen
+
+`.env` wird bewusst nicht mitgesichert, weil dort Secrets stehen. Betreiber muessen `.env` separat sicher verwahren.
+
+Restore zuerst pruefen:
+
+```bash
+bash scripts/restore.sh --dry-run backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Restore ausfuehren:
+
+```bash
+bash scripts/restore.sh --yes backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Der Restore ist destruktiv und ersetzt Datenbank sowie `app/storage` durch den Backup-Stand. Waehrend Backup und Restore sollen keine Uploads oder schreibenden Aktionen in der App laufen.
 
 ## Reverse Proxy
 

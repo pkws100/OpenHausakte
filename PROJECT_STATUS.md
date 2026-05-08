@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -57,6 +57,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-08 23:25 Europe/Berlin: UI-, Workflow- und Code-Review-Findings zur Bildnormalisierung behoben. Ergaenzt wurden Bilddimension-Schutz vor GD-Decoding, Cleanup bei Dokument-DB-Fehlern, atomare Objekt-Updates mit Thumbnail-Metadaten, klarere Dokumentanzeige fuer optimierte JPGs und mobile Umbrueche fuer lange Dokumentnamen.
 
 2026-05-08 23:30 Europe/Berlin: Druckbare Objektakte fuer einzelne aktive Objekte umgesetzt. `/objects/print?id=...` zeigt Objektdaten inklusive Thumbnail, aktive Raeume, aktive Geraete mit Links zu Raum-/Geraeteakten sowie faellige und demnaechst faellige Wartungen im Objekt.
+
+2026-05-08 23:35 Europe/Berlin: Manuelle Backup-/Restore-Grundlage umgesetzt. `scripts/backup.sh` erzeugt Datenbankdump, Storage-Archiv, nicht-sensitive Konfigurationskopien, Manifest und Gesamtarchiv; `scripts/restore.sh` validiert Backups per Dry-Run und stellt Datenbank/Storage nur nach explizitem `--yes` wieder her.
 
 ## Erledigt
 
@@ -110,12 +112,15 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] druckbare Geraeteakte fuer einzelnes aktives Geraet implementiert
 - [x] druckbare Raumakte fuer einzelnen aktiven Raum implementiert
 - [x] druckbare Objektakte fuer einzelnes aktives Objekt implementiert
+- [x] manuelle Backup-/Restore-Scripts fuer Datenbank und Storage implementiert
 
 ## Geänderte Dateien
 
 - `docker-compose.yml`
 - `.env.example`
 - `.gitignore`
+- `scripts/backup.sh`
+- `scripts/restore.sh`
 - `composer.json`
 - `composer.lock`
 - `DATABASE.md`
@@ -229,6 +234,8 @@ Lokale, nicht zu versionierende Datei:
 - Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
 - Die druckbaren Objekt-, Raum- und Geraeteakten nutzen bewusst die Browser-Druckfunktion; PDF-Export, ZIP-Export und Raumdokumente bleiben offen.
+- Restore ist bewusst destruktiv und ersetzt Datenbank sowie `app/storage`; deshalb fuehrt `scripts/restore.sh` den Vorgang nur mit `--yes` aus.
+- `.env` wird nicht automatisch gesichert, weil dort Secrets stehen; Betreiber muessen `.env` separat sicher verwahren.
 
 ## Entscheidungen
 
@@ -279,6 +286,7 @@ Lokale, nicht zu versionierende Datei:
 - Die Raumakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Raeume. Archivierte Raeume liefern 404, archivierte Geraete werden in der Raumakte nicht gelistet. "Demnaechst faellig" nutzt wie das Dashboard ein 30-Tage-Fenster.
 - Die Objektakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Objekte. Archivierte Objekte liefern 404, archivierte Raeume und Geraete werden nicht gelistet. Da Objekte im MVP keinen eigenen QR-Token haben, enthaelt die Objektakte den geschuetzten Link zur Objektuebersicht statt eines oeffentlichen QR-/Freigabelinks.
 - Objekt-Thumbnails werden direkt an `objects` gespeichert, unter `app/storage/uploads/thumbnails/objects/{object_id}` ausserhalb von `app/public` abgelegt und nur ueber die geschuetzte Route `/objects/thumbnail?id=...` ausgeliefert. Erlaubt sind JPG/JPEG, PNG und WEBP; Eingaben werden vor dem GD-Decoding auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt, auf maximal 1600 px Kantenlaenge verkleinert, bei JPEGs anhand EXIF-Orientation korrekt ausgerichtet, auf weissem Hintergrund als JPEG mit Qualitaet 85 gespeichert und muessen danach unter 5 MB liegen. PDF, PHP und andere Dateitypen werden abgelehnt. Beim Ersetzen wird die vorherige Thumbnail-Datei entfernt.
+- Backups werden manuell aus dem Projektroot erstellt und unter `backups/` abgelegt; das Verzeichnis ist per `.gitignore` ausgeschlossen. Ein Backup enthaelt `database.sql`, `storage.tar.gz`, nicht-sensitive Konfigurationsdateien und `manifest.txt`, aber keine `.env`.
 
 ## Testprotokoll
 
@@ -904,4 +912,22 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Objektakte Fixture-Bereinigung
   - Befehl: temporaere Objektakte-Testobjekte, Raeume, Geraete, Wartungsregeln und Thumbnail-Datei entfernt
   - Ergebnis: Test-Fixtures wurden vollstaendig bereinigt
+  - Offene Fehler: keine
+
+- 2026-05-08 23:35 Europe/Berlin
+  - Bereich: Backup-/Restore-Scripts Build und Syntax
+  - Befehl: `docker compose up -d --build`, `bash -n scripts/backup.sh`, `bash -n scripts/restore.sh`, `docker compose exec -T app composer lint`
+  - Ergebnis: Container laufen; Shell-Syntax der Scripts ist gueltig; keine PHP-Syntaxfehler
+  - Offene Fehler: keine
+
+- 2026-05-08 23:35 Europe/Berlin
+  - Bereich: Backup-Erzeugung und Archivpruefung
+  - Befehl: `BACKUP_TIMESTAMP=codex-test-... bash scripts/backup.sh`, danach Pruefung von `database.sql`, `storage.tar.gz`, Gesamtarchiv und Archivinhalt per `tar -tzf`
+  - Ergebnis: Zeitstempel-Verzeichnis und `.tar.gz`-Archiv wurden unter `backups/` erzeugt; `database.sql` ist vorhanden und nicht leer; `storage.tar.gz` ist lesbar und enthaelt `app/storage`; Gesamtarchiv ist lesbar; `.env` ist nicht enthalten
+  - Offene Fehler: keine
+
+- 2026-05-08 23:35 Europe/Berlin
+  - Bereich: Restore-Dry-Run und App-Regression
+  - Befehl: `bash scripts/restore.sh --dry-run backups/openhausakte-codex-test-....tar.gz`; danach Login-Seite, Login per CSRF, Dashboard und POST `/objects/delete` ohne CSRF per `curl`
+  - Ergebnis: Restore-Dry-Run validiert `database.sql` und `storage.tar.gz` ohne Daten zu aendern; Login-Seite liefert HTTP 200, Login per CSRF HTTP 302, Dashboard HTTP 200, POST ohne CSRF HTTP 403
   - Offene Fehler: keine

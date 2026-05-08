@@ -159,6 +159,7 @@ Status-Legende:
 
 - [x] manuelle Backup-/Restore-Scripts fuer Datenbank und Storage ergaenzen
 - [x] isolierten Restore-Test fuer Backup-Archive ergaenzen
+- [x] Release- und Deployment-Checkliste ergaenzen
 - [ ] `php -l` über alle PHP-Dateien ausführen
 - [ ] einfache PHPUnit-Tests für Kernlogik ergänzen
 - [ ] Migrationen auf leerer DB testen

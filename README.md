@@ -134,6 +134,8 @@ Fuer einen oeffentlichen Betrieb:
 - Uploadlimit auch im Reverse Proxy beachten
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; QR-Codes verwenden trotzdem vorrangig `APP_URL`
 
+Eine kompakte Release- und Deployment-Checkliste liegt unter `docs/DEPLOYMENT_CHECKLIST.md`.
+
 ## Entwicklungsstand
 
 Der aktuelle Arbeitsstand wird in `PROJECT_STATUS.md` gepflegt. Offene Aufgaben stehen in `TASKS.md`.

@@ -1,0 +1,151 @@
+# OpenHausakte Deployment-Checkliste
+
+Diese Checkliste ist fuer manuelle Releases auf einem VPS oder einem anderen Docker-Compose-Host gedacht. Sie ersetzt keine Betriebsueberwachung und baut keine Cloud-, Cron- oder UI-Backups ein.
+
+## 1. Erstinstallation
+
+- [ ] Repository auf dem Zielsystem bereitstellen.
+- [ ] `.env` aus der Vorlage erzeugen:
+
+```bash
+cp .env.example .env
+```
+
+- [ ] Starke Werte in `.env` setzen:
+  - `DB_PASSWORD`
+  - `DB_ROOT_PASSWORD`
+  - `ADMIN_PASSWORD`
+- [ ] `APP_URL` auf die oeffentliche Zieladresse setzen, z. B. `https://hausakte.example.de`.
+- [ ] `APP_VERSION` und `APP_BUILD` fuer das Deployment setzen oder bewusst beim Default belassen.
+- [ ] Sicherstellen, dass `.env` nicht in Git eingecheckt wird.
+
+## 2. Build und Start
+
+- [ ] Container bauen und starten:
+
+```bash
+docker compose up -d --build
+```
+
+- [ ] Composer-Abhaengigkeiten im Container installieren, falls noetig:
+
+```bash
+docker compose exec -T app composer install --no-interaction
+```
+
+- [ ] Migrationen ausfuehren:
+
+```bash
+docker compose exec -T app php app/bin/migrate.php
+```
+
+- [ ] Admin-Seed ausfuehren:
+
+```bash
+docker compose exec -T app php app/bin/seed.php
+```
+
+- [ ] Initialen Admin-Login pruefen und das Startpasswort vor Produktivbetrieb aendern.
+
+## 3. Reverse Proxy und HTTPS
+
+- [ ] HTTPS am Reverse Proxy aktivieren.
+- [ ] `APP_URL` muss die externe HTTPS-Adresse enthalten.
+- [ ] Der Reverse Proxy muss Host und Schema korrekt weiterreichen:
+  - `X-Forwarded-Proto`
+  - `X-Forwarded-Host`
+- [ ] Uploadlimit im Reverse Proxy passend zu `UPLOAD_MAX_MB` setzen.
+- [ ] MariaDB nicht oeffentlich exponieren; nur der Webserver-Port darf erreichbar sein.
+- [ ] Nach Domainwechsel QR-Codes neu drucken, weil gedruckte QR-Codes die zur Druckzeit konfigurierte `APP_URL` enthalten.
+
+## 4. Update-Ablauf
+
+- [ ] Vor jedem Update Backup erstellen:
+
+```bash
+bash scripts/backup.sh
+```
+
+- [ ] Restore-Test gegen isolierte Umgebung ausfuehren:
+
+```bash
+bash scripts/test-restore.sh backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+- [ ] Code aktualisieren, z. B. per `git pull` oder Release-Paket.
+- [ ] Container neu bauen und starten:
+
+```bash
+docker compose up -d --build
+```
+
+- [ ] Migrationen ausfuehren:
+
+```bash
+docker compose exec -T app php app/bin/migrate.php
+```
+
+- [ ] Smoke-Tests aus Abschnitt 6 ausfuehren.
+- [ ] Bei Problemen: Backup pruefen und Restore nur bewusst mit `--yes` ausfuehren.
+
+## 5. Backup und Restore
+
+- [ ] Backup erzeugen:
+
+```bash
+bash scripts/backup.sh
+```
+
+- [ ] Backup-Struktur pruefen:
+
+```bash
+bash scripts/restore.sh --dry-run backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+- [ ] Restore realistisch in isolierter Umgebung testen:
+
+```bash
+bash scripts/test-restore.sh backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+- [ ] `.env` separat sicher verwahren; sie ist bewusst nicht im Backup enthalten.
+- [ ] Waehrend Backup und Restore keine Uploads oder schreibenden Aktionen in der App ausfuehren.
+
+## 6. Healthchecks und Smoke-Tests
+
+Healthchecks:
+
+```bash
+curl -I https://hausakte.example.de/
+curl -I https://hausakte.example.de/login
+curl -I https://hausakte.example.de/dashboard
+```
+
+- [ ] `HEAD /login` liefert `200` und keinen Response-Body.
+- [ ] Geschuetzte Seiten leiten ohne Login nach `/login` oder liefern nach Login `200`.
+
+Smoke-Tests:
+
+- [ ] Loginseite ist erreichbar.
+- [ ] Login mit Admin- oder Testbenutzer funktioniert.
+- [ ] Dashboard ist nach Login erreichbar.
+- [ ] Objektliste ist erreichbar.
+- [ ] QR-Link fuer Raum oder Geraet leitet auf die geschuetzte Zielseite.
+- [ ] Dokumentdownload funktioniert fuer ein vorhandenes Dokument.
+- [ ] Geraeteakte, Raumakte und Objektakte sind erreichbar, z. B.:
+
+```text
+/assets/print?id=...
+/rooms/print?id=...
+/objects/print?id=...
+```
+
+- [ ] POST ohne CSRF liefert `403`, z. B. gegen eine Archivierungsroute mit Testdaten.
+- [ ] Keine sensiblen Dateien werden direkt aus `app/storage` oeffentlich ausgeliefert.
+
+## 7. Release-Abschluss
+
+- [ ] `PROJECT_STATUS.md` fuer den Release-Stand aktualisieren.
+- [ ] Git-Commit/Tag des ausgelieferten Standes notieren.
+- [ ] Version/Build in der Fusszeile nach Login pruefen.
+- [ ] Backup-Artefakt und `.env` sicher ausserhalb des Servers ablegen.

@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden. Raumdokumente, Suche und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente, Suche und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -62,6 +62,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-08 23:33 Europe/Berlin: Isolierter Restore-Test umgesetzt und ausgefuehrt. `scripts/test-restore.sh` stellt ein Backup in einem separaten Compose-Projekt mit eigenen Volumes wieder her, prueft Datenbank, Storage, Login, Dashboard, Objekt/Raum/Geraet/Dokument-Zugriffe und vergleicht Hauptdatenbank-Counts vor/nach dem Test.
 
+2026-05-08 23:37 Europe/Berlin: Release- und Deployment-Checkliste ergaenzt. `docs/DEPLOYMENT_CHECKLIST.md` dokumentiert Erstinstallation, `.env`, `APP_URL`, Build/Start, Migration/Seed, Reverse Proxy/HTTPS, Backup vor Updates, Restore-Test, Healthchecks und Smoke-Tests.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -116,12 +118,14 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] druckbare Objektakte fuer einzelnes aktives Objekt implementiert
 - [x] manuelle Backup-/Restore-Scripts fuer Datenbank und Storage implementiert
 - [x] isolierten Restore-Test fuer Backup-Archive implementiert
+- [x] Release- und Deployment-Checkliste dokumentiert
 
 ## Geänderte Dateien
 
 - `docker-compose.yml`
 - `.env.example`
 - `.gitignore`
+- `docs/DEPLOYMENT_CHECKLIST.md`
 - `scripts/backup.sh`
 - `scripts/restore.sh`
 - `scripts/test-restore.sh`
@@ -241,6 +245,7 @@ Lokale, nicht zu versionierende Datei:
 - Restore ist bewusst destruktiv und ersetzt Datenbank sowie `app/storage`; deshalb fuehrt `scripts/restore.sh` den Vorgang nur mit `--yes` aus.
 - `.env` wird nicht automatisch gesichert, weil dort Secrets stehen; Betreiber muessen `.env` separat sicher verwahren.
 - Der isolierte Restore-Test nutzt eigene Compose-Container und -Volumes. Standardprojekt ist `openhausakte_restore_test`, Standardport `18081`; die Hauptdatenbank wird nicht wiederhergestellt oder ueberschrieben.
+- Die Release-/Deployment-Checkliste bleibt bewusst Dokumentation. Es wurden keine neuen Deployment-Scripts, UI-Funktionen, Cloud-Backups oder Cronjobs eingefuehrt.
 
 ## Entscheidungen
 
@@ -293,6 +298,7 @@ Lokale, nicht zu versionierende Datei:
 - Objekt-Thumbnails werden direkt an `objects` gespeichert, unter `app/storage/uploads/thumbnails/objects/{object_id}` ausserhalb von `app/public` abgelegt und nur ueber die geschuetzte Route `/objects/thumbnail?id=...` ausgeliefert. Erlaubt sind JPG/JPEG, PNG und WEBP; Eingaben werden vor dem GD-Decoding auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt, auf maximal 1600 px Kantenlaenge verkleinert, bei JPEGs anhand EXIF-Orientation korrekt ausgerichtet, auf weissem Hintergrund als JPEG mit Qualitaet 85 gespeichert und muessen danach unter 5 MB liegen. PDF, PHP und andere Dateitypen werden abgelehnt. Beim Ersetzen wird die vorherige Thumbnail-Datei entfernt.
 - Backups werden manuell aus dem Projektroot erstellt und unter `backups/` abgelegt; das Verzeichnis ist per `.gitignore` ausgeschlossen. Ein Backup enthaelt `database.sql`, `storage.tar.gz`, nicht-sensitive Konfigurationsdateien und `manifest.txt`, aber keine `.env`.
 - `scripts/restore.sh` leert beim Storage-Restore nur den Inhalt von `app/storage`, nicht den Docker-Volume-Mountpoint selbst. Das ist fuer gemountete Volumes noetig und wurde im isolierten Restore-Test validiert.
+- `docs/DEPLOYMENT_CHECKLIST.md` ist die zentrale Betriebscheckliste fuer Releases; README und DOCKER verweisen nur kurz darauf, um Dopplungen klein zu halten.
 
 ## Testprotokoll
 
@@ -948,4 +954,10 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Haupt-App-Regression nach Restore-Test
   - Befehl: Login-Seite, Login per CSRF, Dashboard und POST `/objects/delete` ohne CSRF per `curl`; `docker compose -p openhausakte_restore_test ps`; `git diff --check`
   - Ergebnis: Haupt-App liefert Login-Seite HTTP 200, Login HTTP 302, Dashboard HTTP 200 und POST ohne CSRF HTTP 403; isolierte Testcontainer wurden ohne `--keep` entfernt; Diff-Check sauber
+  - Offene Fehler: keine
+
+- 2026-05-08 23:37 Europe/Berlin
+  - Bereich: Release- und Deployment-Checkliste
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, `bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh`, `rg -n "DEPLOYMENT_CHECKLIST|APP_URL|X-Forwarded-Proto|X-Forwarded-Host|Smoke|HEAD|CSRF" README.md DOCKER.md docs/DEPLOYMENT_CHECKLIST.md`, `git diff --check`
+  - Ergebnis: Build erfolgreich; keine PHP-Syntaxfehler; Shell-Syntax der Scripts gueltig; Checkliste enthaelt Deployment-, Reverse-Proxy-, Healthcheck-, CSRF- und Smoke-Test-Hinweise; Diff-Check sauber
   - Offene Fehler: keine

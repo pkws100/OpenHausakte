@@ -24,6 +24,9 @@ openhausakte/
 ├── backups/
 │   └── (lokale Backup-Ausgabe, per .gitignore ausgeschlossen)
 │
+├── docs/
+│   └── DEPLOYMENT_CHECKLIST.md
+│
 ├── scripts/
 │   ├── backup.sh
 │   ├── restore.sh

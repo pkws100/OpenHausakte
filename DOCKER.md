@@ -194,6 +194,14 @@ MVP muss lokal laufen. Für Produktivbetrieb hinter Reverse Proxy dokumentieren:
 - Uploadlimit im Reverse Proxy beachten
 - Datenbank nicht exponieren
 
+## Release- und Deployment-Checkliste
+
+Eine Schritt-fuer-Schritt-Checkliste fuer Erstinstallation, Updates, Backup, Restore-Test, Healthchecks und Smoke-Tests liegt unter:
+
+```text
+docs/DEPLOYMENT_CHECKLIST.md
+```
+
 ## Healthcheck optional
 
 Später sinnvoll:

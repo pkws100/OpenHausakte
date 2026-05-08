@@ -167,6 +167,20 @@ Restore ausfuehren:
 bash scripts/restore.sh --yes backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
 ```
 
+Restore-Test in isolierter Umgebung:
+
+```bash
+bash scripts/test-restore.sh backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Der Test startet ein separates Compose-Projekt `openhausakte_restore_test` mit eigenen Volumes und standardmaessig `APP_PORT=18081`, spielt das Backup dort ein und prueft Datenbank, Storage, Login und zentrale Detailseiten. Bei belegtem Port:
+
+```bash
+TEST_APP_PORT=18082 bash scripts/test-restore.sh backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Mit `--keep` bleiben Testcontainer und Testvolumes zur manuellen Kontrolle erhalten. Ohne `--keep` werden sie am Ende mit `docker compose -p openhausakte_restore_test down -v` entfernt.
+
 Der Restore ist destruktiv und ersetzt Datenbank sowie `app/storage` durch den Backup-Stand. Waehrend Backup und Restore sollen keine Uploads oder schreibenden Aktionen in der App laufen.
 
 ## Reverse Proxy

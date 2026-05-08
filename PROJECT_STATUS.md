@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden. Raumdokumente, Suche und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -58,7 +58,9 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-08 23:30 Europe/Berlin: Druckbare Objektakte fuer einzelne aktive Objekte umgesetzt. `/objects/print?id=...` zeigt Objektdaten inklusive Thumbnail, aktive Raeume, aktive Geraete mit Links zu Raum-/Geraeteakten sowie faellige und demnaechst faellige Wartungen im Objekt.
 
-2026-05-08 23:35 Europe/Berlin: Manuelle Backup-/Restore-Grundlage umgesetzt. `scripts/backup.sh` erzeugt Datenbankdump, Storage-Archiv, nicht-sensitive Konfigurationskopien, Manifest und Gesamtarchiv; `scripts/restore.sh` validiert Backups per Dry-Run und stellt Datenbank/Storage nur nach explizitem `--yes` wieder her.
+2026-05-08 23:24 Europe/Berlin: Manuelle Backup-/Restore-Grundlage umgesetzt. `scripts/backup.sh` erzeugt Datenbankdump, Storage-Archiv, nicht-sensitive Konfigurationskopien, Manifest und Gesamtarchiv; `scripts/restore.sh` validiert Backups per Dry-Run und stellt Datenbank/Storage nur nach explizitem `--yes` wieder her.
+
+2026-05-08 23:33 Europe/Berlin: Isolierter Restore-Test umgesetzt und ausgefuehrt. `scripts/test-restore.sh` stellt ein Backup in einem separaten Compose-Projekt mit eigenen Volumes wieder her, prueft Datenbank, Storage, Login, Dashboard, Objekt/Raum/Geraet/Dokument-Zugriffe und vergleicht Hauptdatenbank-Counts vor/nach dem Test.
 
 ## Erledigt
 
@@ -113,6 +115,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] druckbare Raumakte fuer einzelnen aktiven Raum implementiert
 - [x] druckbare Objektakte fuer einzelnes aktives Objekt implementiert
 - [x] manuelle Backup-/Restore-Scripts fuer Datenbank und Storage implementiert
+- [x] isolierten Restore-Test fuer Backup-Archive implementiert
 
 ## Geänderte Dateien
 
@@ -121,6 +124,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `.gitignore`
 - `scripts/backup.sh`
 - `scripts/restore.sh`
+- `scripts/test-restore.sh`
 - `composer.json`
 - `composer.lock`
 - `DATABASE.md`
@@ -236,6 +240,7 @@ Lokale, nicht zu versionierende Datei:
 - Die druckbaren Objekt-, Raum- und Geraeteakten nutzen bewusst die Browser-Druckfunktion; PDF-Export, ZIP-Export und Raumdokumente bleiben offen.
 - Restore ist bewusst destruktiv und ersetzt Datenbank sowie `app/storage`; deshalb fuehrt `scripts/restore.sh` den Vorgang nur mit `--yes` aus.
 - `.env` wird nicht automatisch gesichert, weil dort Secrets stehen; Betreiber muessen `.env` separat sicher verwahren.
+- Der isolierte Restore-Test nutzt eigene Compose-Container und -Volumes. Standardprojekt ist `openhausakte_restore_test`, Standardport `18081`; die Hauptdatenbank wird nicht wiederhergestellt oder ueberschrieben.
 
 ## Entscheidungen
 
@@ -287,6 +292,7 @@ Lokale, nicht zu versionierende Datei:
 - Die Objektakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Objekte. Archivierte Objekte liefern 404, archivierte Raeume und Geraete werden nicht gelistet. Da Objekte im MVP keinen eigenen QR-Token haben, enthaelt die Objektakte den geschuetzten Link zur Objektuebersicht statt eines oeffentlichen QR-/Freigabelinks.
 - Objekt-Thumbnails werden direkt an `objects` gespeichert, unter `app/storage/uploads/thumbnails/objects/{object_id}` ausserhalb von `app/public` abgelegt und nur ueber die geschuetzte Route `/objects/thumbnail?id=...` ausgeliefert. Erlaubt sind JPG/JPEG, PNG und WEBP; Eingaben werden vor dem GD-Decoding auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt, auf maximal 1600 px Kantenlaenge verkleinert, bei JPEGs anhand EXIF-Orientation korrekt ausgerichtet, auf weissem Hintergrund als JPEG mit Qualitaet 85 gespeichert und muessen danach unter 5 MB liegen. PDF, PHP und andere Dateitypen werden abgelehnt. Beim Ersetzen wird die vorherige Thumbnail-Datei entfernt.
 - Backups werden manuell aus dem Projektroot erstellt und unter `backups/` abgelegt; das Verzeichnis ist per `.gitignore` ausgeschlossen. Ein Backup enthaelt `database.sql`, `storage.tar.gz`, nicht-sensitive Konfigurationsdateien und `manifest.txt`, aber keine `.env`.
+- `scripts/restore.sh` leert beim Storage-Restore nur den Inhalt von `app/storage`, nicht den Docker-Volume-Mountpoint selbst. Das ist fuer gemountete Volumes noetig und wurde im isolierten Restore-Test validiert.
 
 ## Testprotokoll
 
@@ -914,20 +920,32 @@ Lokale, nicht zu versionierende Datei:
   - Ergebnis: Test-Fixtures wurden vollstaendig bereinigt
   - Offene Fehler: keine
 
-- 2026-05-08 23:35 Europe/Berlin
+- 2026-05-08 23:24 Europe/Berlin
   - Bereich: Backup-/Restore-Scripts Build und Syntax
   - Befehl: `docker compose up -d --build`, `bash -n scripts/backup.sh`, `bash -n scripts/restore.sh`, `docker compose exec -T app composer lint`
   - Ergebnis: Container laufen; Shell-Syntax der Scripts ist gueltig; keine PHP-Syntaxfehler
   - Offene Fehler: keine
 
-- 2026-05-08 23:35 Europe/Berlin
+- 2026-05-08 23:24 Europe/Berlin
   - Bereich: Backup-Erzeugung und Archivpruefung
   - Befehl: `BACKUP_TIMESTAMP=codex-test-... bash scripts/backup.sh`, danach Pruefung von `database.sql`, `storage.tar.gz`, Gesamtarchiv und Archivinhalt per `tar -tzf`
   - Ergebnis: Zeitstempel-Verzeichnis und `.tar.gz`-Archiv wurden unter `backups/` erzeugt; `database.sql` ist vorhanden und nicht leer; `storage.tar.gz` ist lesbar und enthaelt `app/storage`; Gesamtarchiv ist lesbar; `.env` ist nicht enthalten
   - Offene Fehler: keine
 
-- 2026-05-08 23:35 Europe/Berlin
+- 2026-05-08 23:24 Europe/Berlin
   - Bereich: Restore-Dry-Run und App-Regression
   - Befehl: `bash scripts/restore.sh --dry-run backups/openhausakte-codex-test-....tar.gz`; danach Login-Seite, Login per CSRF, Dashboard und POST `/objects/delete` ohne CSRF per `curl`
   - Ergebnis: Restore-Dry-Run validiert `database.sql` und `storage.tar.gz` ohne Daten zu aendern; Login-Seite liefert HTTP 200, Login per CSRF HTTP 302, Dashboard HTTP 200, POST ohne CSRF HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-08 23:33 Europe/Berlin
+  - Bereich: Isolierter Restore-Test
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, `BACKUP_TIMESTAMP=restore-test-... bash scripts/backup.sh`, `bash scripts/test-restore.sh backups/openhausakte-restore-test-....tar.gz`
+  - Ergebnis: Backup wurde in separatem Compose-Projekt `openhausakte_restore_test` mit eigenen Volumes auf Port `18081` wiederhergestellt; Datenbank- und Storage-Restore erfolgreich; Test-App erreichbar; Login per CSRF und Dashboard erfolgreich; Objekt-, Raum-/Geraetelisten-, Geraete- und Dokumentroute wurden fuer wiederhergestellte Daten geprueft; Hauptdatenbank-Counts blieben unveraendert
+  - Offene Fehler: keine
+
+- 2026-05-08 23:33 Europe/Berlin
+  - Bereich: Haupt-App-Regression nach Restore-Test
+  - Befehl: Login-Seite, Login per CSRF, Dashboard und POST `/objects/delete` ohne CSRF per `curl`; `docker compose -p openhausakte_restore_test ps`; `git diff --check`
+  - Ergebnis: Haupt-App liefert Login-Seite HTTP 200, Login HTTP 302, Dashboard HTTP 200 und POST ohne CSRF HTTP 403; isolierte Testcontainer wurden ohne `--keep` entfernt; Diff-Check sauber
   - Offene Fehler: keine

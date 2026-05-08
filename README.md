@@ -103,6 +103,20 @@ Restore ausfuehren:
 bash scripts/restore.sh --yes backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
 ```
 
+Restore in isolierter Testumgebung pruefen:
+
+```bash
+bash scripts/test-restore.sh backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Der Test nutzt ein eigenes Docker-Compose-Projekt mit separaten Volumes und standardmaessig Port `18081`. Falls der Port belegt ist:
+
+```bash
+TEST_APP_PORT=18082 bash scripts/test-restore.sh backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
+```
+
+Mit `--keep` bleiben die Testcontainer zur manuellen Pruefung stehen. Fuer eine vollstaendige Sichtbarkeitspruefung sollte das Backup mindestens ein aktives Objekt, einen Raum, ein Geraet und ein Dokument enthalten.
+
 Wichtig:
 
 - `.env` wird bewusst nicht mitgesichert, weil dort Secrets stehen. Diese Datei separat sicher verwahren.

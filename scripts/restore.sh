@@ -120,8 +120,8 @@ MYSQL_PWD="${MARIADB_PASSWORD}" mariadb -u "${MARIADB_USER}" "${MARIADB_DATABASE
 
 cat "${STORAGE_ARCHIVE}" | docker compose exec -T app sh -c '
 set -e
-rm -rf /var/www/html/app/storage
-mkdir -p /var/www/html/app
+mkdir -p /var/www/html/app/storage
+find /var/www/html/app/storage -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 tar -C /var/www/html -xzf -
 mkdir -p /var/www/html/app/storage/uploads /var/www/html/app/storage/cache /var/www/html/app/storage/exports /var/www/html/app/storage/logs
 chown -R www-data:www-data /var/www/html/app/storage

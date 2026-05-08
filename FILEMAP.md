@@ -26,7 +26,8 @@ openhausakte/
 │
 ├── scripts/
 │   ├── backup.sh
-│   └── restore.sh
+│   ├── restore.sh
+│   └── test-restore.sh
 │
 ├── app/
 │   ├── public/

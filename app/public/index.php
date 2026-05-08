@@ -58,6 +58,7 @@ $router->post('/rooms/update', [$roomController, 'update']);
 $router->post('/rooms/delete', [$roomController, 'delete']);
 $router->get('/assets', [$assetController, 'index']);
 $router->get('/assets/show', [$assetController, 'show']);
+$router->get('/assets/print', [$assetController, 'printView']);
 $router->get('/assets/new', [$assetController, 'createForm']);
 $router->post('/assets', [$assetController, 'create']);
 $router->get('/assets/edit', [$assetController, 'editForm']);

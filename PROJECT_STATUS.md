@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Raumdokumente, Suche und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Eine geschuetzte, browserdruckbare Geraeteakte fuer einzelne aktive Geraete ist umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -39,6 +39,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-08 00:17 Europe/Berlin: Deployment- und QR-Link-Stabilitaet gehaertet. `APP_URL` bleibt die kanonische Basis fuer QR-Ziele, der Fallback beruecksichtigt Forwarded-Header hinter Reverse Proxy, und Nginx reicht relevante Host-/Proto-Header an PHP-FPM weiter.
 
 2026-05-08 02:11 Europe/Berlin: Review-Runde fuer QR-Deployment-Haertung durchgefuehrt. Der Review-Agent fand drei Sicherheits-/Robustheitsbefunde; `APP_URL` scheitert nun bei Fehlkonfiguration geschlossen, Host-Fallbacks werden strenger validiert, und Nginx reicht keine rohen clientgesetzten Forwarded-Header mehr durch.
+
+2026-05-08 20:05 Europe/Berlin: Druckbare Geraeteakte fuer einzelne aktive Geraete umgesetzt. `/assets/print?id=...` zeigt Stammdaten, Dokumente, Timeline, Wartungsregeln, die vollstaendige Wartungshistorie sowie QR-Code/Link zur Geraeteseite und bleibt loginpflichtig.
 
 ## Erledigt
 
@@ -84,6 +86,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] geschuetzte QR-Codes fuer Geraete implementiert
 - [x] QR-Druckansichten fuer Raeume und Geraete implementiert
 - [x] QR-Ziel-URLs fuer Deployment und Reverse Proxy gehaertet
+- [x] druckbare Geraeteakte fuer einzelnes aktives Geraet implementiert
 
 ## Geänderte Dateien
 
@@ -152,6 +155,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/maintenance/rule_form.php`
 - `app/templates/assets/index.php`
 - `app/templates/assets/show.php`
+- `app/templates/assets/print.php`
 - `app/templates/assets/form.php`
 - `app/templates/asset_events/form.php`
 - `app/templates/documents/form.php`
@@ -183,7 +187,7 @@ Lokale, nicht zu versionierende Datei:
 - [ ] Raumfoto und separate Raumdetailseite umsetzen
 - [ ] Geraetefotos und einfache Geraetesuche umsetzen
 - [ ] automatische Ereignisse fuer Geraeteanlage, Aenderung und Dokumentupload ergaenzen
-- [ ] Raumdokumente, Suche und PDF-Export umsetzen
+- [ ] Raumdokumente, Suche und echten PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
 
 ## Bekannte Risiken / Probleme
@@ -196,6 +200,7 @@ Lokale, nicht zu versionierende Datei:
 - Raumfotos und eine separate Raumdetailseite bleiben offen; Raum-QR-Codes fuehren im MVP auf die bestehende Geraeteliste des Raums.
 - Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
+- Die druckbare Geraeteakte nutzt bewusst die Browser-Druckfunktion statt serverseitiger PDF-Erzeugung; ein echter PDF-Export bleibt offen und wird nicht als fertige Funktion angezeigt.
 
 ## Entscheidungen
 
@@ -241,6 +246,7 @@ Lokale, nicht zu versionierende Datei:
 - Eine nicht leere, aber ungueltige `APP_URL` erzeugt keine stillschweigende Fallback-URL mehr, sondern bricht QR-Erzeugung als Konfigurationsfehler ab.
 - Der Nginx-Container setzt Forwarded-Header fuer PHP aus seinen normalisierten Host-/Scheme-Werten; ein vorgelagerter Reverse Proxy soll Host und Scheme korrekt an Nginx uebergeben.
 - Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine PDF-Exporte, keine NFC-Funktion, keine Etikettendrucker-Integration und keine Wartungsanhaenge um.
+- Die Geraeteakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Geraete. Archivierte Geraete werden ueber die bestehende aktive Asset-Pruefung nicht ausgeliefert und liefern 404. Fuer die Druckakte wird die erledigte Wartungshistorie vollstaendig und chronologisch ausgegeben; die normale Detailseite bleibt bei der kompakten Liste.
 
 ## Testprotokoll
 
@@ -698,4 +704,22 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Regression nach Review-Fixes
   - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, QR-Basis-URL-Tests, Login/QR/CSRF, `docker compose restart`, QR-Redirect-Back, archivierte QR-Fixtures und HEAD-Checks erneut ausgefuehrt
   - Ergebnis: Build und Lint erfolgreich; `APP_URL=https://hausakte.example.test` erzeugt kein `localhost`; ungueltige `APP_URL` wird abgelehnt; Forwarded-Fallback erzeugt HTTPS-Proxy-URL; QR-Flows, Redirect-Back, Neustart-Token-Stabilitaet, archivierte QR-404, HEAD und CSRF funktionieren weiterhin
+  - Offene Fehler: keine
+
+- 2026-05-08 20:05 Europe/Berlin
+  - Bereich: Docker-Build und PHP-Syntax
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen; keine PHP-Syntaxfehler, inklusive neuer Geraeteakten-Druckansicht
+  - Offene Fehler: keine
+
+- 2026-05-08 20:05 Europe/Berlin
+  - Bereich: Geraeteakte-Druckansicht, Login und Inhalte
+  - Befehl: Testobjekt, Testraum und Testgeraet mit Dokument, Timeline-Eintrag, Wartungsregel und zwei erledigten Wartungen temporaer angelegt; Login per `curl` mit CSRF; `/assets/print?id=...` abgerufen und Inhalte geprueft
+  - Ergebnis: Login erfolgreich; Druckansicht liefert HTTP 200 und enthaelt Geraet, Objekt/Raum, Hersteller, Seriennummer, Dokumentliste, Timeline, Wartungsregel, zwei erledigte Wartungen sowie QR-Link zur Geraeteseite
+  - Offene Fehler: keine
+
+- 2026-05-08 20:05 Europe/Berlin
+  - Bereich: Zugriffsschutz, HEAD und Archivierung
+  - Befehl: `/assets/print?id=...` ohne Login, HEAD auf Druckansicht, POST `/objects` ohne CSRF, archiviertes Testgeraet per Druckansicht, danach Testdaten bereinigt; zusaetzlich HEAD `/`, `/login`, `/dashboard`
+  - Ergebnis: Ausgeloggte Druckansicht leitet nach `/login`; HEAD auf Druckansicht liefert HTTP 200; POST ohne CSRF liefert HTTP 403; archiviertes Geraet liefert HTTP 404; HEAD `/` und `/dashboard` leiten nach `/login`, HEAD `/login` liefert HTTP 200
   - Offene Fehler: keine

@@ -80,6 +80,34 @@ final class AssetController extends Controller
         ]);
     }
 
+    public function printView(): void
+    {
+        $user = Auth::requireLogin();
+        $asset = $this->assetFromQuery($user);
+
+        if ($asset === null) {
+            $this->notFound();
+            return;
+        }
+
+        $events = $this->events->allForAsset((int) $asset['id']);
+
+        $this->render('assets/print', [
+            'title' => 'Geraeteakte - ' . $asset['name'],
+            'asset' => $asset,
+            'documents' => $this->documents->allForAsset((int) $asset['id']),
+            'documentTypeLabels' => DocumentController::DOCUMENT_TYPE_LABELS,
+            'maintenanceRules' => $this->maintenance->allForAsset((int) $asset['id']),
+            'maintenanceEvents' => $this->maintenance->allEventsForAssetChronological((int) $asset['id']),
+            'intervalUnitLabels' => MaintenanceController::INTERVAL_UNIT_LABELS,
+            'events' => array_reverse($events),
+            'eventTypeLabels' => EventController::EVENT_TYPE_LABELS,
+            'statusLabels' => self::STATUS_LABELS,
+            'assetQr' => $this->qrData('/qr/asset?token=' . rawurlencode((string) $asset['qr_token']), '/qr/asset/print?id=' . (int) $asset['id']),
+            'generatedAt' => date('Y-m-d H:i'),
+        ]);
+    }
+
     public function createForm(): void
     {
         $user = Auth::requireLogin();

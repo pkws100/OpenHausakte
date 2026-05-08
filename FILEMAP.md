@@ -112,6 +112,7 @@ openhausakte/
 │   │   ├── assets/
 │   │   │   ├── index.php
 │   │   │   ├── show.php
+│   │   │   ├── print.php
 │   │   │   ├── form.php
 │   │   │   └── quick_create.php
 │   │   │

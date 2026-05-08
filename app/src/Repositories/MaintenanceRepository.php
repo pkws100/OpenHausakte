@@ -38,6 +38,20 @@ final class MaintenanceRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function allEventsForAssetChronological(int $assetId): array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT e.*, m.title AS rule_title
+            FROM maintenance_events e
+            LEFT JOIN maintenance_rules m ON m.id = e.maintenance_rule_id
+            WHERE e.asset_id = :asset_id
+            ORDER BY e.done_at ASC, e.created_at ASC'
+        );
+        $statement->execute(['asset_id' => $assetId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function findForUser(int $id, array $user): ?array
     {
         $sql = 'SELECT m.*, a.name AS asset_name, a.room_id,

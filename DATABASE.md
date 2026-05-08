@@ -50,6 +50,11 @@ Felder:
 - country
 - description
 - photo_path
+- thumbnail_original_filename
+- thumbnail_stored_filename
+- thumbnail_mime_type
+- thumbnail_file_size
+- thumbnail_storage_path
 - is_active
 - created_at
 - updated_at

@@ -75,6 +75,28 @@ final class ObjectRepository
         return (int) Database::connection()->lastInsertId();
     }
 
+    public function updateThumbnail(int $id, array $thumbnail): void
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE objects
+            SET thumbnail_original_filename = :thumbnail_original_filename,
+                thumbnail_stored_filename = :thumbnail_stored_filename,
+                thumbnail_mime_type = :thumbnail_mime_type,
+                thumbnail_file_size = :thumbnail_file_size,
+                thumbnail_storage_path = :thumbnail_storage_path,
+                updated_at = NOW()
+            WHERE id = :id AND is_active = 1'
+        );
+        $statement->execute([
+            'id' => $id,
+            'thumbnail_original_filename' => $thumbnail['original_filename'],
+            'thumbnail_stored_filename' => $thumbnail['stored_filename'],
+            'thumbnail_mime_type' => $thumbnail['mime_type'],
+            'thumbnail_file_size' => $thumbnail['file_size'],
+            'thumbnail_storage_path' => $thumbnail['storage_path'],
+        ]);
+    }
+
     public function update(int $id, array $data): void
     {
         $statement = Database::connection()->prepare(

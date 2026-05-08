@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Geraeteakten und Raumakten fuer einzelne aktive Datensaetze sind umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Geraeteakten und Raumakten fuer einzelne aktive Datensaetze sind umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -44,6 +44,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-08 20:20 Europe/Berlin: Druckbare Raumakte fuer einzelne aktive Raeume umgesetzt. `/rooms/print?id=...` zeigt Raumdaten, QR-Code/Link zur Raum-Geraeteliste, aktive Geraete mit Links zu Geraeteakten sowie faellige und demnaechst faellige Wartungen im Raum.
 
+2026-05-08 20:36 Europe/Berlin: Optionale Objekt-Thumbnails umgesetzt. Objekte koennen beim Anlegen und Bearbeiten ein JPG/PNG/WEBP-Thumbnail erhalten; die Objektliste zeigt geschuetzte Thumbnails oder einen neutralen Platzhalter.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -74,6 +76,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Passwortaenderung fuer eingeloggten Benutzer implementiert
 - [x] Objektliste, Objektanlage, Objektbearbeitung und Objektarchivierung implementiert
 - [x] Objekt-Detailseite mit aktiven Raeumen implementiert
+- [x] optionale Objekt-Thumbnails mit geschuetzter Auslieferung implementiert
 - [x] Raumliste je Objekt, Raumanlage, Raumbearbeitung und Raumarchivierung implementiert
 - [x] Geraeteliste je Raum, Geraeteanlage, Geraetebearbeitung und Geraetearchivierung implementiert
 - [x] Geraete-Detailseite mit Stammdaten implementiert
@@ -147,6 +150,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/database/migrations/008_add_asset_documents_fields.sql`
 - `app/database/migrations/009_ensure_maintenance_rules_fields.sql`
 - `app/database/migrations/010_add_maintenance_events_title.sql`
+- `app/database/migrations/011_add_object_thumbnail_fields.sql`
 - `app/bin/migrate.php`
 - `app/bin/seed.php`
 - `app/bin/healthcheck.php`
@@ -199,7 +203,7 @@ Lokale, nicht zu versionierende Datei:
 - Lokaler Port `8080` war beim Test bereits belegt. Testlauf erfolgte deshalb auf `http://localhost:8081`.
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
 - Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
-- Geraete-Dokumente sind umgesetzt; Raumdokumente, Foto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
+- Geraete-Dokumente und Objekt-Thumbnails sind umgesetzt; Raumdokumente, Raum-/Geraetefoto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
 - Wartungserledigung und Wartungshistorie sind umgesetzt; optionale Foto-/Dokumentanhaenge direkt beim Wartungserledigen bleiben offen.
 - Raumfotos und eine separate Raumdetailseite bleiben offen; Raum-QR-Codes fuehren im MVP auf die bestehende Geraeteliste des Raums.
 - Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
@@ -253,6 +257,7 @@ Lokale, nicht zu versionierende Datei:
 - Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine PDF-Exporte, keine NFC-Funktion, keine Etikettendrucker-Integration und keine Wartungsanhaenge um.
 - Die Geraeteakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Geraete. Archivierte Geraete werden ueber die bestehende aktive Asset-Pruefung nicht ausgeliefert und liefern 404. Fuer die Druckakte wird die erledigte Wartungshistorie vollstaendig und chronologisch ausgegeben; die normale Detailseite bleibt bei der kompakten Liste.
 - Die Raumakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Raeume. Archivierte Raeume liefern 404, archivierte Geraete werden in der Raumakte nicht gelistet. "Demnaechst faellig" nutzt wie das Dashboard ein 30-Tage-Fenster.
+- Objekt-Thumbnails werden direkt an `objects` gespeichert, unter `app/storage/uploads/thumbnails/objects/{object_id}` ausserhalb von `app/public` abgelegt und nur ueber die geschuetzte Route `/objects/thumbnail?id=...` ausgeliefert. Erlaubt sind JPG/JPEG, PNG und WEBP bis 5 MB; PDF, PHP und andere Dateitypen werden abgelehnt. Beim Ersetzen wird die vorherige Thumbnail-Datei entfernt.
 
 ## Testprotokoll
 
@@ -746,4 +751,28 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Zugriffsschutz, HEAD, Archivierung und Fixture-Bereinigung
   - Befehl: `/rooms/print?id=...` ohne Login, HEAD auf Raumakte, POST `/objects` ohne CSRF, archivierter Testraum per Raumakte, Inhaltspruefung auf ausgeblendetes archiviertes Geraet, danach Testdaten bereinigt
   - Ergebnis: Ausgeloggte Raumakte leitet nach `/login`; HEAD auf Raumakte liefert HTTP 200; POST ohne CSRF liefert HTTP 403; archivierter Raum liefert HTTP 404; archiviertes Geraet und dessen Wartung erscheinen nicht; Test-Fixtures wurden vollstaendig entfernt
+  - Offene Fehler: keine
+
+- 2026-05-08 20:36 Europe/Berlin
+  - Bereich: Docker-Build, PHP-Syntax und Migrationen
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, `docker compose exec -T app php app/bin/migrate.php` zweimal
+  - Ergebnis: Container laufen; keine PHP-Syntaxfehler; `011_add_object_thumbnail_fields.sql` wurde auf der bestehenden DB einmal ausgefuehrt und beim zweiten Lauf uebersprungen
+  - Offene Fehler: keine
+
+- 2026-05-08 20:36 Europe/Berlin
+  - Bereich: Frische Migrationsdatenbank
+  - Befehl: temporaere Datenbank `openhausakte_thumbnail_migration_test_*` erstellt, alle Migrationen zweimal mit `DB_DATABASE=... php app/bin/migrate.php` ausgefuehrt, Testdatenbank danach entfernt
+  - Ergebnis: alle Migrationen inklusive `011_add_object_thumbnail_fields.sql` laufen auf leerer Datenbank; zweiter Lauf ueberspringt alle Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-08 20:36 Europe/Berlin
+  - Bereich: Objekt-Thumbnails, Uploadvalidierung und Zugriffsschutz
+  - Befehl: Login per CSRF; Objekt ohne Thumbnail angelegt; Objekt mit PNG-Thumbnail angelegt; Objektliste und `/objects/thumbnail?id=...` geprueft; Thumbnail beim Bearbeiten ersetzt; PHP-Datei und zu grosse PNG-Datei abgelehnt; Thumbnail-Route ohne Login, POST `/objects` ohne CSRF und Container-Neustart geprueft
+  - Ergebnis: Objektliste zeigt Platzhalter bzw. geschuetztes Thumbnail; Thumbnail-Route liefert angemeldet HTTP 200 mit `image/png`, ohne Login Redirect nach `/login`; Ersatz aktualisiert den gespeicherten Dateinamen und entfernt die alte Datei; verbotene/zu grosse Uploads erzeugen kein Objekt; POST ohne CSRF liefert HTTP 403; nach Container-Neustart bleibt das Thumbnail abrufbar
+  - Offene Fehler: keine
+
+- 2026-05-08 20:36 Europe/Berlin
+  - Bereich: Fixture-Bereinigung
+  - Befehl: Testobjekte `Thumb % Fixture` und zugehoerige Dateien unter `app/storage/uploads/thumbnails/objects` entfernt, danach DB- und Dateisystemzaehlung geprueft
+  - Ergebnis: keine Thumbnail-Testobjekte und keine Test-Thumbnail-Dateien verblieben
   - Offene Fehler: keine

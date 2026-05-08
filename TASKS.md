@@ -63,6 +63,7 @@ Status-Legende:
 - [x] Objekt bearbeiten
 - [x] Objekt deaktivieren/löschen
 - [x] Objekt-Detailseite erstellen
+- [x] Objekt-Thumbnail optional unterstützen
 - [ ] Objektfoto optional unterstützen
 - [x] Räume eines Objekts anzeigen
 

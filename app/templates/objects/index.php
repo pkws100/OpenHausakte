@@ -23,9 +23,16 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
         <div class="card-list">
             <?php foreach ($objects as $object): ?>
                 <article class="entity-card">
-                    <div>
-                        <h2><?= $e($object['name']) ?></h2>
-                        <p><?= $e(trim(implode(' ', array_filter([$object['postal_code'] ?? null, $object['city'] ?? null])))) ?: 'Keine Adresse hinterlegt' ?></p>
+                    <div class="object-card-main">
+                        <?php if (!empty($object['thumbnail_storage_path'])): ?>
+                            <img class="object-thumbnail" src="/objects/thumbnail?id=<?= (int) $object['id'] ?>" alt="">
+                        <?php else: ?>
+                            <div class="object-thumbnail placeholder" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($object['name'], 0, 1))) ?></div>
+                        <?php endif; ?>
+                        <div>
+                            <h2><?= $e($object['name']) ?></h2>
+                            <p><?= $e(trim(implode(' ', array_filter([$object['postal_code'] ?? null, $object['city'] ?? null])))) ?: 'Keine Adresse hinterlegt' ?></p>
+                        </div>
                     </div>
                     <dl class="compact-meta">
                         <div>

@@ -8,7 +8,7 @@ $object = $object ?? null;
 <section class="auth-panel form-panel" aria-labelledby="object-form-title">
     <p class="eyebrow">Objekt</p>
     <h1 id="object-form-title"><?= $e($title) ?></h1>
-    <form method="post" action="<?= $e($action) ?>" class="form-stack">
+    <form method="post" action="<?= $e($action) ?>" enctype="multipart/form-data" class="form-stack">
         <?= Csrf::field() ?>
         <?php if ($object !== null): ?>
             <input type="hidden" name="id" value="<?= (int) $object['id'] ?>">
@@ -44,6 +44,13 @@ $object = $object ?? null;
             <span>Beschreibung</span>
             <textarea name="description" rows="5"><?= $e($object['description'] ?? '') ?></textarea>
         </label>
+        <label>
+            <span>Thumbnail optional</span>
+            <input type="file" name="thumbnail" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        </label>
+        <?php if ($object !== null && !empty($object['thumbnail_storage_path'])): ?>
+            <p class="meta-line">Aktuelles Thumbnail ist in der Objektliste sichtbar. Ein neuer Upload ersetzt es.</p>
+        <?php endif; ?>
 
         <button class="primary-button" type="submit"><?= $e($submitLabel) ?></button>
         <a class="secondary-link" href="<?= $object === null ? '/objects' : '/objects/show?id=' . (int) $object['id'] ?>">Abbrechen</a>

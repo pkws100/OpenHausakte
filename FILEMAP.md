@@ -139,6 +139,7 @@ openhausakte/
 │   │
 │   ├── database/
 │   │   ├── migrations/
+│   │   │   └── 011_add_object_thumbnail_fields.sql
 │   │   └── seeds/
 │   │
 │   ├── storage/

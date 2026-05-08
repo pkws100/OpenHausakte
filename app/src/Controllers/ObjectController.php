@@ -8,14 +8,17 @@ use OpenHausakte\Core\Auth;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Session;
+use OpenHausakte\Core\UploadManager;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
+use RuntimeException;
 
 final class ObjectController extends Controller
 {
     public function __construct(
         private readonly ObjectRepository $objects = new ObjectRepository(),
-        private readonly RoomRepository $rooms = new RoomRepository()
+        private readonly RoomRepository $rooms = new RoomRepository(),
+        private readonly UploadManager $uploadManager = new UploadManager()
     ) {
     }
 
@@ -75,7 +78,31 @@ final class ObjectController extends Controller
             return;
         }
 
+        $thumbnail = $this->thumbnailUpload('/objects/new');
+
+        if ($thumbnail === false) {
+            return;
+        }
+
         $objectId = $this->objects->create($data, (int) $user['id']);
+
+        if (is_array($thumbnail)) {
+            $thumbnailData = null;
+
+            try {
+                $thumbnailData = $this->uploadManager->storeValidatedObjectThumbnail($thumbnail, $objectId);
+                $this->objects->updateThumbnail(
+                    $objectId,
+                    $thumbnailData
+                );
+            } catch (RuntimeException $exception) {
+                $this->removeStoredThumbnail($thumbnailData['storage_path'] ?? null);
+                Session::flash('danger', $exception->getMessage());
+                $this->redirect('/objects/edit?id=' . $objectId);
+                return;
+            }
+        }
+
         Session::flash('success', 'Objekt wurde angelegt.');
         $this->redirect('/objects/show?id=' . $objectId);
     }
@@ -123,9 +150,59 @@ final class ObjectController extends Controller
             return;
         }
 
+        $thumbnail = $this->thumbnailUpload('/objects/edit?id=' . $objectId);
+
+        if ($thumbnail === false) {
+            return;
+        }
+
         $this->objects->update($objectId, $data);
+
+        if (is_array($thumbnail)) {
+            $thumbnailData = null;
+
+            try {
+                $thumbnailData = $this->uploadManager->storeValidatedObjectThumbnail($thumbnail, $objectId);
+                $this->objects->updateThumbnail(
+                    $objectId,
+                    $thumbnailData
+                );
+                $this->removeStoredThumbnail($object['thumbnail_storage_path'] ?? null);
+            } catch (RuntimeException $exception) {
+                $this->removeStoredThumbnail($thumbnailData['storage_path'] ?? null);
+                Session::flash('danger', $exception->getMessage());
+                $this->redirect('/objects/edit?id=' . $objectId);
+                return;
+            }
+        }
+
         Session::flash('success', 'Objekt wurde aktualisiert.');
         $this->redirect('/objects/show?id=' . $objectId);
+    }
+
+    public function thumbnail(): void
+    {
+        $user = Auth::requireLogin();
+        $object = $this->objectFromQuery($user);
+
+        if ($object === null || empty($object['thumbnail_storage_path'])) {
+            $this->notFound();
+            return;
+        }
+
+        $path = $this->uploadManager->absolutePath((string) $object['thumbnail_storage_path']);
+
+        if (!is_file($path)) {
+            $this->notFound();
+            return;
+        }
+
+        header('Content-Type: ' . $object['thumbnail_mime_type']);
+        header('Content-Length: ' . (string) filesize($path));
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: inline');
+        readfile($path);
+        exit;
     }
 
     public function delete(): void
@@ -166,6 +243,36 @@ final class ObjectController extends Controller
             'country' => $this->optionalString($_POST['country'] ?? null),
             'description' => $this->optionalString($_POST['description'] ?? null),
         ];
+    }
+
+    private function thumbnailUpload(string $redirectTo): array|false|null
+    {
+        $file = $_FILES['thumbnail'] ?? [];
+
+        if (!$this->uploadManager->hasUploadedFile($file)) {
+            return null;
+        }
+
+        try {
+            return $this->uploadManager->validateObjectThumbnail($file);
+        } catch (RuntimeException $exception) {
+            Session::flash('danger', $exception->getMessage());
+            $this->redirect($redirectTo);
+            return false;
+        }
+    }
+
+    private function removeStoredThumbnail(mixed $storagePath): void
+    {
+        if (!is_string($storagePath) || $storagePath === '') {
+            return;
+        }
+
+        $path = $this->uploadManager->absolutePath($storagePath);
+
+        if (is_file($path)) {
+            @unlink($path);
+        }
     }
 
     private function optionalString(mixed $value): ?string

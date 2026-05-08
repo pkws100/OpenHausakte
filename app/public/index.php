@@ -45,6 +45,7 @@ $router->post('/account/password', [$authController, 'changePassword']);
 $router->get('/dashboard', [$dashboardController, 'index']);
 $router->get('/objects', [$objectController, 'index']);
 $router->get('/objects/show', [$objectController, 'show']);
+$router->get('/objects/print', [$objectController, 'printView']);
 $router->get('/objects/thumbnail', [$objectController, 'thumbnail']);
 $router->get('/objects/new', [$objectController, 'createForm']);
 $router->post('/objects', [$objectController, 'create']);

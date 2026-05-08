@@ -137,6 +137,7 @@ Status-Legende:
 
 - [x] druckbare Geräteakte für einzelnes Gerät implementieren
 - [x] druckbare Raumakte für einzelnen Raum implementieren
+- [x] druckbare Objektakte für einzelnes Objekt implementieren
 - [ ] PDF-Export für einzelnes Gerät implementieren
 - [ ] Geräte-PDF enthält Stammdaten, Fotos, Dokumentliste, Wartungen, Timeline
 - [ ] PDF-Export für Raum vorbereiten

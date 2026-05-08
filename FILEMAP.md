@@ -103,6 +103,7 @@ openhausakte/
 │   │   ├── objects/
 │   │   │   ├── index.php
 │   │   │   ├── show.php
+│   │   │   ├── print.php
 │   │   │   └── form.php
 │   │   │
 │   │   ├── rooms/

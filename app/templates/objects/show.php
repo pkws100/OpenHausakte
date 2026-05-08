@@ -19,6 +19,7 @@ $address = array_filter([
         </div>
         <div class="action-row compact-actions">
             <a class="secondary-button" href="/objects/edit?id=<?= (int) $object['id'] ?>">Bearbeiten</a>
+            <a class="secondary-button" href="/objects/print?id=<?= (int) $object['id'] ?>">Objektakte drucken</a>
             <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
         </div>
     </div>

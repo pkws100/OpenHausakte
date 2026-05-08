@@ -114,6 +114,24 @@ final class MaintenanceRepository
         );
     }
 
+    public function dueForObject(int $objectId, string $today): array
+    {
+        return $this->objectRules(
+            $objectId,
+            'm.next_due_at <= :today',
+            ['today' => $today]
+        );
+    }
+
+    public function upcomingForObject(int $objectId, string $today, string $until): array
+    {
+        return $this->objectRules(
+            $objectId,
+            'm.next_due_at > :today AND m.next_due_at <= :until',
+            ['today' => $today, 'until' => $until]
+        );
+    }
+
     public function create(int $assetId, array $data): int
     {
         $statement = Database::connection()->prepare(
@@ -289,6 +307,32 @@ final class MaintenanceRepository
         $params['room_id'] = $roomId;
 
         $sql .= ' ORDER BY m.next_due_at ASC, a.name ASC, m.title ASC';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private function objectRules(int $objectId, string $dateCondition, array $dateParams): array
+    {
+        $sql = 'SELECT m.*, a.name AS asset_name, a.id AS asset_id,
+                r.name AS room_name, r.id AS room_id
+            FROM maintenance_rules m
+            INNER JOIN assets a ON a.id = m.asset_id
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            WHERE o.id = :object_id
+                AND m.is_active = 1
+                AND m.next_due_at IS NOT NULL
+                AND a.is_active = 1
+                AND r.is_active = 1
+                AND o.is_active = 1
+                AND ' . $dateCondition;
+        $params = $dateParams;
+        $params['object_id'] = $objectId;
+
+        $sql .= ' ORDER BY m.next_due_at ASC, r.name ASC, a.name ASC, m.title ASC';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);

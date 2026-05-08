@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Geraeteakten und Raumakten fuer einzelne aktive Datensaetze sind umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -55,6 +55,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-08 23:08 Europe/Berlin: Druckbare Raumakte erneut verifiziert. Die bestehende Route `/rooms/print?id=...` erfuellt die geforderten Inhalte und Schutzregeln; es waren keine Code- oder Struktur-Nachzuege noetig.
 
 2026-05-08 23:25 Europe/Berlin: UI-, Workflow- und Code-Review-Findings zur Bildnormalisierung behoben. Ergaenzt wurden Bilddimension-Schutz vor GD-Decoding, Cleanup bei Dokument-DB-Fehlern, atomare Objekt-Updates mit Thumbnail-Metadaten, klarere Dokumentanzeige fuer optimierte JPGs und mobile Umbrueche fuer lange Dokumentnamen.
+
+2026-05-08 23:30 Europe/Berlin: Druckbare Objektakte fuer einzelne aktive Objekte umgesetzt. `/objects/print?id=...` zeigt Objektdaten inklusive Thumbnail, aktive Raeume, aktive Geraete mit Links zu Raum-/Geraeteakten sowie faellige und demnaechst faellige Wartungen im Objekt.
 
 ## Erledigt
 
@@ -107,6 +109,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] QR-Ziel-URLs fuer Deployment und Reverse Proxy gehaertet
 - [x] druckbare Geraeteakte fuer einzelnes aktives Geraet implementiert
 - [x] druckbare Raumakte fuer einzelnen aktiven Raum implementiert
+- [x] druckbare Objektakte fuer einzelnes aktives Objekt implementiert
 
 ## Geänderte Dateien
 
@@ -182,6 +185,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/documents/form.php`
 - `app/templates/objects/index.php`
 - `app/templates/objects/show.php`
+- `app/templates/objects/print.php`
 - `app/templates/objects/form.php`
 - `app/templates/qr/print.php`
 - `app/templates/rooms/index.php`
@@ -224,8 +228,7 @@ Lokale, nicht zu versionierende Datei:
 - Raumfotos und eine separate Raumdetailseite bleiben offen; Raum-QR-Codes fuehren im MVP auf die bestehende Geraeteliste des Raums.
 - Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
-- Die druckbare Geraeteakte nutzt bewusst die Browser-Druckfunktion statt serverseitiger PDF-Erzeugung; ein echter PDF-Export bleibt offen und wird nicht als fertige Funktion angezeigt.
-- Die druckbare Raumakte nutzt ebenfalls die Browser-Druckfunktion; PDF-Export, ZIP-Export, Objektakte und Raumdokumente bleiben offen.
+- Die druckbaren Objekt-, Raum- und Geraeteakten nutzen bewusst die Browser-Druckfunktion; PDF-Export, ZIP-Export und Raumdokumente bleiben offen.
 
 ## Entscheidungen
 
@@ -274,6 +277,7 @@ Lokale, nicht zu versionierende Datei:
 - Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine PDF-Exporte, keine NFC-Funktion, keine Etikettendrucker-Integration und keine Wartungsanhaenge um.
 - Die Geraeteakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Geraete. Archivierte Geraete werden ueber die bestehende aktive Asset-Pruefung nicht ausgeliefert und liefern 404. Fuer die Druckakte wird die erledigte Wartungshistorie vollstaendig und chronologisch ausgegeben; die normale Detailseite bleibt bei der kompakten Liste.
 - Die Raumakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Raeume. Archivierte Raeume liefern 404, archivierte Geraete werden in der Raumakte nicht gelistet. "Demnaechst faellig" nutzt wie das Dashboard ein 30-Tage-Fenster.
+- Die Objektakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Objekte. Archivierte Objekte liefern 404, archivierte Raeume und Geraete werden nicht gelistet. Da Objekte im MVP keinen eigenen QR-Token haben, enthaelt die Objektakte den geschuetzten Link zur Objektuebersicht statt eines oeffentlichen QR-/Freigabelinks.
 - Objekt-Thumbnails werden direkt an `objects` gespeichert, unter `app/storage/uploads/thumbnails/objects/{object_id}` ausserhalb von `app/public` abgelegt und nur ueber die geschuetzte Route `/objects/thumbnail?id=...` ausgeliefert. Erlaubt sind JPG/JPEG, PNG und WEBP; Eingaben werden vor dem GD-Decoding auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt, auf maximal 1600 px Kantenlaenge verkleinert, bei JPEGs anhand EXIF-Orientation korrekt ausgerichtet, auf weissem Hintergrund als JPEG mit Qualitaet 85 gespeichert und muessen danach unter 5 MB liegen. PDF, PHP und andere Dateitypen werden abgelehnt. Beim Ersetzen wird die vorherige Thumbnail-Datei entfernt.
 
 ## Testprotokoll
@@ -882,4 +886,22 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Fixture-Bereinigung
   - Befehl: temporaere Review-Testobjekte, Testraeume, Testgeraete, Dokumentdateien und lokale Testbilder entfernt
   - Ergebnis: Test-Fixtures und Testdateien wurden bereinigt
+  - Offene Fehler: keine
+
+- 2026-05-08 23:30 Europe/Berlin
+  - Bereich: Druckbare Objektakte Build, Migrationen und Syntax
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, `docker compose exec -T app php app/bin/migrate.php`
+  - Ergebnis: Container laufen; keine PHP-Syntaxfehler; keine neue Migration noetig, alle vorhandenen Migrationen wurden uebersprungen
+  - Offene Fehler: keine
+
+- 2026-05-08 23:30 Europe/Berlin
+  - Bereich: Objektakte Zugriffsschutz und Inhalte
+  - Befehl: Login per CSRF; temporaeres Testobjekt mit Thumbnail, aktivem Raum, aktivem Geraet, archiviertem Raum, archiviertem Geraet sowie faelliger und demnaechst faelliger Wartung angelegt; `/objects/print?id=...`, `/rooms/print?id=...`, `/assets/print?id=...`, `/objects/thumbnail?id=...`, HEAD auf `/objects/print?id=...` und POST `/objects/delete` ohne CSRF per `curl` geprueft
+  - Ergebnis: Objektakte liefert angemeldet HTTP 200, ohne Login HTTP 302 nach `/login`, fuer archiviertes Objekt HTTP 404 und per HEAD HTTP 200 mit 0 Body-Bytes; aktive Raeume und Geraete, Links zu Raum-/Geraeteakten, Thumbnail-Link sowie faellige/demnaechst faellige Wartungen sind sichtbar; archivierter Raum, archiviertes Geraet und deren Wartungen erscheinen nicht; verlinkte Raum-/Geraeteakten liefern HTTP 200; Thumbnail liefert `image/jpeg`; POST ohne CSRF liefert HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-08 23:30 Europe/Berlin
+  - Bereich: Objektakte Fixture-Bereinigung
+  - Befehl: temporaere Objektakte-Testobjekte, Raeume, Geraete, Wartungsregeln und Thumbnail-Datei entfernt
+  - Ergebnis: Test-Fixtures wurden vollstaendig bereinigt
   - Offene Fehler: keine

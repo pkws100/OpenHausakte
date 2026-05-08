@@ -464,6 +464,21 @@ textarea {
     width: min(100%, 180px);
 }
 
+.object-print-media {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+}
+
+.object-print-thumbnail {
+    width: min(100%, 180px);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel-strong);
+}
+
 .print-actions {
     margin-bottom: 18px;
 }
@@ -488,6 +503,27 @@ textarea {
 .print-list h3 {
     margin: 0;
     font-size: 1.05rem;
+    line-height: 1.25;
+}
+
+.print-asset-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.print-asset-item {
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    break-inside: avoid;
+}
+
+.print-asset-item h4 {
+    margin: 0;
+    font-size: 1rem;
     line-height: 1.25;
 }
 

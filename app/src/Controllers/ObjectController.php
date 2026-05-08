@@ -9,6 +9,8 @@ use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Session;
 use OpenHausakte\Core\UploadManager;
+use OpenHausakte\Repositories\AssetRepository;
+use OpenHausakte\Repositories\MaintenanceRepository;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
 use RuntimeException;
@@ -16,9 +18,20 @@ use Throwable;
 
 final class ObjectController extends Controller
 {
+    private const STATUS_LABELS = [
+        'active' => 'Aktiv',
+        'defective' => 'Defekt',
+        'repaired' => 'Repariert',
+        'replaced' => 'Ersetzt',
+        'disposed' => 'Entsorgt',
+        'archived' => 'Archiviert',
+    ];
+
     public function __construct(
         private readonly ObjectRepository $objects = new ObjectRepository(),
         private readonly RoomRepository $rooms = new RoomRepository(),
+        private readonly AssetRepository $assets = new AssetRepository(),
+        private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
         private readonly UploadManager $uploadManager = new UploadManager()
     ) {
     }
@@ -47,6 +60,37 @@ final class ObjectController extends Controller
             'title' => $object['name'],
             'object' => $object,
             'rooms' => $this->rooms->allForObject((int) $object['id']),
+        ]);
+    }
+
+    public function printView(): void
+    {
+        $user = Auth::requireLogin();
+        $object = $this->objectFromQuery($user);
+
+        if ($object === null) {
+            $this->notFound();
+            return;
+        }
+
+        $rooms = [];
+
+        foreach ($this->rooms->allForObject((int) $object['id']) as $room) {
+            $room['assets'] = $this->assets->allForRoomWithNextMaintenance((int) $room['id']);
+            $rooms[] = $room;
+        }
+
+        $today = date('Y-m-d');
+        $upcomingUntil = date('Y-m-d', strtotime('+30 days'));
+
+        $this->render('objects/print', [
+            'title' => 'Objektakte - ' . $object['name'],
+            'object' => $object,
+            'rooms' => $rooms,
+            'dueMaintenance' => $this->maintenance->dueForObject((int) $object['id'], $today),
+            'upcomingMaintenance' => $this->maintenance->upcomingForObject((int) $object['id'], $today, $upcomingUntil),
+            'statusLabels' => self::STATUS_LABELS,
+            'generatedAt' => date('Y-m-d H:i'),
         ]);
     }
 

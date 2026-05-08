@@ -11,6 +11,9 @@ $appName = Env::get('APP_NAME', 'OpenHausakte');
 $appVersion = AppVersion::version();
 $appBuild = AppVersion::build();
 $user = Auth::user();
+$searchQuery = ($_SERVER['REQUEST_URI'] ?? '') !== '' && str_starts_with(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '', '/search')
+    ? (string) ($_GET['q'] ?? '')
+    : '';
 ?>
 <!doctype html>
 <html lang="de">
@@ -25,6 +28,11 @@ $user = Auth::user();
         <a class="brand" href="/">OpenHausakte</a>
         <?php if ($user !== null): ?>
             <nav class="app-nav" aria-label="Hauptnavigation">
+                <form class="header-search" method="get" action="/search">
+                    <label class="sr-only" for="header-search-q">Suche</label>
+                    <input id="header-search-q" type="search" name="q" value="<?= $e($searchQuery) ?>" placeholder="Suche">
+                    <button class="secondary-button" type="submit">Suchen</button>
+                </form>
                 <a href="/dashboard">Dashboard</a>
                 <a href="/objects">Objekte</a>
                 <form method="post" action="/logout">

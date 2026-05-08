@@ -181,3 +181,4 @@ openhausakte/
 - Keine zentralen Dateien mit mehreren tausend Zeilen erzeugen.
 - Wiederverwendbare Logik gehört in Services/Core/Repositories.
 - Templates sollen einfach bleiben.
+- `SearchController`, `SearchService` und `templates/search/results.php` bilden die einfache globale Suche fuer Objekte, Raeume und Geraete.

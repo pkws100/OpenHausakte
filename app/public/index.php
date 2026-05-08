@@ -13,6 +13,7 @@ use OpenHausakte\Controllers\MaintenanceController;
 use OpenHausakte\Controllers\ObjectController;
 use OpenHausakte\Controllers\QrController;
 use OpenHausakte\Controllers\RoomController;
+use OpenHausakte\Controllers\SearchController;
 use OpenHausakte\Core\App;
 use OpenHausakte\Core\Auth;
 use OpenHausakte\Core\Router;
@@ -27,6 +28,7 @@ $maintenanceController = new MaintenanceController();
 $objectController = new ObjectController();
 $qrController = new QrController();
 $roomController = new RoomController();
+$searchController = new SearchController();
 
 $router->get('/', static function (): void {
     if (Auth::user() === null) {
@@ -43,6 +45,7 @@ $router->post('/logout', [$authController, 'logout']);
 $router->get('/account/password', [$authController, 'showPasswordForm']);
 $router->post('/account/password', [$authController, 'changePassword']);
 $router->get('/dashboard', [$dashboardController, 'index']);
+$router->get('/search', [$searchController, 'index']);
 $router->get('/objects', [$objectController, 'index']);
 $router->get('/objects/show', [$objectController, 'show']);
 $router->get('/objects/print', [$objectController, 'printView']);

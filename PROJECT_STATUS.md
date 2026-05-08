@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente, Suche und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -64,6 +64,10 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-08 23:37 Europe/Berlin: Release- und Deployment-Checkliste ergaenzt. `docs/DEPLOYMENT_CHECKLIST.md` dokumentiert Erstinstallation, `.env`, `APP_URL`, Build/Start, Migration/Seed, Reverse Proxy/HTTPS, Backup vor Updates, Restore-Test, Healthchecks und Smoke-Tests.
 
+2026-05-08 23:48 Europe/Berlin: Einfache globale Suche umgesetzt. `/search?q=...` durchsucht aktive, zugreifbare Objekte, Raeume und Geraete, zeigt Ergebnisse gruppiert als Mobile-First-Karten und ist ueber Header sowie Dashboard erreichbar.
+
+2026-05-08 23:54 Europe/Berlin: UI-, Workflow- und Code-Review fuer die globale Suche nachgezogen. Code- und Workflow-Review meldeten keine Findings; das UI-Finding zur abgeschnittenen Header-Suche auf Smartphone-Breite wurde per CSS-Fix behoben.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -116,6 +120,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] druckbare Geraeteakte fuer einzelnes aktives Geraet implementiert
 - [x] druckbare Raumakte fuer einzelnen aktiven Raum implementiert
 - [x] druckbare Objektakte fuer einzelnes aktives Objekt implementiert
+- [x] einfache globale Suche fuer aktive Objekte, Raeume und Geraete implementiert
 - [x] manuelle Backup-/Restore-Scripts fuer Datenbank und Storage implementiert
 - [x] isolierten Restore-Test fuer Backup-Archive implementiert
 - [x] Release- und Deployment-Checkliste dokumentiert
@@ -151,6 +156,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Controllers/ObjectController.php`
 - `app/src/Controllers/QrController.php`
 - `app/src/Controllers/RoomController.php`
+- `app/src/Controllers/SearchController.php`
 - `app/src/Core/App.php`
 - `app/src/Core/AppVersion.php`
 - `app/src/Core/Auth.php`
@@ -170,6 +176,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Repositories/RoomRepository.php`
 - `app/src/Repositories/AssetRepository.php`
 - `app/src/Repositories/EventRepository.php`
+- `app/src/Services/SearchService.php`
 - `app/database/migrations/001_create_users.sql`
 - `app/database/migrations/002_create_core_tables.sql`
 - `app/database/migrations/003_create_documents_maintenance_events.sql`
@@ -201,6 +208,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/objects/print.php`
 - `app/templates/objects/form.php`
 - `app/templates/qr/print.php`
+- `app/templates/search/results.php`
 - `app/templates/rooms/index.php`
 - `app/templates/rooms/print.php`
 - `app/templates/rooms/form.php`
@@ -221,19 +229,19 @@ Lokale, nicht zu versionierende Datei:
 
 ## Offen
 
-- [ ] Dashboard um weitere Schnellaktionen, zuletzt geaenderte Geraete und Sucheinstieg erweitern
+- [ ] Dashboard um weitere Schnellaktionen und zuletzt geaenderte Geraete erweitern
 - [ ] Objektfoto optional unterstuetzen
 - [ ] Raumfoto und separate Raumdetailseite umsetzen
-- [ ] Geraetefotos und einfache Geraetesuche umsetzen
+- [ ] Geraetefotos umsetzen
 - [ ] automatische Ereignisse fuer Geraeteanlage, Aenderung und Dokumentupload ergaenzen
-- [ ] Raumdokumente, Suche und echten PDF-Export umsetzen
+- [ ] Raumdokumente und echten PDF-Export umsetzen
 - [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
 
 ## Bekannte Risiken / Probleme
 
 - Lokaler Port `8080` war beim Test bereits belegt. Testlauf erfolgte deshalb auf `http://localhost:8081`.
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
-- Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
+- Echte PDF-/Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
 - Geraete-Dokumente und Objekt-Thumbnails sind umgesetzt; Raumdokumente, Raum-/Geraetefoto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
 - Neue Geraete-Dokumentbilder werden normalisiert; bereits vorhandene hochgeladene Bilddateien bleiben unveraendert.
 - Sehr grosse Bildabmessungen werden vor GD-Decoding abgelehnt, damit komprimierte Riesenbilder nicht den PHP-Speicher erschoepfen.
@@ -299,8 +307,21 @@ Lokale, nicht zu versionierende Datei:
 - Backups werden manuell aus dem Projektroot erstellt und unter `backups/` abgelegt; das Verzeichnis ist per `.gitignore` ausgeschlossen. Ein Backup enthaelt `database.sql`, `storage.tar.gz`, nicht-sensitive Konfigurationsdateien und `manifest.txt`, aber keine `.env`.
 - `scripts/restore.sh` leert beim Storage-Restore nur den Inhalt von `app/storage`, nicht den Docker-Volume-Mountpoint selbst. Das ist fuer gemountete Volumes noetig und wurde im isolierten Restore-Test validiert.
 - `docs/DEPLOYMENT_CHECKLIST.md` ist die zentrale Betriebscheckliste fuer Releases; README und DOCKER verweisen nur kurz darauf, um Dopplungen klein zu halten.
+- Die globale Suche bleibt bewusst eine einfache SQL-`LIKE`-Suche mit Prepared Statements, gruppierten Ergebnislisten und maximal 20 Treffern je Gruppe. Es gibt keine Volltext-Engine, keine externe Suche und keine KI-Suche im MVP.
 
 ## Testprotokoll
+
+- 2026-05-08 23:48 Europe/Berlin
+  - Bereich: Einfache globale Suche
+  - Befehle: `docker compose up -d --build`, `docker compose exec -T app composer lint`, CSRF-Login und Suchpruefungen per `curl`, `HEAD /search?q=...`, POST ohne CSRF gegen `/objects`
+  - Ergebnis: erfolgreich; `/search` ohne Login leitet nach `/login`, aktive Test-Objekte/Raeume/Geraete wurden gefunden, archivierte Testdaten wurden nicht angezeigt, leere Suche zeigt eine Meldung, HEAD liefert 200 ohne Body-Pfad, POST ohne CSRF liefert 403
+  - Offene Fehler: keine
+
+- 2026-05-08 23:54 Europe/Berlin
+  - Bereich: Review-Fix globale Suche
+  - Befehle: UI-/Workflow-/Code-Agent-Review, `docker compose exec -T app composer lint`, `git diff --check`, CSRF-Login-Smoke per `curl`, `GET /search?q=test`, `HEAD /search?q=test`, POST ohne CSRF gegen `/objects`
+  - Ergebnis: erfolgreich; mobiles Header-Suchfeld laeuft nicht mehr durch feste Maximalbreite aus dem Viewport, Search-Smoke liefert 200, HEAD liefert 200 und POST ohne CSRF liefert 403
+  - Offene Fehler: keine
 
 - 2026-05-07 19:10 Europe/Berlin
   - Bereich: Docker-Konfiguration

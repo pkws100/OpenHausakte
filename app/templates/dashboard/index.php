@@ -23,6 +23,15 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
     </div>
 
     <div class="content-block">
+        <h2>Suche</h2>
+        <form class="search-row" method="get" action="/search">
+            <label class="sr-only" for="dashboard-search-q">Suchbegriff</label>
+            <input id="dashboard-search-q" type="search" name="q" placeholder="Objekt, Raum, Geraet, Seriennummer">
+            <button class="primary-button" type="submit">Suchen</button>
+        </form>
+    </div>
+
+    <div class="content-block">
         <h2>Faellige Wartungen</h2>
         <?php if ($dueMaintenance === []): ?>
             <div class="empty-state">

@@ -54,7 +54,7 @@ Status-Legende:
 - [x] fällige Wartungen anzeigen
 - [x] demnächst fällige Wartungen anzeigen
 - [ ] zuletzt geänderte Geräte anzeigen
-- [ ] Sucheinstieg anzeigen
+- [x] Sucheinstieg anzeigen
 
 ## Phase 4 – Objekte
 
@@ -94,7 +94,7 @@ Status-Legende:
 - [x] Geräte-Detailseite erstellen
 - [x] QR-Code für Gerät erzeugen
 - [x] Geräte-Timeline anzeigen
-- [ ] einfache Suche nach Gerät, Seriennummer, Hersteller, Modell
+- [x] einfache Suche nach Gerät, Seriennummer, Hersteller, Modell
 
 ## Phase 7 – Dokumente
 

@@ -52,6 +52,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-08 23:08 Europe/Berlin: Bildnormalisierung fuer Geraete-Dokumentuploads umgesetzt. Neue JPG/JPEG-, PNG- und WEBP-Dokumentbilder werden zentral ausgerichtet, verkleinert und als JPEG gespeichert; PDFs bleiben unveraendert.
 
+2026-05-08 23:08 Europe/Berlin: Druckbare Raumakte erneut verifiziert. Die bestehende Route `/rooms/print?id=...` erfuellt die geforderten Inhalte und Schutzregeln; es waren keine Code- oder Struktur-Nachzuege noetig.
+
 2026-05-08 23:25 Europe/Berlin: UI-, Workflow- und Code-Review-Findings zur Bildnormalisierung behoben. Ergaenzt wurden Bilddimension-Schutz vor GD-Decoding, Cleanup bei Dokument-DB-Fehlern, atomare Objekt-Updates mit Thumbnail-Metadaten, klarere Dokumentanzeige fuer optimierte JPGs und mobile Umbrueche fuer lange Dokumentnamen.
 
 ## Erledigt
@@ -850,6 +852,18 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Zugriffsschutz, Migrationen und Bereinigung
   - Befehl: Download ohne Login, eingeloggter POST `/documents` ohne CSRF, `docker compose exec -T app php app/bin/migrate.php`, anschliessend Testdokumente, Testgeraet, Testraum, Testobjekt und lokale Testdateien entfernt
   - Ergebnis: Download ohne Login leitet nach `/login`; POST ohne CSRF liefert HTTP 403; Migrationen bleiben idempotent und werden uebersprungen; Test-Fixtures und Testdateien wurden bereinigt
+  - Offene Fehler: keine
+
+- 2026-05-08 23:08 Europe/Berlin
+  - Bereich: Druckbare Raumakte Verifikation
+  - Befehl: `git status --short`, `git log -3 --oneline`, `docker compose up -d --build`, `docker compose exec -T app composer lint`; danach Testobjekt, aktiver Testraum, zwei aktive Testgeraete, ein archiviertes Testgeraet sowie faellige und demnaechst faellige Wartungen temporaer angelegt
+  - Ergebnis: Arbeitsbaum war vorab sauber; aktueller HEAD ist `f07916f Normalize image uploads`; Build und Lint erfolgreich; `/rooms/print?id=...` liefert angemeldet HTTP 200, ohne Login HTTP 302 nach `/login`, fuer archivierten Raum HTTP 404 und per HEAD angemeldet HTTP 200
+  - Offene Fehler: keine
+
+- 2026-05-08 23:08 Europe/Berlin
+  - Bereich: Raumakte Inhalte, CSRF und Bereinigung
+  - Befehl: Raumakte-HTML und Raum-Geraeteliste per `curl` geprueft; POST `/rooms/delete` ohne CSRF getestet; Test-Fixtures danach entfernt
+  - Ergebnis: Raumakte enthaelt Objektname, Raumname, Beschreibung, Raum-QR-Link, aktive Geraete, Links zu `/assets/print?id=...`, naechste Wartung je Geraet sowie faellige/demnaechst faellige Wartungen; archiviertes Geraet und dessen Wartung erscheinen nicht; Button `Raumakte drucken` ist in `/assets?room_id=...` sichtbar; POST ohne CSRF liefert HTTP 403; Test-Fixtures wurden bereinigt
   - Offene Fehler: keine
 
 - 2026-05-08 23:25 Europe/Berlin

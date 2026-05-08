@@ -7,15 +7,30 @@ namespace OpenHausakte\Controllers;
 use OpenHausakte\Core\Auth;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
+use OpenHausakte\Core\QrCodeService;
 use OpenHausakte\Core\Session;
+use OpenHausakte\Repositories\AssetRepository;
+use OpenHausakte\Repositories\MaintenanceRepository;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
 
 final class RoomController extends Controller
 {
+    private const STATUS_LABELS = [
+        'active' => 'Aktiv',
+        'defective' => 'Defekt',
+        'repaired' => 'Repariert',
+        'replaced' => 'Ersetzt',
+        'disposed' => 'Entsorgt',
+        'archived' => 'Archiviert',
+    ];
+
     public function __construct(
         private readonly ObjectRepository $objects = new ObjectRepository(),
-        private readonly RoomRepository $rooms = new RoomRepository()
+        private readonly RoomRepository $rooms = new RoomRepository(),
+        private readonly AssetRepository $assets = new AssetRepository(),
+        private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
+        private readonly QrCodeService $qrCodes = new QrCodeService()
     ) {
     }
 
@@ -33,6 +48,31 @@ final class RoomController extends Controller
             'title' => 'Raeume',
             'object' => $object,
             'rooms' => $this->rooms->allForObject((int) $object['id']),
+        ]);
+    }
+
+    public function printView(): void
+    {
+        $user = Auth::requireLogin();
+        $room = $this->roomFromQuery($user);
+
+        if ($room === null) {
+            $this->notFound();
+            return;
+        }
+
+        $today = date('Y-m-d');
+        $upcomingUntil = date('Y-m-d', strtotime('+30 days'));
+
+        $this->render('rooms/print', [
+            'title' => 'Raumakte - ' . $room['name'],
+            'room' => $room,
+            'assets' => $this->assets->allForRoomWithNextMaintenance((int) $room['id']),
+            'dueMaintenance' => $this->maintenance->dueForRoom((int) $room['id'], $today),
+            'upcomingMaintenance' => $this->maintenance->upcomingForRoom((int) $room['id'], $today, $upcomingUntil),
+            'statusLabels' => self::STATUS_LABELS,
+            'roomQr' => $this->qrData('/qr/room?token=' . rawurlencode((string) $room['qr_token']), '/qr/room/print?id=' . (int) $room['id']),
+            'generatedAt' => date('Y-m-d H:i'),
         ]);
     }
 
@@ -164,6 +204,15 @@ final class RoomController extends Controller
     private function roomFromQuery(array $user): ?array
     {
         return $this->rooms->findForUser($this->positiveInt($_GET['id'] ?? null), $user);
+    }
+
+    private function qrData(string $relativeLink, string $printLink): array
+    {
+        return [
+            'relativeLink' => $relativeLink,
+            'printLink' => $printLink,
+            'svg' => $this->qrCodes->svg($this->qrCodes->absoluteUrl($relativeLink)),
+        ];
     }
 
     private function roomData(): array

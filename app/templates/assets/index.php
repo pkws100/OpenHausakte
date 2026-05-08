@@ -11,7 +11,10 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <h1 id="assets-title">Geraete</h1>
             <p class="lead">Geraete und Anlagen in diesem Raum.</p>
         </div>
-        <a class="primary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
+        <div class="inline-actions">
+            <a class="primary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
+            <a class="secondary-button" href="/rooms/print?id=<?= (int) $room['id'] ?>">Raumakte drucken</a>
+        </div>
     </div>
 
     <div class="content-block qr-section">

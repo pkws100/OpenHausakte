@@ -131,6 +131,7 @@ Status-Legende:
 ## Phase 10 – Export
 
 - [x] druckbare Geräteakte für einzelnes Gerät implementieren
+- [x] druckbare Raumakte für einzelnen Raum implementieren
 - [ ] PDF-Export für einzelnes Gerät implementieren
 - [ ] Geräte-PDF enthält Stammdaten, Fotos, Dokumentliste, Wartungen, Timeline
 - [ ] PDF-Export für Raum vorbereiten

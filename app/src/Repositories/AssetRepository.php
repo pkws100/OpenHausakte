@@ -23,6 +23,38 @@ final class AssetRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function allForRoomWithNextMaintenance(int $roomId): array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT a.*, c.name AS category_name,
+                (
+                    SELECT m.title
+                    FROM maintenance_rules m
+                    WHERE m.asset_id = a.id
+                        AND m.is_active = 1
+                        AND m.next_due_at IS NOT NULL
+                    ORDER BY m.next_due_at ASC, m.title ASC
+                    LIMIT 1
+                ) AS next_maintenance_title,
+                (
+                    SELECT m.next_due_at
+                    FROM maintenance_rules m
+                    WHERE m.asset_id = a.id
+                        AND m.is_active = 1
+                        AND m.next_due_at IS NOT NULL
+                    ORDER BY m.next_due_at ASC, m.title ASC
+                    LIMIT 1
+                ) AS next_maintenance_due_at
+            FROM assets a
+            LEFT JOIN asset_categories c ON c.id = a.category_id
+            WHERE a.room_id = :room_id AND a.is_active = 1
+            ORDER BY a.name ASC'
+        );
+        $statement->execute(['room_id' => $roomId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function findForUser(int $id, array $user): ?array
     {
         $sql = 'SELECT a.*, c.name AS category_name, r.name AS room_name, r.object_id,

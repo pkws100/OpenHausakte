@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Eine geschuetzte, browserdruckbare Geraeteakte fuer einzelne aktive Geraete ist umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Geraeteakten und Raumakten fuer einzelne aktive Datensaetze sind umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -41,6 +41,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-08 02:11 Europe/Berlin: Review-Runde fuer QR-Deployment-Haertung durchgefuehrt. Der Review-Agent fand drei Sicherheits-/Robustheitsbefunde; `APP_URL` scheitert nun bei Fehlkonfiguration geschlossen, Host-Fallbacks werden strenger validiert, und Nginx reicht keine rohen clientgesetzten Forwarded-Header mehr durch.
 
 2026-05-08 20:05 Europe/Berlin: Druckbare Geraeteakte fuer einzelne aktive Geraete umgesetzt. `/assets/print?id=...` zeigt Stammdaten, Dokumente, Timeline, Wartungsregeln, die vollstaendige Wartungshistorie sowie QR-Code/Link zur Geraeteseite und bleibt loginpflichtig.
+
+2026-05-08 20:20 Europe/Berlin: Druckbare Raumakte fuer einzelne aktive Raeume umgesetzt. `/rooms/print?id=...` zeigt Raumdaten, QR-Code/Link zur Raum-Geraeteliste, aktive Geraete mit Links zu Geraeteakten sowie faellige und demnaechst faellige Wartungen im Raum.
 
 ## Erledigt
 
@@ -87,6 +89,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] QR-Druckansichten fuer Raeume und Geraete implementiert
 - [x] QR-Ziel-URLs fuer Deployment und Reverse Proxy gehaertet
 - [x] druckbare Geraeteakte fuer einzelnes aktives Geraet implementiert
+- [x] druckbare Raumakte fuer einzelnen aktiven Raum implementiert
 
 ## Geänderte Dateien
 
@@ -164,6 +167,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/templates/objects/form.php`
 - `app/templates/qr/print.php`
 - `app/templates/rooms/index.php`
+- `app/templates/rooms/print.php`
 - `app/templates/rooms/form.php`
 - `app/templates/errors/403.php`
 - `app/templates/errors/404.php`
@@ -201,6 +205,7 @@ Lokale, nicht zu versionierende Datei:
 - Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
 - Die druckbare Geraeteakte nutzt bewusst die Browser-Druckfunktion statt serverseitiger PDF-Erzeugung; ein echter PDF-Export bleibt offen und wird nicht als fertige Funktion angezeigt.
+- Die druckbare Raumakte nutzt ebenfalls die Browser-Druckfunktion; PDF-Export, ZIP-Export, Objektakte und Raumdokumente bleiben offen.
 
 ## Entscheidungen
 
@@ -247,6 +252,7 @@ Lokale, nicht zu versionierende Datei:
 - Der Nginx-Container setzt Forwarded-Header fuer PHP aus seinen normalisierten Host-/Scheme-Werten; ein vorgelagerter Reverse Proxy soll Host und Scheme korrekt an Nginx uebergeben.
 - Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine PDF-Exporte, keine NFC-Funktion, keine Etikettendrucker-Integration und keine Wartungsanhaenge um.
 - Die Geraeteakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Geraete. Archivierte Geraete werden ueber die bestehende aktive Asset-Pruefung nicht ausgeliefert und liefern 404. Fuer die Druckakte wird die erledigte Wartungshistorie vollstaendig und chronologisch ausgegeben; die normale Detailseite bleibt bei der kompakten Liste.
+- Die Raumakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Raeume. Archivierte Raeume liefern 404, archivierte Geraete werden in der Raumakte nicht gelistet. "Demnaechst faellig" nutzt wie das Dashboard ein 30-Tage-Fenster.
 
 ## Testprotokoll
 
@@ -722,4 +728,22 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Zugriffsschutz, HEAD und Archivierung
   - Befehl: `/assets/print?id=...` ohne Login, HEAD auf Druckansicht, POST `/objects` ohne CSRF, archiviertes Testgeraet per Druckansicht, danach Testdaten bereinigt; zusaetzlich HEAD `/`, `/login`, `/dashboard`
   - Ergebnis: Ausgeloggte Druckansicht leitet nach `/login`; HEAD auf Druckansicht liefert HTTP 200; POST ohne CSRF liefert HTTP 403; archiviertes Geraet liefert HTTP 404; HEAD `/` und `/dashboard` leiten nach `/login`, HEAD `/login` liefert HTTP 200
+  - Offene Fehler: keine
+
+- 2026-05-08 20:20 Europe/Berlin
+  - Bereich: Docker-Build und PHP-Syntax
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen; keine PHP-Syntaxfehler, inklusive neuer Raumakten-Druckansicht
+  - Offene Fehler: keine
+
+- 2026-05-08 20:20 Europe/Berlin
+  - Bereich: Raumakte-Druckansicht, Login und Inhalte
+  - Befehl: Testobjekt, Testraum, zwei aktive Testgeraete, ein archiviertes Testgeraet sowie faellige und demnaechst faellige Wartungen temporaer angelegt; Login per `curl` mit CSRF; `/rooms/print?id=...` und `/assets?room_id=...` abgerufen
+  - Ergebnis: Login erfolgreich; Raumakte liefert HTTP 200 und enthaelt Raumdaten, Raum-QR-Link, aktive Geraete, Links zu Geraeteakten, naechste Wartung je Geraet und Raum-Wartungsuebersichten; der Button `Raumakte drucken` ist in der Raum-Geraeteliste sichtbar
+  - Offene Fehler: keine
+
+- 2026-05-08 20:20 Europe/Berlin
+  - Bereich: Zugriffsschutz, HEAD, Archivierung und Fixture-Bereinigung
+  - Befehl: `/rooms/print?id=...` ohne Login, HEAD auf Raumakte, POST `/objects` ohne CSRF, archivierter Testraum per Raumakte, Inhaltspruefung auf ausgeblendetes archiviertes Geraet, danach Testdaten bereinigt
+  - Ergebnis: Ausgeloggte Raumakte leitet nach `/login`; HEAD auf Raumakte liefert HTTP 200; POST ohne CSRF liefert HTTP 403; archivierter Raum liefert HTTP 404; archiviertes Geraet und dessen Wartung erscheinen nicht; Test-Fixtures wurden vollstaendig entfernt
   - Offene Fehler: keine

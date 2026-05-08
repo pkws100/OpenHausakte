@@ -106,7 +106,8 @@ openhausakte/
 │   │   │   └── form.php
 │   │   │
 │   │   ├── rooms/
-│   │   │   ├── show.php
+│   │   │   ├── index.php
+│   │   │   ├── print.php
 │   │   │   └── form.php
 │   │   │
 │   │   ├── assets/

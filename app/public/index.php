@@ -51,6 +51,7 @@ $router->get('/objects/edit', [$objectController, 'editForm']);
 $router->post('/objects/update', [$objectController, 'update']);
 $router->post('/objects/delete', [$objectController, 'delete']);
 $router->get('/rooms', [$roomController, 'index']);
+$router->get('/rooms/print', [$roomController, 'printView']);
 $router->get('/rooms/new', [$roomController, 'createForm']);
 $router->post('/rooms', [$roomController, 'create']);
 $router->get('/rooms/edit', [$roomController, 'editForm']);

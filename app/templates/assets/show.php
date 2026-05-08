@@ -100,11 +100,27 @@ $display = static fn (?string $value): string => $value === null || $value === '
         <?php else: ?>
             <div class="card-list">
                 <?php foreach ($documents as $document): ?>
+                    <?php
+                    $originalFilename = (string) $document['original_filename'];
+                    $originalExtension = strtolower(pathinfo($originalFilename, PATHINFO_EXTENSION));
+                    $isOptimizedImage = ($document['mime_type'] ?? '') === 'image/jpeg' && in_array($originalExtension, ['jpg', 'jpeg', 'png', 'webp'], true);
+                    $displayFilename = $isOptimizedImage
+                        ? ((pathinfo($originalFilename, PATHINFO_FILENAME) ?: 'bild') . '.jpg')
+                        : $originalFilename;
+                    ?>
                     <article class="entity-card">
                         <div>
                             <p class="eyebrow"><?= $e($documentTypeLabels[$document['document_type']] ?? $document['document_type']) ?></p>
                             <h3><?= $e($document['title'] ?: $document['original_filename']) ?></h3>
-                            <p><?= $e($document['original_filename']) ?> · <?= number_format(((int) $document['file_size']) / 1024, 1, ',', '.') ?> KB</p>
+                            <p class="document-meta">
+                                <?= $e($displayFilename) ?> · <?= number_format(((int) $document['file_size']) / 1024, 1, ',', '.') ?> KB
+                                <?php if ($isOptimizedImage): ?>
+                                    · als JPG optimiert
+                                <?php endif; ?>
+                            </p>
+                            <?php if ($isOptimizedImage && $displayFilename !== $originalFilename): ?>
+                                <p class="meta-line">Original: <?= $e($originalFilename) ?></p>
+                            <?php endif; ?>
                         </div>
                         <div class="inline-actions">
                             <a class="secondary-button" href="/documents/download?id=<?= (int) $document['id'] ?>">Anzeigen</a>

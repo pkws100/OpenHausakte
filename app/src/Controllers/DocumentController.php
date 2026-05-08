@@ -12,6 +12,7 @@ use OpenHausakte\Core\UploadManager;
 use OpenHausakte\Repositories\AssetRepository;
 use OpenHausakte\Repositories\DocumentRepository;
 use RuntimeException;
+use Throwable;
 
 final class DocumentController extends Controller
 {
@@ -74,11 +75,18 @@ final class DocumentController extends Controller
             return;
         }
 
-        $this->documents->create($assetId, (int) $user['id'], [
-            ...$fileData,
-            'document_type' => $this->documentType($_POST['document_type'] ?? null),
-            'title' => $this->optionalString($_POST['title'] ?? null),
-        ]);
+        try {
+            $this->documents->create($assetId, (int) $user['id'], [
+                ...$fileData,
+                'document_type' => $this->documentType($_POST['document_type'] ?? null),
+                'title' => $this->optionalString($_POST['title'] ?? null),
+            ]);
+        } catch (Throwable) {
+            $this->removeStoredFile($fileData['storage_path'] ?? null);
+            Session::flash('danger', 'Dokument konnte nicht gespeichert werden.');
+            $this->redirect('/documents/new?asset_id=' . $assetId);
+            return;
+        }
 
         Session::flash('success', 'Dokument wurde hochgeladen.');
         $this->redirect('/assets/show?id=' . $assetId);
@@ -104,7 +112,7 @@ final class DocumentController extends Controller
         header('Content-Type: ' . $document['mime_type']);
         header('Content-Length: ' . (string) filesize($path));
         header('X-Content-Type-Options: nosniff');
-        header('Content-Disposition: inline; filename="' . $this->safeHeaderFilename((string) $document['original_filename']) . '"');
+        header('Content-Disposition: inline; filename="' . $this->safeHeaderFilename($this->downloadFilename($document)) . '"');
         readfile($path);
         exit;
     }
@@ -158,6 +166,33 @@ final class DocumentController extends Controller
     private function safeHeaderFilename(string $filename): string
     {
         return str_replace(['"', "\r", "\n"], '', basename($filename));
+    }
+
+    private function removeStoredFile(mixed $storagePath): void
+    {
+        if (!is_string($storagePath) || $storagePath === '') {
+            return;
+        }
+
+        $path = $this->uploadManager->absolutePath($storagePath);
+
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+
+    private function downloadFilename(array $document): string
+    {
+        $originalFilename = (string) ($document['original_filename'] ?? 'document');
+
+        if (($document['mime_type'] ?? '') !== 'image/jpeg') {
+            return $originalFilename;
+        }
+
+        $baseName = pathinfo($originalFilename, PATHINFO_FILENAME);
+        $baseName = $baseName === '' ? 'image' : $baseName;
+
+        return $baseName . '.jpg';
     }
 
     private function positiveInt(mixed $value): int

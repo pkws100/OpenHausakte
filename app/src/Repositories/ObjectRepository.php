@@ -97,6 +97,21 @@ final class ObjectRepository
         ]);
     }
 
+    public function updateWithThumbnail(int $id, array $data, array $thumbnail): void
+    {
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+
+        try {
+            $this->update($id, $data);
+            $this->updateThumbnail($id, $thumbnail);
+            $pdo->commit();
+        } catch (\Throwable $throwable) {
+            $pdo->rollBack();
+            throw $throwable;
+        }
+    }
+
     public function update(int $id, array $data): void
     {
         $statement = Database::connection()->prepare(

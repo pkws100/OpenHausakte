@@ -59,6 +59,8 @@ Felder:
 - created_at
 - updated_at
 
+Objekt-Thumbnails werden aus JPG/JPEG, PNG oder WEBP angenommen, serverseitig auf maximal 1600 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert. Bei JPEG-Eingaben wird die EXIF-Ausrichtung vor dem Speichern angewendet, damit Smartphone-Fotos im Thumbnail nicht verdreht erscheinen. Die gespeicherte JPEG-Datei muss unter 5 MB bleiben. Vor dem GD-Decoding werden Bilder auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt.
+
 ### rooms
 
 Räume oder Bereiche innerhalb eines Objekts.
@@ -197,6 +199,8 @@ document_type:
 - maintenance_report
 - certificate
 - other
+
+Neue Geraete-Dokumente mit Bilddateien (JPG/JPEG, PNG, WEBP) werden serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei gespeichert. Bei JPEG-Eingaben wird die EXIF-Ausrichtung angewendet. PDFs bleiben unveraendert als PDF gespeichert. Die gespeicherte normalisierte Bilddatei muss unter 10 MB bleiben. Vor dem GD-Decoding werden Bilder auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt.
 
 ### maintenance_rules
 

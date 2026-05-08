@@ -29,6 +29,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <span>Datei</span>
             <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
         </label>
+        <p class="meta-line">PDF bis 10 MB. Fotos bis 20 MB werden automatisch ausgerichtet, verkleinert und als JPG gespeichert.</p>
 
         <button class="primary-button" type="submit">Dokument hochladen</button>
         <a class="secondary-link" href="/assets/show?id=<?= (int) $asset['id'] ?>">Abbrechen</a>

@@ -307,6 +307,13 @@ textarea {
     gap: 16px;
 }
 
+.entity-card h2,
+.entity-card h3,
+.entity-card p,
+.document-meta {
+    overflow-wrap: anywhere;
+}
+
 .object-card-main {
     display: grid;
     grid-template-columns: 72px 1fr;

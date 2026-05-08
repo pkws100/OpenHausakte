@@ -12,6 +12,7 @@ use OpenHausakte\Core\UploadManager;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
 use RuntimeException;
+use Throwable;
 
 final class ObjectController extends Controller
 {
@@ -97,7 +98,7 @@ final class ObjectController extends Controller
                 );
             } catch (RuntimeException $exception) {
                 $this->removeStoredThumbnail($thumbnailData['storage_path'] ?? null);
-                Session::flash('danger', $exception->getMessage());
+                Session::flash('danger', 'Objekt wurde ohne Thumbnail angelegt: ' . $exception->getMessage());
                 $this->redirect('/objects/edit?id=' . $objectId);
                 return;
             }
@@ -156,24 +157,21 @@ final class ObjectController extends Controller
             return;
         }
 
-        $this->objects->update($objectId, $data);
-
         if (is_array($thumbnail)) {
             $thumbnailData = null;
 
             try {
                 $thumbnailData = $this->uploadManager->storeValidatedObjectThumbnail($thumbnail, $objectId);
-                $this->objects->updateThumbnail(
-                    $objectId,
-                    $thumbnailData
-                );
+                $this->objects->updateWithThumbnail($objectId, $data, $thumbnailData);
                 $this->removeStoredThumbnail($object['thumbnail_storage_path'] ?? null);
-            } catch (RuntimeException $exception) {
+            } catch (Throwable $exception) {
                 $this->removeStoredThumbnail($thumbnailData['storage_path'] ?? null);
                 Session::flash('danger', $exception->getMessage());
                 $this->redirect('/objects/edit?id=' . $objectId);
                 return;
             }
+        } else {
+            $this->objects->update($objectId, $data);
         }
 
         Session::flash('success', 'Objekt wurde aktualisiert.');

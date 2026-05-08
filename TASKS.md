@@ -64,6 +64,8 @@ Status-Legende:
 - [x] Objekt deaktivieren/löschen
 - [x] Objekt-Detailseite erstellen
 - [x] Objekt-Thumbnail optional unterstützen
+- [x] Objekt-Thumbnail automatisch verkleinern und als JPEG normalisieren
+- [x] EXIF-Ausrichtung bei Objekt-Thumbnails berücksichtigen
 - [ ] Objektfoto optional unterstützen
 - [x] Räume eines Objekts anzeigen
 
@@ -97,6 +99,8 @@ Status-Legende:
 ## Phase 7 – Dokumente
 
 - [x] Dokumente pro Gerät hochladen
+- [x] Bilddateien bei Geräte-Dokumenten automatisch verkleinern und als JPEG normalisieren
+- [x] Upload-Review-Findings fuer Bilddimensionen, Dateihygiene und mobile Dokumentanzeige beheben
 - [ ] Dokumente pro Raum hochladen
 - [x] Dokumenttypen unterstützen
 - [x] sichere Dateinamen erzeugen

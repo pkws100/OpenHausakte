@@ -29,6 +29,7 @@ Empfohlen:
   - mbstring
   - intl optional
   - gd
+  - exif
   - zip
   - fileinfo
   - session

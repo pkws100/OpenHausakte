@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Geraeteakten und Raumakten fuer einzelne aktive Datensaetze sind umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Geraeteakten und Raumakten fuer einzelne aktive Datensaetze sind umgesetzt. Raumdokumente, Suche und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -46,6 +46,14 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-08 20:36 Europe/Berlin: Optionale Objekt-Thumbnails umgesetzt. Objekte koennen beim Anlegen und Bearbeiten ein JPG/PNG/WEBP-Thumbnail erhalten; die Objektliste zeigt geschuetzte Thumbnails oder einen neutralen Platzhalter.
 
+2026-05-08 21:01 Europe/Berlin: Automatische Verkleinerung fuer Objekt-Thumbnails umgesetzt und getestet. JPG/PNG/WEBP-Eingaben werden auf maximal 1600 px Kantenlaenge normalisiert und als JPEG gespeichert, damit grosse Smartphone-Fotos nicht mehr am 5-MB-Speicherlimit scheitern.
+
+2026-05-08 22:41 Europe/Berlin: EXIF-Ausrichtung fuer Objekt-Thumbnails umgesetzt. JPEGs mit Orientation-Metadaten, z. B. iPhone-Fotos, werden vor dem Skalieren gedreht/gespiegelt und danach als normalisierte JPEG-Datei ohne falsche 90-Grad-Darstellung gespeichert.
+
+2026-05-08 23:08 Europe/Berlin: Bildnormalisierung fuer Geraete-Dokumentuploads umgesetzt. Neue JPG/JPEG-, PNG- und WEBP-Dokumentbilder werden zentral ausgerichtet, verkleinert und als JPEG gespeichert; PDFs bleiben unveraendert.
+
+2026-05-08 23:25 Europe/Berlin: UI-, Workflow- und Code-Review-Findings zur Bildnormalisierung behoben. Ergaenzt wurden Bilddimension-Schutz vor GD-Decoding, Cleanup bei Dokument-DB-Fehlern, atomare Objekt-Updates mit Thumbnail-Metadaten, klarere Dokumentanzeige fuer optimierte JPGs und mobile Umbrueche fuer lange Dokumentnamen.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -77,11 +85,15 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Objektliste, Objektanlage, Objektbearbeitung und Objektarchivierung implementiert
 - [x] Objekt-Detailseite mit aktiven Raeumen implementiert
 - [x] optionale Objekt-Thumbnails mit geschuetzter Auslieferung implementiert
+- [x] automatische Verkleinerung fuer Objekt-Thumbnails implementiert
+- [x] EXIF-Ausrichtung fuer Objekt-Thumbnails implementiert
 - [x] Raumliste je Objekt, Raumanlage, Raumbearbeitung und Raumarchivierung implementiert
 - [x] Geraeteliste je Raum, Geraeteanlage, Geraetebearbeitung und Geraetearchivierung implementiert
 - [x] Geraete-Detailseite mit Stammdaten implementiert
 - [x] manuelle Geraete-Ereignisse und Timeline im Geraetedetail implementiert
 - [x] Geraete-Dokumente mit sicherem Upload, Liste, geschuetztem Download und Archivierung implementiert
+- [x] Bildnormalisierung fuer Geraete-Dokumentuploads implementiert
+- [x] Review-Findings zu Upload-Haertung und Dokumentanzeige behoben
 - [x] Geraete-Wartungsregeln mit Intervall, berechneter Faelligkeit, Geraetedetail-Liste und Dashboard-Uebersicht implementiert
 - [x] Wartung als erledigt markieren, Wartungshistorie speichern und Timeline-Ereignis erzeugen implementiert
 - [x] HEAD-Requests fuer GET-Routen ohne Response-Body unterstuetzt
@@ -204,6 +216,8 @@ Lokale, nicht zu versionierende Datei:
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
 - Such- und Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
 - Geraete-Dokumente und Objekt-Thumbnails sind umgesetzt; Raumdokumente, Raum-/Geraetefoto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
+- Neue Geraete-Dokumentbilder werden normalisiert; bereits vorhandene hochgeladene Bilddateien bleiben unveraendert.
+- Sehr grosse Bildabmessungen werden vor GD-Decoding abgelehnt, damit komprimierte Riesenbilder nicht den PHP-Speicher erschoepfen.
 - Wartungserledigung und Wartungshistorie sind umgesetzt; optionale Foto-/Dokumentanhaenge direkt beim Wartungserledigen bleiben offen.
 - Raumfotos und eine separate Raumdetailseite bleiben offen; Raum-QR-Codes fuehren im MVP auf die bestehende Geraeteliste des Raums.
 - Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
@@ -241,6 +255,7 @@ Lokale, nicht zu versionierende Datei:
 - `documents` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `008_add_asset_documents_fields.sql` ergaenzt nur `asset_id`, `is_active`, Index und Foreign Key fuer Geraete-Dokumente.
 - Neue Geraete-Dokumente setzen sowohl `asset_id` als auch die bestehende polymorphe Zuordnung `related_type = asset` und `related_id = asset_id`.
 - Uploads liegen unter `app/storage/uploads/documents/assets/{asset_id}` ausserhalb von `app/public` und werden nur ueber geschuetzte Controller-Routen ausgeliefert.
+- Neue Geraete-Dokumentbilder aus JPG/JPEG, PNG und WEBP werden zentral normalisiert: Vorpruefung auf maximal 8000 px Breite/Hoehe und 36 Megapixel, EXIF-Ausrichtung bei JPEG, maximal 2400 px Kantenlaenge, weisser Hintergrund fuer Transparenz, JPEG-Qualitaet 85 und gespeicherte Datei unter 10 MB. PDF-Dokumente bleiben unveraendert und werden weiterhin als PDF gespeichert. Kuenftige Raum-/Geraetefoto-Flows sollen dieselbe zentrale Bildnormalisierung verwenden.
 - Archivieren von Dokumenten setzt `documents.is_active = 0`; die Datei bleibt physisch erhalten.
 - Das Docker-Compose-App-Startkommando legt Storage-Unterordner im benannten Volume an und setzt die Rechte auf `www-data`, damit PHP-FPM Uploads schreiben kann.
 - `maintenance_rules` aus `003_create_documents_maintenance_events.sql` bleibt die Basistabelle; `009_ensure_maintenance_rules_fields.sql` sichert benoetigte Felder und Indizes idempotent ab.
@@ -257,7 +272,7 @@ Lokale, nicht zu versionierende Datei:
 - Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine PDF-Exporte, keine NFC-Funktion, keine Etikettendrucker-Integration und keine Wartungsanhaenge um.
 - Die Geraeteakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Geraete. Archivierte Geraete werden ueber die bestehende aktive Asset-Pruefung nicht ausgeliefert und liefern 404. Fuer die Druckakte wird die erledigte Wartungshistorie vollstaendig und chronologisch ausgegeben; die normale Detailseite bleibt bei der kompakten Liste.
 - Die Raumakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Raeume. Archivierte Raeume liefern 404, archivierte Geraete werden in der Raumakte nicht gelistet. "Demnaechst faellig" nutzt wie das Dashboard ein 30-Tage-Fenster.
-- Objekt-Thumbnails werden direkt an `objects` gespeichert, unter `app/storage/uploads/thumbnails/objects/{object_id}` ausserhalb von `app/public` abgelegt und nur ueber die geschuetzte Route `/objects/thumbnail?id=...` ausgeliefert. Erlaubt sind JPG/JPEG, PNG und WEBP bis 5 MB; PDF, PHP und andere Dateitypen werden abgelehnt. Beim Ersetzen wird die vorherige Thumbnail-Datei entfernt.
+- Objekt-Thumbnails werden direkt an `objects` gespeichert, unter `app/storage/uploads/thumbnails/objects/{object_id}` ausserhalb von `app/public` abgelegt und nur ueber die geschuetzte Route `/objects/thumbnail?id=...` ausgeliefert. Erlaubt sind JPG/JPEG, PNG und WEBP; Eingaben werden vor dem GD-Decoding auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt, auf maximal 1600 px Kantenlaenge verkleinert, bei JPEGs anhand EXIF-Orientation korrekt ausgerichtet, auf weissem Hintergrund als JPEG mit Qualitaet 85 gespeichert und muessen danach unter 5 MB liegen. PDF, PHP und andere Dateitypen werden abgelehnt. Beim Ersetzen wird die vorherige Thumbnail-Datei entfernt.
 
 ## Testprotokoll
 
@@ -775,4 +790,82 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Fixture-Bereinigung
   - Befehl: Testobjekte `Thumb % Fixture` und zugehoerige Dateien unter `app/storage/uploads/thumbnails/objects` entfernt, danach DB- und Dateisystemzaehlung geprueft
   - Ergebnis: keine Thumbnail-Testobjekte und keine Test-Thumbnail-Dateien verblieben
+  - Offene Fehler: keine
+
+- 2026-05-08 21:01 Europe/Berlin
+  - Bereich: Docker-Build, GD/WebP und PHP-Syntax
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app php -r 'echo function_exists("imagecreatefromwebp") ? "webp-ok" : "webp-missing";'`, `docker compose exec -T app composer lint`
+  - Ergebnis: Image mit GD/WebP-Unterstuetzung gebaut, Container `web`, `app` und `db` laufen; WebP-Funktion ist verfuegbar; finaler Lintlauf nach Bereinigung der Testdateien ohne PHP-Syntaxfehler
+  - Offene Fehler: keine
+
+- 2026-05-08 21:01 Europe/Berlin
+  - Bereich: Migrationen
+  - Befehl: `docker compose exec -T app php app/bin/migrate.php`
+  - Ergebnis: keine neue Migration noetig; alle vorhandenen Migrationen inklusive `011_add_object_thumbnail_fields.sql` wurden uebersprungen
+  - Offene Fehler: keine
+
+- 2026-05-08 21:01 Europe/Berlin
+  - Bereich: Automatische Thumbnail-Verkleinerung, Uploadvalidierung und Zugriffsschutz
+  - Befehl: Login per CSRF; grosses JPG mit ca. 10 MB hochgeladen; WEBP hochgeladen; PHP-Datei und beschaedigtes JPG getestet; Thumbnail beim Bearbeiten ersetzt; `/objects/thumbnail?id=...` angemeldet und ohne Login geprueft; POST `/objects` ohne CSRF getestet; `docker compose restart` und erneuter Thumbnail-Abruf
+  - Ergebnis: grosses JPG wurde als `image/jpeg` gespeichert, auf maximal 1600 px Kantenlaenge verkleinert und blieb unter 5 MB; WEBP wurde akzeptiert und als JPEG normalisiert; PHP-Datei und beschaedigtes JPG erzeugten kein aktives Objekt; Ersetzen wechselte den gespeicherten Dateinamen und entfernte die alte Datei; Thumbnail-Route liefert angemeldet HTTP 200 `image/jpeg`, ohne Login Redirect nach `/login`; POST ohne CSRF liefert HTTP 403; nach Container-Neustart blieb das Thumbnail abrufbar
+  - Offene Fehler: keine
+
+- 2026-05-08 21:01 Europe/Berlin
+  - Bereich: Fixture-Bereinigung
+  - Befehl: temporaere Testobjekte `Resize Thumb Test %`, zugehoerige Thumbnail-Dateien und lokal erzeugte Host-Testbilder entfernt
+  - Ergebnis: Thumbnail-Testobjekte und Testdateien wurden entfernt
+  - Offene Fehler: keine
+
+- 2026-05-08 22:41 Europe/Berlin
+  - Bereich: Docker-Build, EXIF/GD und PHP-Syntax
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app php -r 'echo function_exists("exif_read_data") ? "exif-ok" : "exif-missing";'`, `docker compose exec -T app composer update --lock --no-scripts --no-interaction`, `docker compose exec -T app composer lint`
+  - Ergebnis: Image mit `ext-exif` gebaut; `exif_read_data` ist verfuegbar; Composer-Lock wurde zur neuen Extension-Anforderung synchronisiert; keine PHP-Syntaxfehler
+  - Offene Fehler: keine
+
+- 2026-05-08 22:41 Europe/Berlin
+  - Bereich: EXIF-Orientation bei Objekt-Thumbnails
+  - Befehl: Test-JPEG mit EXIF Orientation `6` erzeugt, per Login/CSRF als Objekt-Thumbnail hochgeladen, gespeicherte JPEG-Masse per `getimagesize()` geprueft und Thumbnail-Route abgerufen
+  - Ergebnis: Eingangsbild mit Pixelmass `800x1200` und Orientation `6` wurde als korrekt ausgerichtetes Thumbnail `1200x800` gespeichert; `/objects/thumbnail?id=...` lieferte HTTP 200 `image/jpeg`
+  - Offene Fehler: keine
+
+- 2026-05-08 22:41 Europe/Berlin
+  - Bereich: Migrationen, CSRF und Bereinigung
+  - Befehl: `docker compose exec -T app php app/bin/migrate.php`, eingeloggter POST `/objects` ohne CSRF, Entfernen des temporaeren Testobjekts und der Testdateien
+  - Ergebnis: keine neue Migration noetig, alle vorhandenen Migrationen wurden uebersprungen; POST ohne CSRF liefert HTTP 403; Testdaten wurden entfernt
+  - Offene Fehler: keine
+
+- 2026-05-08 23:08 Europe/Berlin
+  - Bereich: Docker-Build, EXIF/GD und PHP-Syntax
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app php -r 'echo function_exists("exif_read_data") ? "exif-ok" : "exif-missing";'`, `docker compose exec -T app composer lint`
+  - Ergebnis: Container laufen; `exif_read_data` ist verfuegbar; keine PHP-Syntaxfehler
+  - Offene Fehler: keine
+
+- 2026-05-08 23:08 Europe/Berlin
+  - Bereich: Geraete-Dokumentbildnormalisierung
+  - Befehl: Login per CSRF; Testobjekt, Testraum und Testgeraet angelegt; grosses JPG, JPEG mit EXIF Orientation `6`, PNG, WEBP und PDF als Geraete-Dokumente hochgeladen; `.php` und beschaedigtes JPG getestet; Downloads und Metadaten geprueft
+  - Ergebnis: JPG/PNG/WEBP wurden als `image/jpeg` mit zufaelligem `.jpg`-Dateinamen gespeichert; grosses JPG wurde verkleinert, EXIF-Orientation wurde angewendet, PNG/WEBP wurden auf weissem Hintergrund nach JPEG normalisiert; PDF blieb `application/pdf`; `.php` und beschaedigtes JPG wurden abgelehnt; normalisierte Bilddownloads liefern `image/jpeg` und sinnvolle `.jpg`-Headerdateinamen
+  - Offene Fehler: keine
+
+- 2026-05-08 23:08 Europe/Berlin
+  - Bereich: Zugriffsschutz, Migrationen und Bereinigung
+  - Befehl: Download ohne Login, eingeloggter POST `/documents` ohne CSRF, `docker compose exec -T app php app/bin/migrate.php`, anschliessend Testdokumente, Testgeraet, Testraum, Testobjekt und lokale Testdateien entfernt
+  - Ergebnis: Download ohne Login leitet nach `/login`; POST ohne CSRF liefert HTTP 403; Migrationen bleiben idempotent und werden uebersprungen; Test-Fixtures und Testdateien wurden bereinigt
+  - Offene Fehler: keine
+
+- 2026-05-08 23:25 Europe/Berlin
+  - Bereich: Agenten-Review
+  - Befehl: UI-Agent, Workflow-Agent und Code-Review-Agent auf die uncommitted Bildnormalisierungs-Aenderungen angesetzt
+  - Ergebnis: Findings zu Bilddimensionen vor GD-Decoding, Dokumentdatei-Cleanup bei DB-Fehlern, teilweise gespeicherten Objektbearbeitungen, unklarer Dokumentanzeige fuer normalisierte Bilder, fehlendem Upload-Hinweis und langen mobilen Dateinamen wurden umgesetzt
+  - Offene Fehler: keine
+
+- 2026-05-08 23:25 Europe/Berlin
+  - Bereich: Review-Fix Regression
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, Login per CSRF, Geraete-Dokumentuploads fuer grosses JPG, PNG, WEBP und PDF, Ablehnung von `.php` und Bild mit zu grosser Kante, Download-Header, Download ohne Login, POST ohne CSRF
+  - Ergebnis: Build und Lint erfolgreich; JPG/PNG/WEBP werden als `image/jpeg` mit `.jpg` gespeichert und auf maximal 2400 px Kantenlaenge gebracht; PDF bleibt `application/pdf`; uebergrosse Bildabmessung erzeugt Flash-Fehler ohne Dokumenteintrag; Dokumentliste zeigt `als JPG optimiert`; Download ohne Login leitet nach `/login`; POST ohne CSRF liefert HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-08 23:25 Europe/Berlin
+  - Bereich: Fixture-Bereinigung
+  - Befehl: temporaere Review-Testobjekte, Testraeume, Testgeraete, Dokumentdateien und lokale Testbilder entfernt
+  - Ergebnis: Test-Fixtures und Testdateien wurden bereinigt
   - Offene Fehler: keine

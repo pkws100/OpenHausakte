@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt. Raumdokumente, Suche und PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Raumdokumente, Suche und PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -35,6 +35,10 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 2026-05-07 23:42 Europe/Berlin: Versionsanzeige und Tablet-Layout-Fix umgesetzt. Die Fusszeile zeigt vor Login `OpenHausakte v0.1.0-dev` und nach Login zusaetzlich den Build-Hinweis; Login, Dashboard und Formular-Panels wurden fuer Tablet-Breiten sauberer zentriert und verbreitert.
 
 2026-05-08 00:00 Europe/Berlin: QR-Codes fuer Raeume und Geraete umgesetzt. QR-Links bleiben Login-pflichtig, fuehren auf interne Detail-/Listenrouten, werden lokal als SVG erzeugt und koennen ueber einfache Druckansichten ausgegeben werden. Redirect-Back nach Login fuer sichere interne GET-/HEAD-Ziele wurde ergaenzt.
+
+2026-05-08 00:17 Europe/Berlin: Deployment- und QR-Link-Stabilitaet gehaertet. `APP_URL` bleibt die kanonische Basis fuer QR-Ziele, der Fallback beruecksichtigt Forwarded-Header hinter Reverse Proxy, und Nginx reicht relevante Host-/Proto-Header an PHP-FPM weiter.
+
+2026-05-08 02:11 Europe/Berlin: Review-Runde fuer QR-Deployment-Haertung durchgefuehrt. Der Review-Agent fand drei Sicherheits-/Robustheitsbefunde; `APP_URL` scheitert nun bei Fehlkonfiguration geschlossen, Host-Fallbacks werden strenger validiert, und Nginx reicht keine rohen clientgesetzten Forwarded-Header mehr durch.
 
 ## Erledigt
 
@@ -79,6 +83,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] geschuetzte QR-Codes fuer Raeume implementiert
 - [x] geschuetzte QR-Codes fuer Geraete implementiert
 - [x] QR-Druckansichten fuer Raeume und Geraete implementiert
+- [x] QR-Ziel-URLs fuer Deployment und Reverse Proxy gehaertet
 
 ## Geänderte Dateien
 
@@ -88,6 +93,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `composer.json`
 - `composer.lock`
 - `DATABASE.md`
+- `DOCKER.md`
 - `VERSION`
 - `docker/php/Dockerfile`
 - `docker/nginx/default.conf`
@@ -229,7 +235,11 @@ Lokale, nicht zu versionierende Datei:
 - Wartungserledigungen werden in einer Transaktion gespeichert: `maintenance_events` wird angelegt, die Wartungsregel neu terminiert und ein `asset_events`-Eintrag mit `event_type = maintenance` erzeugt.
 - `maintenance_events.done_by` und `cost_currency` bleiben in diesem Schritt leer, weil der eingeloggte Benutzer ueber `created_by_user_id` und die Kosten ueber `cost_amount` gespeichert werden.
 - QR-Codes werden lokal mit `chillerlan/php-qrcode` als SVG erzeugt und nicht als Dateien gespeichert.
+- `APP_URL` ist die kanonische Basis fuer QR-Code-Ziele; falls sie fehlt, nutzt der Fallback Request-Origin inklusive `X-Forwarded-Proto` und `X-Forwarded-Host`.
 - QR-Links sind keine anonymen Freigabelinks; ohne Login greift der normale Auth-Schutz und sichere interne Ziel-URLs werden nach erfolgreichem Login fortgesetzt.
+- Gedruckte QR-Codes verweisen auf die zur Druckzeit konfigurierte `APP_URL`; nach Domainwechsel muessen Etiketten neu erzeugt werden.
+- Eine nicht leere, aber ungueltige `APP_URL` erzeugt keine stillschweigende Fallback-URL mehr, sondern bricht QR-Erzeugung als Konfigurationsfehler ab.
+- Der Nginx-Container setzt Forwarded-Header fuer PHP aus seinen normalisierten Host-/Scheme-Werten; ein vorgelagerter Reverse Proxy soll Host und Scheme korrekt an Nginx uebergeben.
 - Dieser Schritt setzt keine Benachrichtigungen, keine Kalenderintegration, keine PDF-Exporte, keine NFC-Funktion, keine Etikettendrucker-Integration und keine Wartungsanhaenge um.
 
 ## Testprotokoll
@@ -635,3 +645,57 @@ Lokale, nicht zu versionierende Datei:
   - Befehl: Playwright-Screenshot-Fallback mit eingeloggter Storage-State auf `/assets?room_id=3`, `/assets/show?id=2`, `/qr/asset/print?id=2` bei `768x1024` und Raumansicht bei `375x667`
   - Ergebnis: QR-Bloecke und Druckansicht rendern sichtbar mit SVG; Tablet- und Mobile-Screenshots zeigen keine offensichtliche horizontale Ueberdehnung; Screenshots liegen unter `/tmp/openhausakte-qr-*.png`
   - Offene Fehler: Browser-Plugin-Node-REPL war in dieser Sitzung nicht als Tool verfuegbar, daher Playwright-Fallback ausserhalb des Repos genutzt
+
+- 2026-05-08 00:17 Europe/Berlin
+  - Bereich: Docker-Build und Containerstart
+  - Befehl: `docker compose up -d --build`
+  - Ergebnis: Image gebaut, Container `web`, `app` und `db` laufen; Web erreichbar auf `http://localhost:8081`
+  - Offene Fehler: keine
+
+- 2026-05-08 00:17 Europe/Berlin
+  - Bereich: PHP-Syntax
+  - Befehl: `docker compose exec -T app composer lint`
+  - Ergebnis: keine PHP-Syntaxfehler, inklusive gehaertetem `QrCodeService`
+  - Offene Fehler: keine
+
+- 2026-05-08 00:17 Europe/Berlin
+  - Bereich: QR-Basis-URL und Reverse-Proxy-Fallback
+  - Befehl: `QrCodeService::absoluteUrl()` im App-Container mit bestehender `.env`, mit `APP_URL=https://hausakte.example.test` und mit leerem `APP_URL` plus `X-Forwarded-Proto=https`/`X-Forwarded-Host=proxy.example.test`
+  - Ergebnis: lokale `.env` erzeugt `http://localhost:8081/...`; gesetztes `APP_URL` erzeugt `https://hausakte.example.test/...` ohne `localhost`; Fallback mit Forwarded-Headern erzeugt `https://proxy.example.test/...`
+  - Offene Fehler: keine
+
+- 2026-05-08 00:17 Europe/Berlin
+  - Bereich: QR-Flows, Login und CSRF
+  - Befehl: Login per `curl` mit CSRF; Raumansicht und Geraetedetail geprueft; QR-Link fuer Raum und Geraet eingeloggt aufgerufen; ungueltiger Token und POST `/objects` ohne CSRF getestet
+  - Ergebnis: Login erfolgreich; Raum- und Geraete-QR-Bloecke sichtbar; QR-Links leiten korrekt nach `/assets?room_id=3` und `/assets/show?id=2`; ungueltiger Token liefert HTTP 404; POST ohne CSRF liefert HTTP 403
+  - Offene Fehler: keine
+
+- 2026-05-08 00:17 Europe/Berlin
+  - Bereich: Docker-Neustart und QR-Token-Stabilitaet
+  - Befehl: `docker compose restart`, danach `assets.qr_token` fuer Testgeraet `id=2` aus der DB gelesen und denselben QR-Link erneut aufgerufen
+  - Ergebnis: QR-Token blieb unveraendert und QR-Link leitete nach Neustart weiterhin korrekt auf `/assets/show?id=2`
+  - Offene Fehler: keine
+
+- 2026-05-08 00:17 Europe/Berlin
+  - Bereich: QR-Redirect-Back und archivierte Datensaetze
+  - Befehl: QR-Link ausgeloggt aufgerufen, Login mit derselben Session durchgefuehrt und Weiterleitung verfolgt; temporaere archivierte Raum-/Geraete-Fixtures angelegt und per QR aufgerufen; Fixtures danach entfernt
+  - Ergebnis: Ausgeloggter QR-Link leitet nach `/login`, nach Login weiter zum urspruenglichen QR-Ziel und zur Geraeteseite; archivierter Raum-QR und archivierter Geraete-QR liefern HTTP 404
+  - Offene Fehler: keine
+
+- 2026-05-08 00:17 Europe/Berlin
+  - Bereich: HEAD-Regression
+  - Befehl: `curl -I http://localhost:8081/`, `/login`, `/dashboard` und `/qr/asset?token=...`
+  - Ergebnis: HEAD `/`, `/dashboard` und QR-Link leiten nach `/login`; HEAD `/login` liefert HTTP 200
+  - Offene Fehler: keine
+
+- 2026-05-08 02:11 Europe/Berlin
+  - Bereich: Agenten-Review und Fixes
+  - Befehl: Review-Agent, UI-Agent und Workflow-Agent gestartet; Review-Agent-Befunde ausgewertet; UI-/Workflow-Agenten nach Timeout ohne Ergebnis geschlossen; technische UI-/Workflow-Pruefungen lokal erneut ausgefuehrt
+  - Ergebnis: Review-Agent fand drei Befunde zu rohen Forwarded-Headern, fehlerhafter `APP_URL` und Hostvalidierung; alle drei wurden behoben. UI-/Workflow-Regressionspruefungen blieben gruen.
+  - Offene Fehler: keine
+
+- 2026-05-08 02:11 Europe/Berlin
+  - Bereich: Regression nach Review-Fixes
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, QR-Basis-URL-Tests, Login/QR/CSRF, `docker compose restart`, QR-Redirect-Back, archivierte QR-Fixtures und HEAD-Checks erneut ausgefuehrt
+  - Ergebnis: Build und Lint erfolgreich; `APP_URL=https://hausakte.example.test` erzeugt kein `localhost`; ungueltige `APP_URL` wird abgelehnt; Forwarded-Fallback erzeugt HTTPS-Proxy-URL; QR-Flows, Redirect-Back, Neustart-Token-Stabilitaet, archivierte QR-404, HEAD und CSRF funktionieren weiterhin
+  - Offene Fehler: keine

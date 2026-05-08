@@ -34,6 +34,7 @@ Status-Legende:
 - [x] Logging-Grundlage erstellen
 - [x] HEAD-Requests fuer GET-Routen unterstuetzen
 - [x] sichtbare Versionsanzeige fuer lokale/VPS-Staende ergaenzen
+- [x] QR-Ziel-URLs fuer Deployment und Reverse Proxy haerten
 
 ## Phase 2 – Authentifizierung
 

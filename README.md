@@ -51,6 +51,7 @@ Wichtige Werte liegen in `.env`.
 
 ```env
 APP_PORT=8080
+APP_URL=http://localhost:8080
 APP_VERSION=0.1.0-dev
 APP_BUILD=local
 DB_DATABASE=openhausakte
@@ -64,6 +65,7 @@ UPLOAD_MAX_MB=20
 
 `.env` darf nicht versioniert werden. Als Vorlage dient `.env.example`.
 `APP_VERSION` und `APP_BUILD` koennen pro Deployment gesetzt werden, damit lokale und VPS-Staende in der Fusszeile unterscheidbar sind.
+`APP_URL` ist die kanonische Adresse der Installation und wird fuer QR-Code-Ziele verwendet. Lokal passt z. B. `http://localhost:8080`; bei lokaler Entwicklung auf Port `8081` entsprechend `http://localhost:8081`.
 
 ## Persistenz
 
@@ -91,10 +93,11 @@ tar -czf openhausakte-storage-backup.tar.gz ./app/storage
 Fuer einen oeffentlichen Betrieb:
 
 - HTTPS ueber Reverse Proxy nutzen
-- `APP_URL` korrekt setzen
+- `APP_URL` auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
 - starke Secrets in `.env` verwenden
 - Datenbank nicht oeffentlich exponieren
 - Uploadlimit auch im Reverse Proxy beachten
+- Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; QR-Codes verwenden trotzdem vorrangig `APP_URL`
 
 ## Entwicklungsstand
 

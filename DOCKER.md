@@ -149,7 +149,9 @@ tar -czf uploads-backup.tar.gz ./app/storage
 MVP muss lokal laufen. Für Produktivbetrieb hinter Reverse Proxy dokumentieren:
 
 - HTTPS erforderlich
-- `APP_URL` korrekt setzen
+- `APP_URL` korrekt auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
+- QR-Codes verwenden `APP_URL` als kanonische Zielbasis; nach Domainwechsel muessen gedruckte QR-Etiketten neu erzeugt werden
+- Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen, damit interne Fallbacks keine falschen Hostnamen verwenden
 - Uploadlimit im Reverse Proxy beachten
 - Datenbank nicht exponieren
 

@@ -24,13 +24,15 @@ final class DocumentRepository
 
     public function findForUser(int $id, array $user): ?array
     {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
         $sql = 'SELECT d.*, a.name AS asset_name, a.room_id,
                 r.name AS room_name, r.object_id,
-                o.name AS object_name, o.owner_user_id
+                o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
             FROM documents d
             INNER JOIN assets a ON a.id = d.asset_id
             INNER JOIN rooms r ON r.id = a.room_id
             INNER JOIN objects o ON o.id = r.object_id
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
             WHERE d.id = :id
                 AND d.is_active = 1
                 AND a.is_active = 1
@@ -39,8 +41,7 @@ final class DocumentRepository
         $params = ['id' => $id];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
         $sql .= ' LIMIT 1';

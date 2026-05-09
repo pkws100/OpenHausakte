@@ -35,6 +35,9 @@ $searchQuery = ($_SERVER['REQUEST_URI'] ?? '') !== '' && str_starts_with(parse_u
                 </form>
                 <a href="/dashboard">Dashboard</a>
                 <a href="/objects">Objekte</a>
+                <?php if (($user['role'] ?? '') === 'admin'): ?>
+                    <a href="/users">Benutzer</a>
+                <?php endif; ?>
                 <form method="post" action="/logout">
                     <?= Csrf::field() ?>
                     <button class="link-button" type="submit">Abmelden</button>

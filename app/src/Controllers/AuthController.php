@@ -13,8 +13,10 @@ final class AuthController extends Controller
 {
     public function showLogin(): void
     {
-        if (Auth::user() !== null) {
-            $this->redirect(Auth::consumeIntendedUrl() ?? '/dashboard');
+        $user = Auth::user();
+
+        if ($user !== null) {
+            $this->redirect((int) ($user['must_change_password'] ?? 0) === 1 ? '/account/password' : (Auth::consumeIntendedUrl() ?? '/dashboard'));
             return;
         }
 
@@ -30,6 +32,13 @@ final class AuthController extends Controller
         }
 
         if (Auth::attempt((string) ($_POST['email'] ?? ''), (string) ($_POST['password'] ?? ''))) {
+            $user = Auth::user();
+
+            if ((int) ($user['must_change_password'] ?? 0) === 1) {
+                $this->redirect('/account/password');
+                return;
+            }
+
             $this->redirect(Auth::consumeIntendedUrl() ?? '/dashboard');
             return;
         }

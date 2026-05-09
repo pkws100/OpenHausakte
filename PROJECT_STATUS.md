@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt und beruecksichtigt bei Geraeten auch die Inventarnummer. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert; geschuetzte Datei- und Thumbnail-Routen behandeln HEAD ebenfalls ohne Dateibody. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Das Dashboard zeigt neben Wartungsfaelligkeiten einfache Objekt-/Raum-/Geraete-Kennzahlen. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden. Zusaetzlich kann eine einzelne aktive Objektakte als ZIP mit Textakten, aktiver Raum-/Geraetestruktur und aktiven Geraete-Dokumenten exportiert werden. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden; Restore-Archive werden vor dem Entpacken gegen unsichere Storage-Pfade und Link-Eintraege validiert. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente, Geraete-Haupt-/Typenschildfoto, automatische Timeline-Ereignisse ausserhalb der Wartungserledigung und optionaler serverseitiger PDF-Export bleiben spaetere Ausbaupunkte.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Eine kleine Admin-Benutzerverwaltung mit globalen Rollen, Objektzuweisungen, deaktivierbaren Benutzern, Admin-Passwort-Reset und Schutz des letzten aktiven Admins ist umgesetzt. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt und beruecksichtigt bei Geraeten auch die Inventarnummer. Nicht-Admin-Zugriffe auf Objekte, Raeume, Geraete, Dokumente, Wartungen, QR-Ziele, Druckakten, Suche und ZIP-Export laufen ueber explizite Objektberechtigungen. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert; geschuetzte Datei- und Thumbnail-Routen behandeln HEAD ebenfalls ohne Dateibody. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Das Dashboard zeigt neben Wartungsfaelligkeiten einfache Objekt-/Raum-/Geraete-Kennzahlen. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden. Zusaetzlich kann eine einzelne aktive Objektakte als ZIP mit Textakten, aktiver Raum-/Geraetestruktur und aktiven Geraete-Dokumenten exportiert werden. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden; Restore-Archive werden vor dem Entpacken gegen unsichere Storage-Pfade und Link-Eintraege validiert. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente, Geraete-Haupt-/Typenschildfoto, automatische Timeline-Ereignisse ausserhalb der Wartungserledigung und optionaler serverseitiger PDF-Export bleiben spaetere Ausbaupunkte.
 
 ## Letzte Änderung
 
@@ -82,6 +82,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-10 Europe/Berlin: Feldtest-Haertung vor Testserver-Deployment umgesetzt. HEAD fuer geschuetzte Datei-/Thumbnail-Routen wurde ohne Dateibody abgesichert, Restore-Storage-Archive werden vor dem Entpacken gegen unsichere Pfade und Links validiert, Nginx erhaelt den Host inklusive Port im Forwarded-Fallback, Suche findet Geraete nun auch ueber Inventarnummer, kleine UI-Labels wurden geschaerft und das Dashboard zeigt einfache Objekt-/Raum-/Geraete-Kennzahlen.
 
+2026-05-10 Europe/Berlin: Benutzerverwaltung und Objektberechtigungen umgesetzt. Der MVP-Stand wurde als Tag `v0.1.0-mvp` gesichert; Admins koennen Benutzer anlegen, bearbeiten, deaktivieren und Passwoerter zuruecksetzen. Nicht-Admins sehen nur explizit zugewiesene aktive Objekte; `readonly` bleibt lesend, `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -146,6 +148,11 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Feldtest-Haertung fuer Testserver-Deployment umgesetzt
 - [x] Restore-Archivvalidierung gegen Pfad-Traversal und Links ergaenzt
 - [x] HEAD-Dateirouten fuer Dokumente und Objekt-Thumbnails gehaertet
+- [x] Git-Tag `v0.1.0-mvp` fuer den vorherigen MVP-Stand gesetzt
+- [x] Benutzerverwaltung mit globalen Rollen und Objektzuweisungen umgesetzt
+- [x] Objektberechtigungen fuer Nicht-Admin-Zugriffe umgesetzt
+- [x] Admin-Passwort-Reset mit erzwungener Passwortaenderung umgesetzt
+- [x] Schutz vor Deaktivierung/Herabstufung des letzten aktiven Admins umgesetzt
 
 ## Geänderte Dateien
 
@@ -180,9 +187,11 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Controllers/QrController.php`
 - `app/src/Controllers/RoomController.php`
 - `app/src/Controllers/SearchController.php`
+- `app/src/Controllers/UserController.php`
 - `app/src/Core/App.php`
 - `app/src/Core/AppVersion.php`
 - `app/src/Core/Auth.php`
+- `app/src/Core/Authorization.php`
 - `app/src/Core/Controller.php`
 - `app/src/Core/Csrf.php`
 - `app/src/Core/Database.php`
@@ -199,6 +208,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Repositories/RoomRepository.php`
 - `app/src/Repositories/AssetRepository.php`
 - `app/src/Repositories/EventRepository.php`
+- `app/src/Repositories/UserRepository.php`
 - `app/src/Services/ExportService.php`
 - `app/src/Services/SearchService.php`
 - `app/database/migrations/001_create_users.sql`
@@ -212,12 +222,16 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/database/migrations/009_ensure_maintenance_rules_fields.sql`
 - `app/database/migrations/010_add_maintenance_events_title.sql`
 - `app/database/migrations/011_add_object_thumbnail_fields.sql`
+- `app/database/migrations/012_add_user_management.sql`
 - `app/bin/migrate.php`
 - `app/bin/seed.php`
 - `app/bin/healthcheck.php`
 - `app/templates/layout.php`
 - `app/templates/auth/password.php`
 - `app/templates/auth/login.php`
+- `app/templates/users/index.php`
+- `app/templates/users/form.php`
+- `app/templates/users/reset_password.php`
 - `app/templates/dashboard/index.php`
 - `app/templates/maintenance/complete_form.php`
 - `app/templates/maintenance/rule_form.php`
@@ -283,6 +297,8 @@ Lokale, nicht zu versionierende Datei:
 - Der isolierte Restore-Test nutzt eigene Compose-Container und -Volumes. Standardprojekt ist `openhausakte_restore_test`, Standardport `18081`; die Hauptdatenbank wird nicht wiederhergestellt oder ueberschrieben.
 - Die Release-/Deployment-Checkliste bleibt bewusst Dokumentation. Es wurden keine neuen Deployment-Scripts, UI-Funktionen, Cloud-Backups oder Cronjobs eingefuehrt.
 - Release-Kandidaten-Empfehlung: Nach der dokumentierten Export-Produktentscheidung ist der fehlende serverseitige PDF-Export kein Hinderungsgrund fuer `v0.1.0-mvp`. Ein Tag kann empfohlen werden, sofern der abschliessende Abgleich gegen die uebrigen Abnahmekriterien keine anderen Blocker zeigt.
+- Benutzerverwaltung bleibt bewusst klein: keine oeffentliche Registrierung, kein E-Mail-Passwortreset, keine 2FA/OAuth/LDAP und keine SaaS-Mandantenfaehigkeit.
+- Nicht-Admins brauchen explizite Objektzuweisungen. Wenn ein Benutzer keine Zuweisung hat, sieht er keine Objekte.
 
 ## Entscheidungen
 
@@ -302,6 +318,9 @@ Lokale, nicht zu versionierende Datei:
 - Login bleibt als fokussiertes Panel kompakt; Formulare und Dashboard nutzen auf Tablet-Breiten mehr Platz, ohne die Mobile-First-Kartenstruktur umzubauen.
 - Fehler werden serverseitig in `app/storage/logs/app.log` als JSON-Lines protokolliert; die 500-Seite zeigt keine Stacktraces.
 - Passwortaenderungen bleiben Teil der einfachen lokalen Benutzerverwaltung; es wird keine komplexe Rollen- oder Benutzerverwaltung vorgezogen.
+- Globale Rolle ist die Obergrenze, Objektrolle kann nur einschraenken. `admin` darf alles; `readonly` darf lesen/downloaden/drucken/exportieren; `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen.
+- `objects.owner_user_id` bleibt als Legacy-/Backfill-Feld erhalten, wird aber fuer neue Nicht-Admin-Berechtigungsentscheidungen nicht mehr als primaere Quelle genutzt.
+- Admin-gesetzte Passwoerter setzen `must_change_password = 1`; der Benutzer muss nach dem naechsten Login sein Passwort selbst aendern.
 - `objects` und `rooms` aus `002_create_core_tables.sql` bleiben die Basistabellen; `005_add_rooms_is_active.sql` ergaenzt nur Soft-Delete fuer Raeume.
 - Objekt- und Raum-Loeschen archiviert Datensaetze statt sie hart zu loeschen. Beim Objektarchivieren werden zugehoerige aktive Raeume ebenfalls archiviert.
 - `rooms.qr_token` wird fuer geschuetzte interne Raum-QR-Links genutzt; Ziel ist die bestehende Geraeteliste `/assets?room_id=...`.
@@ -344,6 +363,18 @@ Lokale, nicht zu versionierende Datei:
 - Die Dashboard-Kennzahlen bleiben bewusst einfache aktive Counts fuer Objekte, Raeume und Geraete im aktuellen Zugriffskontext; sie ersetzen keine Auswertungs- oder Reporting-Funktion.
 
 ## Testprotokoll
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Benutzerverwaltung Build, Migrationen und Syntax
+  - Befehle: `git status --short`, `git tag v0.1.0-mvp`, `docker compose up -d --build`, `docker compose up -d --no-build`, `docker compose exec -T app composer lint`, `docker compose exec -T app php app/bin/migrate.php` zweimal, frische Testdatenbank mit allen Migrationen zweimal, `app/bin/seed.php`, `bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh`, `git diff --check`
+  - Ergebnis: MVP-Stand wurde als `v0.1.0-mvp` getaggt; der Build-Versuch blieb in dieser Umgebung beim Docker-Image-Metadata-Lookup haengen und wurde kontrolliert abgebrochen; die bereits gebauten Container laufen per `docker compose up -d --no-build`; PHP-Lint erfolgreich; Migration `012_add_user_management.sql` lief auf bestehender DB und wurde beim zweiten Lauf uebersprungen; frische Testdatenbank migrierte 12 Migrationen und Seed legte einen aktiven Admin an; Script-Syntax und Diff-Check sauber
+  - Offene Fehler: Docker-Build konnte wegen Metadata-Lookup-Haenger in dieser lokalen Sitzung nicht abschliessend bestaetigt werden; App-Container und alle fachlichen Smokes liefen gegen das bestehende Image erfolgreich
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Benutzerverwaltung und Berechtigungen
+  - Befehle: CSRF-Login als Admin; `/users`, `/users/create`, `/users/edit`, `/users/deactivate`, `/users/reset-password`; temporaere Benutzer `readonly`, `editor` und deaktiviert angelegt; Objektzuweisung auf ein Testobjekt; direkte fremde Objekt-/Geraete-/Druck-/Export-URLs; Dokumentdownload; Suche; POST ohne CSRF; Test-Fixtures per DB-Cleanup entfernt
+  - Ergebnis: Admin kann Benutzer anlegen, bearbeiten, deaktivieren und Passwoerter setzen; letzter aktiver Admin kann nicht deaktiviert oder herabgestuft werden; deaktivierter Benutzer kann sich nicht anmelden; `must_change_password` erzwingt `/account/password`; `readonly` sieht keine Admin-/Schreibaktionen, kann eigene Dokumente herunterladen und eigene Objektakte exportieren, aber fremde Daten nicht abrufen; `editor` kann in zugewiesenem Objekt eine Timeline-Notiz anlegen; Suche leakt keine fremden Geraete
+  - Offene Fehler: keine
 
 - 2026-05-10 01:11 Europe/Berlin
   - Bereich: Feldtest-Haertung Build, Syntax und Migrationen

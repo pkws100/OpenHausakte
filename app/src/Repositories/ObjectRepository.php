@@ -11,16 +11,19 @@ final class ObjectRepository
 {
     public function allForUser(array $user): array
     {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
         $sql = 'SELECT o.*,
+                ' . $selectPermission . ',
                 (SELECT COUNT(*) FROM rooms r WHERE r.object_id = o.id AND r.is_active = 1) AS room_count
-            FROM objects o
-            WHERE o.is_active = 1';
+            FROM objects o';
         $params = [];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
+
+        $sql .= ' WHERE o.is_active = 1';
 
         $sql .= ' ORDER BY o.updated_at DESC, o.name ASC';
 
@@ -32,13 +35,15 @@ final class ObjectRepository
 
     public function countForUser(array $user): int
     {
-        $sql = 'SELECT COUNT(*) FROM objects o WHERE o.is_active = 1';
+        $sql = 'SELECT COUNT(*) FROM objects o';
         $params = [];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
+
+        $sql .= ' WHERE o.is_active = 1';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);
@@ -48,18 +53,19 @@ final class ObjectRepository
 
     public function findForUser(int $id, array $user): ?array
     {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
         $sql = 'SELECT o.*,
+                ' . $selectPermission . ',
                 (SELECT COUNT(*) FROM rooms r WHERE r.object_id = o.id AND r.is_active = 1) AS room_count
-            FROM objects o
-            WHERE o.id = :id AND o.is_active = 1';
+            FROM objects o';
         $params = ['id' => $id];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
-        $sql .= ' LIMIT 1';
+        $sql .= ' WHERE o.id = :id AND o.is_active = 1 LIMIT 1';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);
@@ -68,8 +74,21 @@ final class ObjectRepository
         return $object ?: null;
     }
 
+    public function allActiveForAdmin(): array
+    {
+        $statement = Database::connection()->query(
+            'SELECT id, name, postal_code, city
+            FROM objects
+            WHERE is_active = 1
+            ORDER BY name ASC'
+        );
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function create(array $data, int $ownerUserId): int
     {
+        $pdo = Database::connection();
         $statement = Database::connection()->prepare(
             'INSERT INTO objects (
                 owner_user_id, name, address_line1, address_line2, postal_code, city, country, description
@@ -88,7 +107,19 @@ final class ObjectRepository
             'description' => $data['description'],
         ]);
 
-        return (int) Database::connection()->lastInsertId();
+        $objectId = (int) $pdo->lastInsertId();
+        $permission = $pdo->prepare(
+            'INSERT INTO user_object_permissions (user_id, object_id, permission_role, created_at, updated_at)
+            VALUES (:user_id, :object_id, :permission_role, NOW(), NOW())
+            ON DUPLICATE KEY UPDATE permission_role = VALUES(permission_role), updated_at = NOW()'
+        );
+        $permission->execute([
+            'user_id' => $ownerUserId,
+            'object_id' => $objectId,
+            'permission_role' => 'manager',
+        ]);
+
+        return $objectId;
     }
 
     public function updateThumbnail(int $id, array $thumbnail): void

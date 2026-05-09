@@ -40,13 +40,13 @@ final class SearchService
     {
         $sql = 'SELECT o.id, o.name, o.address_line1, o.address_line2, o.postal_code, o.city, o.country, o.description
             FROM objects o
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
             WHERE o.is_active = 1
                 AND CONCAT_WS(" ", o.name, o.address_line1, o.address_line2, o.postal_code, o.city, o.country, o.description) LIKE :term ESCAPE "!"';
         $params = ['term' => $term];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
         $sql .= ' ORDER BY o.name ASC LIMIT ' . self::LIMIT;
@@ -59,14 +59,14 @@ final class SearchService
         $sql = 'SELECT r.id, r.name, r.description, r.object_id, o.name AS object_name
             FROM rooms r
             INNER JOIN objects o ON o.id = r.object_id
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
             WHERE r.is_active = 1
                 AND o.is_active = 1
                 AND CONCAT_WS(" ", r.name, r.description) LIKE :term ESCAPE "!"';
         $params = ['term' => $term];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
         $sql .= ' ORDER BY o.name ASC, r.sort_order ASC, r.name ASC LIMIT ' . self::LIMIT;
@@ -82,6 +82,7 @@ final class SearchService
             INNER JOIN rooms r ON r.id = a.room_id
             INNER JOIN objects o ON o.id = r.object_id
             LEFT JOIN asset_categories c ON c.id = a.category_id
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
             WHERE a.is_active = 1
                 AND r.is_active = 1
                 AND o.is_active = 1
@@ -89,8 +90,7 @@ final class SearchService
         $params = ['term' => $term];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
         $sql .= ' ORDER BY o.name ASC, r.name ASC, a.name ASC LIMIT ' . self::LIMIT;

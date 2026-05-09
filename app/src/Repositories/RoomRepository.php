@@ -28,13 +28,15 @@ final class RoomRepository
         $sql = 'SELECT COUNT(*)
             FROM rooms r
             INNER JOIN objects o ON o.id = r.object_id
-            WHERE r.is_active = 1 AND o.is_active = 1';
+            ';
         $params = [];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
+
+        $sql .= ' WHERE r.is_active = 1 AND o.is_active = 1';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);
@@ -44,18 +46,18 @@ final class RoomRepository
 
     public function findForUser(int $id, array $user): ?array
     {
-        $sql = 'SELECT r.*, o.name AS object_name, o.owner_user_id
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
+        $sql = 'SELECT r.*, o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
             FROM rooms r
-            INNER JOIN objects o ON o.id = r.object_id
-            WHERE r.id = :id AND r.is_active = 1 AND o.is_active = 1';
+            INNER JOIN objects o ON o.id = r.object_id';
         $params = ['id' => $id];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
-        $sql .= ' LIMIT 1';
+        $sql .= ' WHERE r.id = :id AND r.is_active = 1 AND o.is_active = 1 LIMIT 1';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);
@@ -66,18 +68,18 @@ final class RoomRepository
 
     public function findByQrTokenForUser(string $token, array $user): ?array
     {
-        $sql = 'SELECT r.*, o.name AS object_name, o.owner_user_id
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
+        $sql = 'SELECT r.*, o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
             FROM rooms r
-            INNER JOIN objects o ON o.id = r.object_id
-            WHERE r.qr_token = :qr_token AND r.is_active = 1 AND o.is_active = 1';
+            INNER JOIN objects o ON o.id = r.object_id';
         $params = ['qr_token' => $token];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
-        $sql .= ' LIMIT 1';
+        $sql .= ' WHERE r.qr_token = :qr_token AND r.is_active = 1 AND o.is_active = 1 LIMIT 1';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);

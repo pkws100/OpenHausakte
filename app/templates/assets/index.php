@@ -12,7 +12,9 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <p class="lead">Geraete und Anlagen in diesem Raum.</p>
         </div>
         <div class="inline-actions">
-            <a class="primary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
+            <?php if ($canWrite): ?>
+                <a class="primary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
+            <?php endif; ?>
             <a class="secondary-button" href="/rooms/print?id=<?= (int) $room['id'] ?>">Raumakte drucken</a>
         </div>
     </div>
@@ -37,7 +39,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
     <?php if ($assets === []): ?>
         <div class="empty-state">
             <strong>Noch keine Geraete</strong>
-            <p>Lege das erste Geraet fuer diesen Raum an. Nur Name und Raum sind Pflicht.</p>
+            <p><?= $canWrite ? 'Lege das erste Geraet fuer diesen Raum an. Nur Name und Raum sind Pflicht.' : 'In diesem Raum sind noch keine aktiven Geraete sichtbar.' ?></p>
         </div>
     <?php else: ?>
         <div class="card-list">
@@ -63,12 +65,14 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
                     </dl>
                     <div class="inline-actions">
                         <a class="secondary-button" href="/assets/show?id=<?= (int) $asset['id'] ?>">Details</a>
-                        <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
-                        <form method="post" action="/assets/delete">
-                            <?= Csrf::field() ?>
-                            <input type="hidden" name="id" value="<?= (int) $asset['id'] ?>">
-                            <button class="danger-button" type="submit">Archivieren</button>
-                        </form>
+                        <?php if ($canWrite): ?>
+                            <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
+                            <form method="post" action="/assets/delete">
+                                <?= Csrf::field() ?>
+                                <input type="hidden" name="id" value="<?= (int) $asset['id'] ?>">
+                                <button class="danger-button" type="submit">Archivieren</button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </article>
             <?php endforeach; ?>

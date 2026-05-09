@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenHausakte\Controllers;
 
 use OpenHausakte\Core\Auth;
+use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\QrCodeService;
@@ -48,6 +49,7 @@ final class RoomController extends Controller
             'title' => 'Raeume',
             'object' => $object,
             'rooms' => $this->rooms->allForObject((int) $object['id']),
+            'canWrite' => Authorization::canWriteObject($object, $user),
         ]);
     }
 
@@ -86,6 +88,11 @@ final class RoomController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($object, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $this->render('rooms/form', [
             'title' => 'Raum anlegen',
             'object' => $object,
@@ -112,6 +119,11 @@ final class RoomController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($object, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $data = $this->roomData();
 
         if ($data['name'] === '') {
@@ -132,6 +144,11 @@ final class RoomController extends Controller
 
         if ($room === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($room, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -158,6 +175,11 @@ final class RoomController extends Controller
 
         if ($room === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($room, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -188,6 +210,11 @@ final class RoomController extends Controller
 
         if ($room === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($room, $user)) {
+            $this->forbidden();
             return;
         }
 

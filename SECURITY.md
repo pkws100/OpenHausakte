@@ -26,6 +26,8 @@ MVP-Anforderungen:
 - Logout zerstört Session
 - geschützte Seiten prüfen eingeloggten Benutzer
 - Standardadmin nur über `.env` oder Setup anlegen
+- deaktivierte Benutzer duerfen sich nicht anmelden
+- Admin-gesetzte Passwoerter koennen eine Passwortaenderung beim naechsten Login erzwingen
 
 ## Session-Sicherheit
 
@@ -79,17 +81,20 @@ Optional TXT nur, wenn sauber behandelt.
 
 ## Zugriffsschutz
 
-MVP:
+Produktreife-MVP:
 
-- eingeloggte Benutzer sehen eigene/zugängliche Objekte
-- Admin sieht alles
-- User sieht eigene Objekte
+- Admin sieht und verwaltet alle aktiven Objekte
+- Nicht-Admins sehen nur aktive Objekte, die ihnen in `user_object_permissions` zugewiesen sind
+- globale Rolle ist die Obergrenze, Objektrolle kann nur einschraenken
+- `readonly` darf lesen, suchen, herunterladen, drucken und exportieren
+- `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen
+- archivierte Objekte, Raeume, Geraete, Dokumente und Wartungen werden nicht normal ausgeliefert
+- Dokumentdownload, Druckakten, QR-Ziele, Suche und ZIP-Export pruefen ebenfalls die Objektberechtigung
 
 Später:
 
-- Objektfreigaben
-- Rollen je Objekt
-- Nur-Lesen-Zugänge
+- feinere Rechteabstufungen
+- oeffentliche Freigaben nur, wenn explizit sicher konzipiert
 
 ## QR-Codes
 
@@ -152,6 +157,8 @@ MVP sollte in README deutlich erklären:
 - [ ] CSRF bei Formularen aktiv
 - [ ] Uploads können kein PHP ausführen
 - [ ] Dokumentdownload prüft Login
+- [ ] Dokumentdownload, Druckakten, Suche und Export pruefen Objektberechtigungen
+- [ ] letzter aktiver Admin kann nicht deaktiviert oder herabgestuft werden
 - [ ] SQL nutzt Prepared Statements
 - [ ] `.env` nicht im Repo
 - [ ] Produktivmodus zeigt keine Debugdaten

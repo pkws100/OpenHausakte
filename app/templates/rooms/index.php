@@ -11,13 +11,15 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <h1 id="rooms-title"><?= $e($object['name']) ?></h1>
             <p class="lead">Raeume und Bereiche dieses Objekts.</p>
         </div>
-        <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
+        <?php if ($canWrite): ?>
+            <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
+        <?php endif; ?>
     </div>
 
     <?php if ($rooms === []): ?>
         <div class="empty-state">
             <strong>Noch keine Raeume</strong>
-            <p>Lege den ersten Raum fuer dieses Objekt an.</p>
+            <p><?= $canWrite ? 'Lege den ersten Raum fuer dieses Objekt an.' : 'In diesem Objekt sind noch keine Raeume sichtbar.' ?></p>
         </div>
     <?php else: ?>
         <div class="card-list">
@@ -39,13 +41,15 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
                     </dl>
                     <div class="inline-actions">
                         <a class="secondary-button" href="/assets?room_id=<?= (int) $room['id'] ?>">Geraete</a>
-                        <a class="secondary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
-                        <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
-                        <form method="post" action="/rooms/delete">
-                            <?= Csrf::field() ?>
-                            <input type="hidden" name="id" value="<?= (int) $room['id'] ?>">
-                            <button class="danger-button" type="submit">Archivieren</button>
-                        </form>
+                        <?php if ($canWrite): ?>
+                            <a class="secondary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
+                            <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
+                            <form method="post" action="/rooms/delete">
+                                <?= Csrf::field() ?>
+                                <input type="hidden" name="id" value="<?= (int) $room['id'] ?>">
+                                <button class="danger-button" type="submit">Archivieren</button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </article>
             <?php endforeach; ?>

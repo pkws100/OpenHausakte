@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenHausakte\Controllers;
 
 use OpenHausakte\Core\Auth;
+use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Session;
@@ -39,6 +40,11 @@ final class EventController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $this->render('asset_events/form', [
             'title' => 'Ereignis anlegen',
             'asset' => $asset,
@@ -63,6 +69,11 @@ final class EventController extends Controller
 
         if ($asset === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -95,6 +106,11 @@ final class EventController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($event, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $this->render('asset_events/form', [
             'title' => 'Ereignis bearbeiten',
             'asset' => [
@@ -124,6 +140,11 @@ final class EventController extends Controller
 
         if ($event === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($event, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -160,6 +181,11 @@ final class EventController extends Controller
 
         if ($event === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($event, $user)) {
+            $this->forbidden();
             return;
         }
 

@@ -14,6 +14,7 @@ use OpenHausakte\Controllers\ObjectController;
 use OpenHausakte\Controllers\QrController;
 use OpenHausakte\Controllers\RoomController;
 use OpenHausakte\Controllers\SearchController;
+use OpenHausakte\Controllers\UserController;
 use OpenHausakte\Core\App;
 use OpenHausakte\Core\Auth;
 use OpenHausakte\Core\Router;
@@ -29,6 +30,7 @@ $objectController = new ObjectController();
 $qrController = new QrController();
 $roomController = new RoomController();
 $searchController = new SearchController();
+$userController = new UserController();
 
 $router->get('/', static function (): void {
     if (Auth::user() === null) {
@@ -46,6 +48,14 @@ $router->get('/account/password', [$authController, 'showPasswordForm']);
 $router->post('/account/password', [$authController, 'changePassword']);
 $router->get('/dashboard', [$dashboardController, 'index']);
 $router->get('/search', [$searchController, 'index']);
+$router->get('/users', [$userController, 'index']);
+$router->get('/users/create', [$userController, 'createForm']);
+$router->post('/users/create', [$userController, 'create']);
+$router->get('/users/edit', [$userController, 'editForm']);
+$router->post('/users/edit', [$userController, 'update']);
+$router->post('/users/deactivate', [$userController, 'deactivate']);
+$router->get('/users/reset-password', [$userController, 'resetPasswordForm']);
+$router->post('/users/reset-password', [$userController, 'resetPassword']);
 $router->get('/objects', [$objectController, 'index']);
 $router->get('/objects/show', [$objectController, 'show']);
 $router->get('/objects/print', [$objectController, 'printView']);

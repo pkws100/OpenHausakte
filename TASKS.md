@@ -47,6 +47,11 @@ Status-Legende:
 - [x] geschützte Routen absichern
 - [x] Admin-Benutzer anlegen
 - [x] Passwortänderung für eingeloggten Benutzer implementieren
+- [x] Admin-Benutzerverwaltung implementieren
+- [x] globale Rollen `admin`, `manager`, `editor`, `readonly` implementieren
+- [x] Objektberechtigungen fuer Nicht-Admins implementieren
+- [x] Admin-Passwort-Reset mit erzwungener Passwortaenderung implementieren
+- [x] letzten aktiven Admin vor Deaktivierung/Herabstufung schuetzen
 
 ## Phase 3 – Dashboard
 
@@ -167,6 +172,7 @@ Status-Legende:
 - [x] Release-Notizen fuer MVP-Release-Kandidat ergaenzen
 - [x] Restore-Archivpfade und Link-Eintraege vor Entpacken validieren
 - [x] Feldtest-Haertung vor Testserver-Deployment durchfuehren
+- [x] Benutzerverwaltung und Objektberechtigungen testen
 - [x] `php -l` über alle PHP-Dateien ausführen
 - [ ] einfache PHPUnit-Tests für Kernlogik ergänzen
 - [ ] Migrationen auf leerer DB testen

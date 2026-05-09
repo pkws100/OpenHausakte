@@ -61,13 +61,15 @@ final class AssetRepository
             FROM assets a
             INNER JOIN rooms r ON r.id = a.room_id
             INNER JOIN objects o ON o.id = r.object_id
-            WHERE a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1';
+            ';
         $params = [];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
+
+        $sql .= ' WHERE a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);
@@ -77,21 +79,22 @@ final class AssetRepository
 
     public function findForUser(int $id, array $user): ?array
     {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
         $sql = 'SELECT a.*, c.name AS category_name, r.name AS room_name, r.object_id,
-                o.name AS object_name, o.owner_user_id
+                o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
             FROM assets a
             INNER JOIN rooms r ON r.id = a.room_id
             INNER JOIN objects o ON o.id = r.object_id
             LEFT JOIN asset_categories c ON c.id = a.category_id
-            WHERE a.id = :id AND a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1';
+            ';
         $params = ['id' => $id];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
-        $sql .= ' LIMIT 1';
+        $sql .= ' WHERE a.id = :id AND a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1 LIMIT 1';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);
@@ -102,21 +105,22 @@ final class AssetRepository
 
     public function findByQrTokenForUser(string $token, array $user): ?array
     {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
         $sql = 'SELECT a.*, c.name AS category_name, r.name AS room_name, r.object_id,
-                o.name AS object_name, o.owner_user_id
+                o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
             FROM assets a
             INNER JOIN rooms r ON r.id = a.room_id
             INNER JOIN objects o ON o.id = r.object_id
             LEFT JOIN asset_categories c ON c.id = a.category_id
-            WHERE a.qr_token = :qr_token AND a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1';
+            ';
         $params = ['qr_token' => $token];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
-        $sql .= ' LIMIT 1';
+        $sql .= ' WHERE a.qr_token = :qr_token AND a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1 LIMIT 1';
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);

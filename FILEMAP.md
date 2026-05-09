@@ -53,6 +53,7 @@ openhausakte/
 │   │   │   ├── Database.php
 │   │   │   ├── View.php
 │   │   │   ├── Auth.php
+│   │   │   ├── Authorization.php
 │   │   │   ├── AppVersion.php
 │   │   │   ├── Csrf.php
 │   │   │   ├── UploadManager.php
@@ -68,7 +69,8 @@ openhausakte/
 │   │   │   ├── MaintenanceController.php
 │   │   │   ├── EventController.php
 │   │   │   ├── QrController.php
-│   │   │   └── SearchController.php
+│   │   │   ├── SearchController.php
+│   │   │   └── UserController.php
 │   │   │
 │   │   ├── Repositories/
 │   │   │   ├── ObjectRepository.php
@@ -76,7 +78,8 @@ openhausakte/
 │   │   │   ├── AssetRepository.php
 │   │   │   ├── DocumentRepository.php
 │   │   │   ├── MaintenanceRepository.php
-│   │   │   └── EventRepository.php
+│   │   │   ├── EventRepository.php
+│   │   │   └── UserRepository.php
 │   │   │
 │   │   └── Services/
 │   │       ├── ExportService.php
@@ -91,7 +94,13 @@ openhausakte/
 │   │   │   └── footer.php
 │   │   │
 │   │   ├── auth/
-│   │   │   └── login.php
+│   │   │   ├── login.php
+│   │   │   └── password.php
+│   │   │
+│   │   ├── users/
+│   │   │   ├── index.php
+│   │   │   ├── form.php
+│   │   │   └── reset_password.php
 │   │   │
 │   │   ├── dashboard/
 │   │   │   └── index.php
@@ -146,7 +155,8 @@ openhausakte/
 │   │   │   ├── 008_add_asset_documents_fields.sql
 │   │   │   ├── 009_ensure_maintenance_rules_fields.sql
 │   │   │   ├── 010_add_maintenance_events_title.sql
-│   │   │   └── 011_add_object_thumbnail_fields.sql
+│   │   │   ├── 011_add_object_thumbnail_fields.sql
+│   │   │   └── 012_add_user_management.sql
 │   │   └── seeds/
 │   │
 │   ├── storage/
@@ -179,3 +189,4 @@ openhausakte/
 - Templates sollen einfach bleiben.
 - `SearchController`, `SearchService` und `templates/search/results.php` bilden die einfache globale Suche fuer Objekte, Raeume und Geraete.
 - `ExportService` erzeugt den geschuetzten ZIP-Export fuer Objektakten unter `app/storage/exports` und normalisiert ZIP-Pfade aus Nutzerdaten vor dem Schreiben.
+- `Authorization`, `UserController`, `UserRepository` und `templates/users/*` bilden die kleine Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen.

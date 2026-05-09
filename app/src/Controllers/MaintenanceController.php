@@ -7,6 +7,7 @@ namespace OpenHausakte\Controllers;
 use DateInterval;
 use DateTimeImmutable;
 use OpenHausakte\Core\Auth;
+use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Session;
@@ -38,6 +39,11 @@ final class MaintenanceController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $this->render('maintenance/rule_form', [
             'title' => 'Wartungsregel anlegen',
             'asset' => $asset,
@@ -65,6 +71,11 @@ final class MaintenanceController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $data = $this->ruleData();
 
         if (!$this->validRuleData($data)) {
@@ -85,6 +96,11 @@ final class MaintenanceController extends Controller
 
         if ($rule === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($rule, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -110,6 +126,11 @@ final class MaintenanceController extends Controller
 
         if ($rule === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($rule, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -144,6 +165,11 @@ final class MaintenanceController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($rule, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $data = $this->ruleData();
 
         if (!$this->validRuleData($data)) {
@@ -171,6 +197,11 @@ final class MaintenanceController extends Controller
 
         if ($rule === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($rule, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -213,6 +244,11 @@ final class MaintenanceController extends Controller
 
         if ($rule === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($rule, $user)) {
+            $this->forbidden();
             return;
         }
 

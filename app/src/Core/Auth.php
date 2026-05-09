@@ -15,7 +15,7 @@ final class Auth
         }
 
         $statement = Database::connection()->prepare(
-            'SELECT id, email, display_name, role FROM users WHERE id = :id AND is_active = 1 LIMIT 1'
+            'SELECT id, email, display_name, role, must_change_password FROM users WHERE id = :id AND is_active = 1 LIMIT 1'
         );
         $statement->execute(['id' => $_SESSION['user_id']]);
         $user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -26,7 +26,7 @@ final class Auth
     public static function attempt(string $email, string $password): bool
     {
         $statement = Database::connection()->prepare(
-            'SELECT id, email, password_hash, is_active FROM users WHERE email = :email LIMIT 1'
+            'SELECT id, email, password_hash, is_active, must_change_password FROM users WHERE email = :email LIMIT 1'
         );
         $statement->execute(['email' => mb_strtolower(trim($email))]);
         $user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -69,7 +69,11 @@ final class Auth
         }
 
         $update = Database::connection()->prepare(
-            'UPDATE users SET password_hash = :password_hash, updated_at = NOW() WHERE id = :id'
+            'UPDATE users
+            SET password_hash = :password_hash,
+                must_change_password = 0,
+                updated_at = NOW()
+            WHERE id = :id'
         );
 
         return $update->execute([
@@ -85,6 +89,11 @@ final class Auth
         if ($user === null) {
             self::rememberIntendedUrl();
             header('Location: /login');
+            exit;
+        }
+
+        if ((int) ($user['must_change_password'] ?? 0) === 1 && !self::isPasswordChangePath()) {
+            header('Location: /account/password');
             exit;
         }
 
@@ -118,6 +127,13 @@ final class Auth
         }
 
         $_SESSION['intended_url'] = $url;
+    }
+
+    private static function isPasswordChangePath(): bool
+    {
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+
+        return $path === '/account/password';
     }
 
     private static function isSafeRelativeUrl(string $url): bool

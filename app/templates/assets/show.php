@@ -13,9 +13,13 @@ $display = static fn (?string $value): string => $value === null || $value === '
             <p class="lead"><?= $e($statusLabels[$asset['status']] ?? $asset['status']) ?></p>
         </div>
         <div class="action-row compact-actions">
-            <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
+            <?php if ($canWrite): ?>
+                <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
+            <?php endif; ?>
             <a class="secondary-button" href="/assets/print?id=<?= (int) $asset['id'] ?>">Geraeteakte drucken</a>
-            <a class="primary-button" href="/assets/new?room_id=<?= (int) $asset['room_id'] ?>">Weiteres Geraet</a>
+            <?php if ($canWrite): ?>
+                <a class="primary-button" href="/assets/new?room_id=<?= (int) $asset['room_id'] ?>">Weiteres Geraet</a>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -89,7 +93,9 @@ $display = static fn (?string $value): string => $value === null || $value === '
     <div class="content-block">
         <div class="section-heading">
             <h2>Dokumente</h2>
-            <a class="primary-button" href="/documents/new?asset_id=<?= (int) $asset['id'] ?>">Dokument hochladen</a>
+            <?php if ($canWrite): ?>
+                <a class="primary-button" href="/documents/new?asset_id=<?= (int) $asset['id'] ?>">Dokument hochladen</a>
+            <?php endif; ?>
         </div>
 
         <?php if ($documents === []): ?>
@@ -124,11 +130,13 @@ $display = static fn (?string $value): string => $value === null || $value === '
                         </div>
                         <div class="inline-actions">
                             <a class="secondary-button" href="/documents/download?id=<?= (int) $document['id'] ?>">Anzeigen</a>
-                            <form method="post" action="/documents/delete">
-                                <?= Csrf::field() ?>
-                                <input type="hidden" name="id" value="<?= (int) $document['id'] ?>">
-                                <button class="danger-button" type="submit">Archivieren</button>
-                            </form>
+                            <?php if ($canWrite): ?>
+                                <form method="post" action="/documents/delete">
+                                    <?= Csrf::field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $document['id'] ?>">
+                                    <button class="danger-button" type="submit">Archivieren</button>
+                                </form>
+                            <?php endif; ?>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -139,7 +147,9 @@ $display = static fn (?string $value): string => $value === null || $value === '
     <div class="content-block">
         <div class="section-heading">
             <h2>Wartungen</h2>
-            <a class="primary-button" href="/maintenance-rules/new?asset_id=<?= (int) $asset['id'] ?>">Wartungsregel anlegen</a>
+            <?php if ($canWrite): ?>
+                <a class="primary-button" href="/maintenance-rules/new?asset_id=<?= (int) $asset['id'] ?>">Wartungsregel anlegen</a>
+            <?php endif; ?>
         </div>
 
         <?php if ($maintenanceRules === []): ?>
@@ -163,13 +173,15 @@ $display = static fn (?string $value): string => $value === null || $value === '
                             <?php endif; ?>
                         </div>
                         <div class="inline-actions">
-                            <a class="primary-button" href="/maintenance-rules/complete?id=<?= (int) $rule['id'] ?>">Als erledigt markieren</a>
-                            <a class="secondary-button" href="/maintenance-rules/edit?id=<?= (int) $rule['id'] ?>">Bearbeiten</a>
-                            <form method="post" action="/maintenance-rules/delete">
-                                <?= Csrf::field() ?>
-                                <input type="hidden" name="id" value="<?= (int) $rule['id'] ?>">
-                                <button class="danger-button" type="submit">Archivieren</button>
-                            </form>
+                            <?php if ($canWrite): ?>
+                                <a class="primary-button" href="/maintenance-rules/complete?id=<?= (int) $rule['id'] ?>">Als erledigt markieren</a>
+                                <a class="secondary-button" href="/maintenance-rules/edit?id=<?= (int) $rule['id'] ?>">Bearbeiten</a>
+                                <form method="post" action="/maintenance-rules/delete">
+                                    <?= Csrf::field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $rule['id'] ?>">
+                                    <button class="danger-button" type="submit">Archivieren</button>
+                                </form>
+                            <?php endif; ?>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -211,7 +223,9 @@ $display = static fn (?string $value): string => $value === null || $value === '
     <div class="content-block">
         <div class="section-heading">
             <h2>Timeline</h2>
-            <a class="primary-button" href="/asset-events/new?asset_id=<?= (int) $asset['id'] ?>">Ereignis anlegen</a>
+            <?php if ($canWrite): ?>
+                <a class="primary-button" href="/asset-events/new?asset_id=<?= (int) $asset['id'] ?>">Ereignis anlegen</a>
+            <?php endif; ?>
         </div>
 
         <?php if ($events === []): ?>
@@ -234,12 +248,14 @@ $display = static fn (?string $value): string => $value === null || $value === '
                             <?php endif; ?>
                         </div>
                         <div class="inline-actions">
-                            <a class="secondary-button" href="/asset-events/edit?id=<?= (int) $event['id'] ?>">Bearbeiten</a>
-                            <form method="post" action="/asset-events/delete">
-                                <?= Csrf::field() ?>
-                                <input type="hidden" name="id" value="<?= (int) $event['id'] ?>">
-                                <button class="danger-button" type="submit">Archivieren</button>
-                            </form>
+                            <?php if ($canWrite): ?>
+                                <a class="secondary-button" href="/asset-events/edit?id=<?= (int) $event['id'] ?>">Bearbeiten</a>
+                                <form method="post" action="/asset-events/delete">
+                                    <?= Csrf::field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $event['id'] ?>">
+                                    <button class="danger-button" type="submit">Archivieren</button>
+                                </form>
+                            <?php endif; ?>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -249,10 +265,12 @@ $display = static fn (?string $value): string => $value === null || $value === '
 
     <div class="inline-actions">
         <a class="secondary-button" href="/assets?room_id=<?= (int) $asset['room_id'] ?>">Zur Geraeteliste</a>
-        <form method="post" action="/assets/delete">
-            <?= Csrf::field() ?>
-            <input type="hidden" name="id" value="<?= (int) $asset['id'] ?>">
-            <button class="danger-button" type="submit">Geraet archivieren</button>
-        </form>
+        <?php if ($canWrite): ?>
+            <form method="post" action="/assets/delete">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="id" value="<?= (int) $asset['id'] ?>">
+                <button class="danger-button" type="submit">Geraet archivieren</button>
+            </form>
+        <?php endif; ?>
     </div>
 </section>

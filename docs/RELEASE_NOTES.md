@@ -1,5 +1,14 @@
 # OpenHausakte Release Notes
 
+## Nach v0.1.0-mvp – Produktreife Benutzerverwaltung
+
+- Einfache Admin-Benutzerverwaltung mit Aktiv/Deaktiv statt hartem Loeschen.
+- Globale Rollen `admin`, `manager`, `editor`, `readonly` und Objektrollen `manager`, `editor`, `readonly`.
+- Nicht-Admins sehen nur zugewiesene aktive Objekte; Dokumentdownload, Suche, QR-Ziele, Druckakten und ZIP-Export pruefen dieselbe Objektberechtigung.
+- Admins koennen Passwoerter neu setzen; betroffene Benutzer muessen das Passwort beim naechsten Login aendern.
+- Der letzte aktive Admin kann nicht deaktiviert oder herabgestuft werden.
+- Keine oeffentliche Registrierung, kein E-Mail-Passwortreset, keine 2FA/OAuth/LDAP und keine SaaS-Mandantenfaehigkeit.
+
 ## 0.1.0-mvp Release-Kandidat
 
 Stand: 2026-05-10

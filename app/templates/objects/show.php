@@ -18,8 +18,10 @@ $address = array_filter([
             <p class="lead"><?= $address === [] ? 'Keine Adresse hinterlegt.' : $e(implode(', ', $address)) ?></p>
         </div>
         <div class="action-row compact-actions">
-            <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
-            <a class="secondary-button" href="/objects/edit?id=<?= (int) $object['id'] ?>">Bearbeiten</a>
+            <?php if ($canWrite): ?>
+                <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
+                <a class="secondary-button" href="/objects/edit?id=<?= (int) $object['id'] ?>">Bearbeiten</a>
+            <?php endif; ?>
             <a class="secondary-button" href="/objects/print?id=<?= (int) $object['id'] ?>">Objektakte drucken</a>
             <a class="secondary-button" href="/objects/export?id=<?= (int) $object['id'] ?>">ZIP exportieren</a>
         </div>
@@ -53,13 +55,15 @@ $address = array_filter([
                         </div>
                         <div class="inline-actions">
                             <a class="secondary-button" href="/assets?room_id=<?= (int) $room['id'] ?>">Geraete</a>
-                            <a class="secondary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
-                            <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
-                            <form method="post" action="/rooms/delete">
-                                <?= Csrf::field() ?>
-                                <input type="hidden" name="id" value="<?= (int) $room['id'] ?>">
-                                <button class="danger-button" type="submit">Archivieren</button>
-                            </form>
+                            <?php if ($canWrite): ?>
+                                <a class="secondary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
+                                <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
+                                <form method="post" action="/rooms/delete">
+                                    <?= Csrf::field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $room['id'] ?>">
+                                    <button class="danger-button" type="submit">Archivieren</button>
+                                </form>
+                            <?php endif; ?>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -69,10 +73,12 @@ $address = array_filter([
 
     <div class="inline-actions">
         <a class="secondary-button" href="/objects">Zur Objektliste</a>
-        <form method="post" action="/objects/delete">
-            <?= Csrf::field() ?>
-            <input type="hidden" name="id" value="<?= (int) $object['id'] ?>">
-            <button class="danger-button" type="submit">Objekt archivieren</button>
-        </form>
+        <?php if ($canArchive): ?>
+            <form method="post" action="/objects/delete">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="id" value="<?= (int) $object['id'] ?>">
+                <button class="danger-button" type="submit">Objekt archivieren</button>
+            </form>
+        <?php endif; ?>
     </div>
 </section>

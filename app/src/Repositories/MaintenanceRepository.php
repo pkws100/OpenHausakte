@@ -54,13 +54,15 @@ final class MaintenanceRepository
 
     public function findForUser(int $id, array $user): ?array
     {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
         $sql = 'SELECT m.*, a.name AS asset_name, a.room_id,
                 r.name AS room_name, r.object_id,
-                o.name AS object_name, o.owner_user_id
+                o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
             FROM maintenance_rules m
             INNER JOIN assets a ON a.id = m.asset_id
             INNER JOIN rooms r ON r.id = a.room_id
             INNER JOIN objects o ON o.id = r.object_id
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
             WHERE m.id = :id
                 AND m.is_active = 1
                 AND a.is_active = 1
@@ -69,8 +71,7 @@ final class MaintenanceRepository
         $params = ['id' => $id];
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
         $sql .= ' LIMIT 1';
@@ -268,6 +269,7 @@ final class MaintenanceRepository
             INNER JOIN assets a ON a.id = m.asset_id
             INNER JOIN rooms r ON r.id = a.room_id
             INNER JOIN objects o ON o.id = r.object_id
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
             WHERE m.is_active = 1
                 AND m.next_due_at IS NOT NULL
                 AND a.is_active = 1
@@ -277,8 +279,7 @@ final class MaintenanceRepository
         $params = $dateParams;
 
         if (($user['role'] ?? 'user') !== 'admin') {
-            $sql .= ' AND o.owner_user_id = :owner_user_id';
-            $params['owner_user_id'] = (int) $user['id'];
+            $params['permission_user_id'] = (int) $user['id'];
         }
 
         $sql .= ' ORDER BY m.next_due_at ASC, m.title ASC LIMIT 20';

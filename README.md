@@ -9,6 +9,7 @@ Der Fokus liegt auf einer kleinen, stabilen lokalen Installation per Docker. Kei
 Der aktuelle MVP-Stand umfasst:
 
 - Login/Logout, Passwortaenderung, geschuetzte Routen und CSRF-Schutz
+- einfache Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen
 - Objekt-, Raum- und Geraeteverwaltung mit Archivierung
 - Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
 - Geraete-Dokumente mit sicherem Upload, Bildnormalisierung, Download und Archivierung
@@ -61,6 +62,8 @@ Passwort: change_admin_password
 ```
 
 Bitte diese Werte vor einem echten Betrieb in `.env` aendern.
+
+Nach dem Login koennen Admins unter `Benutzer` weitere Konten anlegen, globale Rollen vergeben und Objektzugriffe pflegen. Es gibt keine oeffentliche Registrierung und keinen E-Mail-Passwortreset.
 
 ## Konfiguration
 

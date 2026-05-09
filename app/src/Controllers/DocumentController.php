@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenHausakte\Controllers;
 
 use OpenHausakte\Core\Auth;
+use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Session;
@@ -43,6 +44,11 @@ final class DocumentController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $this->render('documents/form', [
             'title' => 'Dokument hochladen',
             'asset' => $asset,
@@ -64,6 +70,11 @@ final class DocumentController extends Controller
 
         if ($asset === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -135,6 +146,11 @@ final class DocumentController extends Controller
 
         if ($document === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($document, $user)) {
+            $this->forbidden();
             return;
         }
 

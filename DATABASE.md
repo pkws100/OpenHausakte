@@ -25,14 +25,40 @@ Felder:
 - display_name
 - role
 - is_active
+- must_change_password
 - last_login_at
 - created_at
 - updated_at
 
-Rollen im MVP:
+Globale Rollen:
 
 - admin
-- user
+- manager
+- editor
+- readonly
+
+`admin` darf alle aktiven Daten sehen und verwalten. Nicht-Admins erhalten Zugriff auf Objekte ueber `user_object_permissions`; ihre globale Rolle ist die maximale Berechtigung.
+
+### user_object_permissions
+
+Objektberechtigungen fuer Nicht-Admin-Benutzer.
+
+Felder:
+
+- id
+- user_id
+- object_id
+- permission_role
+- created_at
+- updated_at
+
+Objektrollen:
+
+- manager
+- editor
+- readonly
+
+Die effektive Objektrolle ist die niedrigere Rolle aus globaler Rolle und Objektrolle. `readonly` darf lesen, herunterladen, drucken und exportieren, aber keine Fachdaten aendern. `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen. `objects.owner_user_id` bleibt als Legacy-/Backfill-Feld erhalten, ist aber nicht mehr die primaere Berechtigungsquelle.
 
 ### objects
 

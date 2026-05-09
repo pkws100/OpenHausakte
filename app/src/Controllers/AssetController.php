@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenHausakte\Controllers;
 
 use OpenHausakte\Core\Auth;
+use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\QrCodeService;
@@ -52,6 +53,7 @@ final class AssetController extends Controller
             'assets' => $this->assets->allForRoom((int) $room['id']),
             'roomQr' => $this->qrData('/qr/room?token=' . rawurlencode((string) $room['qr_token']), '/qr/room/print?id=' . (int) $room['id']),
             'statusLabels' => self::STATUS_LABELS,
+            'canWrite' => Authorization::canWriteObject($room, $user),
         ]);
     }
 
@@ -77,6 +79,7 @@ final class AssetController extends Controller
             'eventTypeLabels' => EventController::EVENT_TYPE_LABELS,
             'statusLabels' => self::STATUS_LABELS,
             'assetQr' => $this->qrData('/qr/asset?token=' . rawurlencode((string) $asset['qr_token']), '/qr/asset/print?id=' . (int) $asset['id']),
+            'canWrite' => Authorization::canWriteObject($asset, $user),
         ]);
     }
 
@@ -118,6 +121,11 @@ final class AssetController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($room, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $this->render('assets/form', [
             'title' => 'Geraet anlegen',
             'asset' => null,
@@ -146,6 +154,11 @@ final class AssetController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($room, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $data = $this->assetData();
 
         if ($data['name'] === '') {
@@ -166,6 +179,11 @@ final class AssetController extends Controller
 
         if ($asset === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -197,6 +215,11 @@ final class AssetController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $data = $this->assetData();
 
         if ($data['name'] === '') {
@@ -224,6 +247,11 @@ final class AssetController extends Controller
 
         if ($asset === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($asset, $user)) {
+            $this->forbidden();
             return;
         }
 

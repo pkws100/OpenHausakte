@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenHausakte\Controllers;
 
 use OpenHausakte\Core\Auth;
+use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Session;
@@ -45,10 +46,18 @@ final class ObjectController extends Controller
     public function index(): void
     {
         $user = Auth::requireLogin();
+        $objects = array_map(
+            static fn (array $object): array => $object + [
+                'can_write' => Authorization::canWriteObject($object, $user),
+                'can_archive' => Authorization::canArchiveObject($user),
+            ],
+            $this->objects->allForUser($user)
+        );
 
         $this->render('objects/index', [
             'title' => 'Objekte',
-            'objects' => $this->objects->allForUser($user),
+            'objects' => $objects,
+            'canCreateObject' => Authorization::canCreateObject($user),
         ]);
     }
 
@@ -66,6 +75,8 @@ final class ObjectController extends Controller
             'title' => $object['name'],
             'object' => $object,
             'rooms' => $this->rooms->allForObject((int) $object['id']),
+            'canWrite' => Authorization::canWriteObject($object, $user),
+            'canArchive' => Authorization::canArchiveObject($user),
         ]);
     }
 
@@ -155,7 +166,12 @@ final class ObjectController extends Controller
 
     public function createForm(): void
     {
-        Auth::requireLogin();
+        $user = Auth::requireLogin();
+
+        if (!Authorization::canCreateObject($user)) {
+            $this->forbidden();
+            return;
+        }
 
         $this->render('objects/form', [
             'title' => 'Objekt anlegen',
@@ -170,6 +186,11 @@ final class ObjectController extends Controller
         $user = Auth::requireLogin();
 
         if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            $this->forbidden();
+            return;
+        }
+
+        if (!Authorization::canCreateObject($user)) {
             $this->forbidden();
             return;
         }
@@ -221,6 +242,11 @@ final class ObjectController extends Controller
             return;
         }
 
+        if (!Authorization::canWriteObject($object, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $this->render('objects/form', [
             'title' => 'Objekt bearbeiten',
             'object' => $object,
@@ -243,6 +269,11 @@ final class ObjectController extends Controller
 
         if ($object === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canWriteObject($object, $user)) {
+            $this->forbidden();
             return;
         }
 
@@ -324,6 +355,11 @@ final class ObjectController extends Controller
 
         if ($object === null) {
             $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canArchiveObject($user)) {
+            $this->forbidden();
             return;
         }
 

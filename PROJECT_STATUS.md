@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden. Zusaetzlich kann eine einzelne aktive Objektakte als ZIP mit Textakten, aktiver Raum-/Geraetestruktur und aktiven Geraete-Dokumenten exportiert werden. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente und optionaler serverseitiger PDF-Export bleiben spaetere Ausbaupunkte.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt und beruecksichtigt bei Geraeten auch die Inventarnummer. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert; geschuetzte Datei- und Thumbnail-Routen behandeln HEAD ebenfalls ohne Dateibody. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Das Dashboard zeigt neben Wartungsfaelligkeiten einfache Objekt-/Raum-/Geraete-Kennzahlen. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden. Zusaetzlich kann eine einzelne aktive Objektakte als ZIP mit Textakten, aktiver Raum-/Geraetestruktur und aktiven Geraete-Dokumenten exportiert werden. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden; Restore-Archive werden vor dem Entpacken gegen unsichere Storage-Pfade und Link-Eintraege validiert. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente, Geraete-Haupt-/Typenschildfoto, automatische Timeline-Ereignisse ausserhalb der Wartungserledigung und optionaler serverseitiger PDF-Export bleiben spaetere Ausbaupunkte.
 
 ## Letzte Änderung
 
@@ -80,6 +80,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-09 11:30 Europe/Berlin: MVP-/Abnahmedokumente an die Export-Produktentscheidung angepasst. Fuer `v0.1.0-mvp` ersetzen geschuetzte HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export den urspruenglich geplanten serverseitigen PDF-Export. Serverseitiger PDF-Export ist kein Pflichtpunkt und kein Release-Hindernis fuer `v0.1.0-mvp`, sondern bleibt optionaler spaeterer Ausbau.
 
+2026-05-10 Europe/Berlin: Feldtest-Haertung vor Testserver-Deployment umgesetzt. HEAD fuer geschuetzte Datei-/Thumbnail-Routen wurde ohne Dateibody abgesichert, Restore-Storage-Archive werden vor dem Entpacken gegen unsichere Pfade und Links validiert, Nginx erhaelt den Host inklusive Port im Forwarded-Fallback, Suche findet Geraete nun auch ueber Inventarnummer, kleine UI-Labels wurden geschaerft und das Dashboard zeigt einfache Objekt-/Raum-/Geraete-Kennzahlen.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -141,6 +143,9 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Release-Notizen fuer MVP-Release-Kandidat dokumentiert
 - [x] Release-Kandidaten-Check technisch ausgefuehrt
 - [x] MVP-/Abnahmedokumente fuer Export-Produktentscheidung aktualisiert
+- [x] Feldtest-Haertung fuer Testserver-Deployment umgesetzt
+- [x] Restore-Archivvalidierung gegen Pfad-Traversal und Links ergaenzt
+- [x] HEAD-Dateirouten fuer Dokumente und Objekt-Thumbnails gehaertet
 
 ## Geänderte Dateien
 
@@ -273,6 +278,7 @@ Lokale, nicht zu versionierende Datei:
 - Serverseitiger PDF-Export darf erst als sichtbare Funktion erscheinen, wenn er echt implementiert und getestet ist.
 - Die druckbaren Objekt-, Raum- und Geraeteakten nutzen bewusst die Browser-Druckfunktion und sind zusammen mit dem Objekt-ZIP-Export die MVP-Exportloesung. Raumdokumente und serverseitiger PDF-Export bleiben optionale spaetere Ausbaupunkte. Der ZIP-Export ist aktuell auf einzelne Objektakten begrenzt.
 - Restore ist bewusst destruktiv und ersetzt Datenbank sowie `app/storage`; deshalb fuehrt `scripts/restore.sh` den Vorgang nur mit `--yes` aus.
+- `scripts/restore.sh` validiert `storage.tar.gz` vor Dry-Run und Restore: akzeptiert werden nur Eintraege unter `app/storage/`; absolute Pfade, `..`, Backslashes, unerwartete Top-Level-Ziele sowie Symlinks/Hardlinks werden abgelehnt.
 - `.env` wird nicht automatisch gesichert, weil dort Secrets stehen; Betreiber muessen `.env` separat sicher verwahren.
 - Der isolierte Restore-Test nutzt eigene Compose-Container und -Volumes. Standardprojekt ist `openhausakte_restore_test`, Standardport `18081`; die Hauptdatenbank wird nicht wiederhergestellt oder ueberschrieben.
 - Die Release-/Deployment-Checkliste bleibt bewusst Dokumentation. Es wurden keine neuen Deployment-Scripts, UI-Funktionen, Cloud-Backups oder Cronjobs eingefuehrt.
@@ -334,8 +340,28 @@ Lokale, nicht zu versionierende Datei:
 - `docs/DEPLOYMENT_CHECKLIST.md` ist die zentrale Betriebscheckliste fuer Releases; README und DOCKER verweisen nur kurz darauf, um Dopplungen klein zu halten.
 - Die globale Suche bleibt bewusst eine einfache SQL-`LIKE`-Suche mit Prepared Statements, gruppierten Ergebnislisten und maximal 20 Treffern je Gruppe. Es gibt keine Volltext-Engine, keine externe Suche und keine KI-Suche im MVP.
 - Der Mobile-First-UI-/Usability-Review bleibt ein Härtungsschritt: Es wurden nur kleine Bedienbarkeitsfixes an CSS/Textabstaenden umgesetzt, keine neuen Fachfeatures, Routen oder Datenbanktabellen.
+- Datei- und Thumbnail-Routen setzen fuer HEAD dieselben relevanten Header wie GET, ueberspringen aber den Dateistream. Dadurch wird die zentrale HEAD-Logik nicht durch `readfile()`/`exit` umgangen.
+- Die Dashboard-Kennzahlen bleiben bewusst einfache aktive Counts fuer Objekte, Raeume und Geraete im aktuellen Zugriffskontext; sie ersetzen keine Auswertungs- oder Reporting-Funktion.
 
 ## Testprotokoll
+
+- 2026-05-10 01:11 Europe/Berlin
+  - Bereich: Feldtest-Haertung Build, Syntax und Migrationen
+  - Befehle: `docker compose up -d --build`, `docker compose exec -T app composer lint`, `docker compose exec -T app php app/bin/migrate.php`, `bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh`
+  - Ergebnis: Container laufen; keine PHP-Syntaxfehler; vorhandene Migrationen wurden idempotent uebersprungen; Shell-Syntax der Backup-/Restore-Scripts ist gueltig
+  - Offene Fehler: keine
+
+- 2026-05-10 01:11 Europe/Berlin
+  - Bereich: Feldtest-Haertung Routen und Smoke
+  - Befehle: Login per CSRF; Dashboard per `curl`; temporaere Inventarnummer `CODX-FIELD-INV-001` fuer ein bestehendes Testgeraet gesetzt und wieder entfernt; `/search?q=CODX-FIELD-INV-001`; HEAD und GET fuer `/documents/download?id=15` und `/objects/thumbnail?id=3`; QR-Link fuer Geraet; Geraete-/Raum-/Objektakte; Objekt-ZIP-Export; POST `/objects/delete` ohne CSRF; HEAD auf `/login`, `/search`, Druckakten und Export
+  - Ergebnis: Login erfolgreich; Dashboard zeigt Objekt-/Raum-/Geraete-Kennzahlen; Suche findet Geraet ueber Inventarnummer; HEAD fuer Dokument und Thumbnail liefert HTTP 200 mit relevanten Headern und ohne Body; GET liefert weiterhin Dateiinhalt; ohne Login bleiben Datei-/Thumbnail-Routen geschuetzt; QR, Druckakten und ZIP-Export funktionieren; POST ohne CSRF liefert 403; HEAD-Smokes liefern 0 Body-Bytes
+  - Offene Fehler: keine
+
+- 2026-05-10 01:11 Europe/Berlin
+  - Bereich: Restore-Haertung und isolierter Restore-Test
+  - Befehle: `BACKUP_TIMESTAMP=field-hardening-... bash scripts/backup.sh`, Archivpruefung per `tar -tzf`, `bash scripts/restore.sh --dry-run backups/openhausakte-field-hardening-....tar.gz`, manipulierte Storage-Archive mit Symlink und unerwartetem Top-Level per Dry-Run, `bash scripts/test-restore.sh backups/openhausakte-field-hardening-....tar.gz`, `git diff --check`
+  - Ergebnis: gueltiges Backup wurde akzeptiert und enthaelt keine `.env`; manipulierte Storage-Archive wurden abgelehnt; isolierter Restore-Test gegen separate Compose-Volumes erfolgreich; Haupt-App bleibt erreichbar; Diff-Check sauber
+  - Offene Fehler: keine
 
 - 2026-05-09 00:02 Europe/Berlin
   - Bereich: Mobile-First-UI-/Usability-Review

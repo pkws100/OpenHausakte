@@ -28,6 +28,42 @@ cleanup() {
 }
 trap cleanup EXIT
 
+validate_storage_archive() {
+  local archive="$1"
+  local invalid_path
+  local invalid_type
+
+  tar -tzf "${archive}" >/dev/null
+
+  invalid_path="$(
+    tar -tzf "${archive}" | awk '
+      $0 == "" { next }
+      $0 ~ /^\// { print; exit }
+      $0 ~ /(^|\/)\.\.($|\/)/ { print; exit }
+      $0 ~ /\\/ { print; exit }
+      $0 !~ /^app\/storage($|\/)/ { print; exit }
+    '
+  )"
+
+  if [ -n "${invalid_path}" ]; then
+    echo "Unsafe path in storage archive: ${invalid_path}" >&2
+    echo "Only entries below app/storage/ are accepted." >&2
+    exit 1
+  fi
+
+  invalid_type="$(
+    tar -tvzf "${archive}" | awk '
+      substr($1, 1, 1) == "l" || substr($1, 1, 1) == "h" { print; exit }
+    '
+  )"
+
+  if [ -n "${invalid_type}" ]; then
+    echo "Unsafe link entry in storage archive: ${invalid_type}" >&2
+    echo "Symlinks and hardlinks are not accepted during restore." >&2
+    exit 1
+  fi
+}
+
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run)
@@ -90,7 +126,7 @@ if [ ! -f "${STORAGE_ARCHIVE}" ]; then
   exit 1
 fi
 
-tar -tzf "${STORAGE_ARCHIVE}" >/dev/null
+validate_storage_archive "${STORAGE_ARCHIVE}"
 
 echo "Backup looks valid:"
 echo "- database: ${DATABASE_DUMP}"

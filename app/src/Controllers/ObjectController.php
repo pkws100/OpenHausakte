@@ -302,8 +302,12 @@ final class ObjectController extends Controller
         header('Content-Length: ' . (string) filesize($path));
         header('X-Content-Type-Options: nosniff');
         header('Content-Disposition: inline');
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+            return;
+        }
+
         readfile($path);
-        exit;
     }
 
     public function delete(): void

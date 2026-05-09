@@ -79,7 +79,7 @@ $address = static function (array $object): string {
                                 <p><?= $e($room['description'] ?? '') ?: 'Keine Beschreibung hinterlegt' ?></p>
                             </div>
                             <div class="inline-actions">
-                                <a class="secondary-button" href="/assets?room_id=<?= (int) $room['id'] ?>">Raum oeffnen</a>
+                                <a class="secondary-button" href="/assets?room_id=<?= (int) $room['id'] ?>">Geraete im Raum anzeigen</a>
                             </div>
                         </article>
                     <?php endforeach; ?>
@@ -100,6 +100,9 @@ $address = static function (array $object): string {
                                 <h3><?= $e($asset['name']) ?></h3>
                                 <p><?= $e(trim(implode(' / ', array_filter([$asset['category_name'] ?? null, $asset['manufacturer'] ?? null, $asset['model'] ?? null])))) ?: 'Keine Herstellerdaten hinterlegt' ?></p>
                                 <p>Seriennummer: <?= $e($asset['serial_number'] ?? 'Keine') ?></p>
+                                <?php if (!empty($asset['inventory_number'])): ?>
+                                    <p>Inventarnummer: <?= $e($asset['inventory_number']) ?></p>
+                                <?php endif; ?>
                             </div>
                             <div class="inline-actions">
                                 <a class="secondary-button" href="/assets/show?id=<?= (int) $asset['id'] ?>">Geraet oeffnen</a>

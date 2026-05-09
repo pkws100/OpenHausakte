@@ -14,7 +14,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
         </div>
         <div class="action-row compact-actions">
             <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
-            <a class="secondary-button" href="/assets/print?id=<?= (int) $asset['id'] ?>">Druckansicht</a>
+            <a class="secondary-button" href="/assets/print?id=<?= (int) $asset['id'] ?>">Geraeteakte drucken</a>
             <a class="primary-button" href="/assets/new?room_id=<?= (int) $asset['room_id'] ?>">Weiteres Geraet</a>
         </div>
     </div>
@@ -60,7 +60,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
     <div class="content-block qr-section">
         <div class="section-heading">
             <h2>Geraete-QR-Code</h2>
-            <a class="secondary-button" href="<?= $e($assetQr['printLink']) ?>">Druckansicht</a>
+            <a class="secondary-button" href="<?= $e($assetQr['printLink']) ?>">QR-Code drucken</a>
         </div>
         <div class="qr-panel">
             <div class="qr-code-frame" aria-label="QR-Code fuer dieses Geraet">

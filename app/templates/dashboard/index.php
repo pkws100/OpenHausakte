@@ -9,16 +9,24 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
 
     <div class="status-grid">
         <article>
+            <span>Objekte</span>
+            <strong><?= (int) ($counts['objects'] ?? 0) ?></strong>
+        </article>
+        <article>
+            <span>Raeume</span>
+            <strong><?= (int) ($counts['rooms'] ?? 0) ?></strong>
+        </article>
+        <article>
+            <span>Geraete</span>
+            <strong><?= (int) ($counts['assets'] ?? 0) ?></strong>
+        </article>
+        <article>
             <span>Faellig</span>
             <strong><?= count($dueMaintenance) ?></strong>
         </article>
         <article>
             <span>Naechste 30 Tage</span>
             <strong><?= count($upcomingMaintenance) ?></strong>
-        </article>
-        <article>
-            <span>System</span>
-            <strong>aktiv</strong>
         </article>
     </div>
 

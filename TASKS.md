@@ -33,6 +33,7 @@ Status-Legende:
 - [x] Fehlerseiten 403/404/500 erstellen
 - [x] Logging-Grundlage erstellen
 - [x] HEAD-Requests fuer GET-Routen unterstuetzen
+- [x] HEAD-Requests fuer geschuetzte Datei-/Thumbnail-Routen haerten
 - [x] sichtbare Versionsanzeige fuer lokale/VPS-Staende ergaenzen
 - [x] QR-Ziel-URLs fuer Deployment und Reverse Proxy haerten
 
@@ -53,6 +54,7 @@ Status-Legende:
 - [ ] Schnellaktionen anzeigen
 - [x] fällige Wartungen anzeigen
 - [x] demnächst fällige Wartungen anzeigen
+- [x] einfache Objekt-/Raum-/Geraete-Kennzahlen anzeigen
 - [ ] zuletzt geänderte Geräte anzeigen
 - [x] Sucheinstieg anzeigen
 
@@ -94,7 +96,7 @@ Status-Legende:
 - [x] Geräte-Detailseite erstellen
 - [x] QR-Code für Gerät erzeugen
 - [x] Geräte-Timeline anzeigen
-- [x] einfache Suche nach Gerät, Seriennummer, Hersteller, Modell
+- [x] einfache Suche nach Gerät, Seriennummer, Inventarnummer, Hersteller, Modell
 
 ## Phase 7 – Dokumente
 
@@ -163,6 +165,8 @@ Status-Legende:
 - [x] isolierten Restore-Test fuer Backup-Archive ergaenzen
 - [x] Release- und Deployment-Checkliste ergaenzen
 - [x] Release-Notizen fuer MVP-Release-Kandidat ergaenzen
+- [x] Restore-Archivpfade und Link-Eintraege vor Entpacken validieren
+- [x] Feldtest-Haertung vor Testserver-Deployment durchfuehren
 - [x] `php -l` über alle PHP-Dateien ausführen
 - [ ] einfache PHPUnit-Tests für Kernlogik ergänzen
 - [ ] Migrationen auf leerer DB testen

@@ -30,6 +30,22 @@ final class ObjectRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function countForUser(array $user): int
+    {
+        $sql = 'SELECT COUNT(*) FROM objects o WHERE o.is_active = 1';
+        $params = [];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' AND o.owner_user_id = :owner_user_id';
+            $params['owner_user_id'] = (int) $user['id'];
+        }
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return (int) $statement->fetchColumn();
+    }
+
     public function findForUser(int $id, array $user): ?array
     {
         $sql = 'SELECT o.*,

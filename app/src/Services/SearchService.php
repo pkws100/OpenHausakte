@@ -76,7 +76,7 @@ final class SearchService
 
     private function assets(string $term, array $user): array
     {
-        $sql = 'SELECT a.id, a.name, a.manufacturer, a.model, a.serial_number, a.status, a.notes,
+        $sql = 'SELECT a.id, a.name, a.manufacturer, a.model, a.serial_number, a.inventory_number, a.status, a.notes,
                 c.name AS category_name, r.id AS room_id, r.name AS room_name, o.id AS object_id, o.name AS object_name
             FROM assets a
             INNER JOIN rooms r ON r.id = a.room_id
@@ -85,7 +85,7 @@ final class SearchService
             WHERE a.is_active = 1
                 AND r.is_active = 1
                 AND o.is_active = 1
-                AND CONCAT_WS(" ", a.name, c.name, a.manufacturer, a.model, a.serial_number, a.notes) LIKE :term ESCAPE "!"';
+                AND CONCAT_WS(" ", a.name, c.name, a.manufacturer, a.model, a.serial_number, a.inventory_number, a.notes) LIKE :term ESCAPE "!"';
         $params = ['term' => $term];
 
         if (($user['role'] ?? 'user') !== 'admin') {

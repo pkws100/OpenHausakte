@@ -23,6 +23,25 @@ final class RoomRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function countForUser(array $user): int
+    {
+        $sql = 'SELECT COUNT(*)
+            FROM rooms r
+            INNER JOIN objects o ON o.id = r.object_id
+            WHERE r.is_active = 1 AND o.is_active = 1';
+        $params = [];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' AND o.owner_user_id = :owner_user_id';
+            $params['owner_user_id'] = (int) $user['id'];
+        }
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return (int) $statement->fetchColumn();
+    }
+
     public function findForUser(int $id, array $user): ?array
     {
         $sql = 'SELECT r.*, o.name AS object_name, o.owner_user_id

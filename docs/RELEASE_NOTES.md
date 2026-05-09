@@ -2,7 +2,7 @@
 
 ## 0.1.0-mvp Release-Kandidat
 
-Stand: 2026-05-09
+Stand: 2026-05-10
 
 Dieser Stand ist ein Release-Kandidat fuer das erste kleine, self-hosted OpenHausakte-MVP. Er ist auf lokale Docker-Compose-Installationen und VPS-Betrieb hinter Reverse Proxy ausgelegt.
 
@@ -16,11 +16,14 @@ Dieser Stand ist ein Release-Kandidat fuer das erste kleine, self-hosted OpenHau
 - Bildnormalisierung fuer Objekt-Thumbnails und Geraete-Dokumentbilder
 - Geraete-Timeline, manuelle Ereignisse, Wartungsregeln und Workflow "Wartung erledigen"
 - Dashboard mit faelligen und demnaechst faelligen Wartungen
+- Dashboard mit einfachen Objekt-/Raum-/Geraete-Kennzahlen
 - geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht
 - globale Suche fuer aktive Objekte, Raeume und Geraete
+- Suche beruecksichtigt bei Geraeten auch Seriennummer und Inventarnummer
 - druckbare HTML-Akten fuer Geraete, Raeume und Objekte; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden
 - geschuetzter ZIP-Export fuer einzelne Objektakten
 - manuelle Backup-/Restore-Scripts und isolierter Restore-Test
+- Restore-Script validiert Storage-Archive vor dem Entpacken gegen Pfad-Traversal und Link-Eintraege
 - Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backups und Smoke-Tests
 
 ## Betriebs- und Sicherheitshinweise
@@ -30,6 +33,7 @@ Dieser Stand ist ein Release-Kandidat fuer das erste kleine, self-hosted OpenHau
 - Oeffentlicher Betrieb sollte ausschliesslich ueber HTTPS erfolgen.
 - `.env` wird bewusst nicht in Backups aufgenommen und muss separat sicher verwahrt werden.
 - Uploads und Dokumente liegen unter `app/storage` und werden nur ueber geschuetzte Routen ausgeliefert.
+- Datei- und Thumbnail-Routen unterstuetzen HEAD ohne Response-Body.
 - Vor Updates immer `bash scripts/backup.sh` ausfuehren und den Restore mit `bash scripts/test-restore.sh ...` pruefen.
 
 ## Bekannte offene Punkte

@@ -55,6 +55,26 @@ final class AssetRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function countForUser(array $user): int
+    {
+        $sql = 'SELECT COUNT(*)
+            FROM assets a
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            WHERE a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1';
+        $params = [];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' AND o.owner_user_id = :owner_user_id';
+            $params['owner_user_id'] = (int) $user['id'];
+        }
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return (int) $statement->fetchColumn();
+    }
+
     public function findForUser(int $id, array $user): ?array
     {
         $sql = 'SELECT a.*, c.name AS category_name, r.name AS room_name, r.object_id,

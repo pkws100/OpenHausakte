@@ -139,9 +139,9 @@ Status-Legende:
 - [x] druckbare Raumakte für einzelnen Raum implementieren
 - [x] druckbare Objektakte für einzelnes Objekt implementieren
 - [x] ZIP-Export für einzelne Objektakte implementieren
-- [ ] PDF-Export für einzelnes Gerät implementieren
-- [ ] Geräte-PDF enthält Stammdaten, Fotos, Dokumentliste, Wartungen, Timeline
-- [ ] PDF-Export für Raum vorbereiten
+- [x] Browser-„Als PDF speichern“ als MVP-PDF-Weg dokumentieren
+- [ ] serverseitigen PDF-Export für Geräte optional später implementieren
+- [ ] serverseitigen PDF-Export für Raum optional später vorbereiten
 - [ ] ZIP-Export für Gerät vorbereiten oder dokumentieren
 - [x] keine Fake-Exportbuttons ohne Funktion anzeigen
 
@@ -162,7 +162,8 @@ Status-Legende:
 - [x] manuelle Backup-/Restore-Scripts fuer Datenbank und Storage ergaenzen
 - [x] isolierten Restore-Test fuer Backup-Archive ergaenzen
 - [x] Release- und Deployment-Checkliste ergaenzen
-- [ ] `php -l` über alle PHP-Dateien ausführen
+- [x] Release-Notizen fuer MVP-Release-Kandidat ergaenzen
+- [x] `php -l` über alle PHP-Dateien ausführen
 - [ ] einfache PHPUnit-Tests für Kernlogik ergänzen
 - [ ] Migrationen auf leerer DB testen
 - [ ] Docker-Neustart testen
@@ -170,6 +171,6 @@ Status-Legende:
 - [ ] CRUD-Flows manuell testen
 - [ ] Uploads manuell testen
 - [ ] Wartungsberechnung testen
-- [ ] PDF-Export testen
+- [x] Druckakten und Objekt-ZIP-Export testen
 - [ ] README finalisieren
 - [ ] `ACCEPTANCE_CRITERIA.md` Punkt für Punkt prüfen

@@ -132,12 +132,14 @@ Smoke-Tests:
 - [ ] Objektliste ist erreichbar.
 - [ ] QR-Link fuer Raum oder Geraet leitet auf die geschuetzte Zielseite.
 - [ ] Dokumentdownload funktioniert fuer ein vorhandenes Dokument.
+- [ ] Objekt-ZIP-Export funktioniert fuer ein vorhandenes aktives Objekt.
 - [ ] Geraeteakte, Raumakte und Objektakte sind erreichbar, z. B.:
 
 ```text
 /assets/print?id=...
 /rooms/print?id=...
 /objects/print?id=...
+/objects/export?id=...
 ```
 
 - [ ] POST ohne CSRF liefert `403`, z. B. gegen eine Archivierungsroute mit Testdaten.
@@ -146,6 +148,7 @@ Smoke-Tests:
 ## 7. Release-Abschluss
 
 - [ ] `PROJECT_STATUS.md` fuer den Release-Stand aktualisieren.
+- [ ] `docs/RELEASE_NOTES.md` fuer den Release-Stand aktualisieren.
 - [ ] Git-Commit/Tag des ausgelieferten Standes notieren.
 - [ ] Version/Build in der Fusszeile nach Login pruefen.
 - [ ] Backup-Artefakt und `.env` sicher ausserhalb des Servers ablegen.

@@ -25,7 +25,8 @@ openhausakte/
 │   └── (lokale Backup-Ausgabe, per .gitignore ausgeschlossen)
 │
 ├── docs/
-│   └── DEPLOYMENT_CHECKLIST.md
+│   ├── DEPLOYMENT_CHECKLIST.md
+│   └── RELEASE_NOTES.md
 │
 ├── scripts/
 │   ├── backup.sh
@@ -55,8 +56,7 @@ openhausakte/
 │   │   │   ├── AppVersion.php
 │   │   │   ├── Csrf.php
 │   │   │   ├── UploadManager.php
-│   │   │   ├── QrCodeService.php
-│   │   │   └── PdfService.php
+│   │   │   └── QrCodeService.php
 │   │   │
 │   │   ├── Controllers/
 │   │   │   ├── AuthController.php
@@ -68,21 +68,9 @@ openhausakte/
 │   │   │   ├── MaintenanceController.php
 │   │   │   ├── EventController.php
 │   │   │   ├── QrController.php
-│   │   │   ├── SearchController.php
-│   │   │   └── ExportController.php
-│   │   │
-│   │   ├── Models/
-│   │   │   ├── User.php
-│   │   │   ├── ObjectEntity.php
-│   │   │   ├── Room.php
-│   │   │   ├── Asset.php
-│   │   │   ├── Document.php
-│   │   │   ├── MaintenanceRule.php
-│   │   │   ├── MaintenanceEvent.php
-│   │   │   └── AssetEvent.php
+│   │   │   └── SearchController.php
 │   │   │
 │   │   ├── Repositories/
-│   │   │   ├── UserRepository.php
 │   │   │   ├── ObjectRepository.php
 │   │   │   ├── RoomRepository.php
 │   │   │   ├── AssetRepository.php
@@ -91,8 +79,6 @@ openhausakte/
 │   │   │   └── EventRepository.php
 │   │   │
 │   │   └── Services/
-│   │       ├── MaintenanceScheduler.php
-│   │       ├── TimelineService.php
 │   │       ├── ExportService.php
 │   │       └── SearchService.php
 │   │
@@ -150,6 +136,16 @@ openhausakte/
 │   │
 │   ├── database/
 │   │   ├── migrations/
+│   │   │   ├── 001_create_users.sql
+│   │   │   ├── 002_create_core_tables.sql
+│   │   │   ├── 003_create_documents_maintenance_events.sql
+│   │   │   ├── 004_create_tags_settings.sql
+│   │   │   ├── 005_add_rooms_is_active.sql
+│   │   │   ├── 006_add_assets_is_active.sql
+│   │   │   ├── 007_add_asset_events_is_active.sql
+│   │   │   ├── 008_add_asset_documents_fields.sql
+│   │   │   ├── 009_ensure_maintenance_rules_fields.sql
+│   │   │   ├── 010_add_maintenance_events_title.sql
 │   │   │   └── 011_add_object_thumbnail_fields.sql
 │   │   └── seeds/
 │   │

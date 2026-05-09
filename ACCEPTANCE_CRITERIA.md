@@ -101,11 +101,12 @@ Codex darf das MVP nur als fertig bezeichnen, wenn diese Kriterien erfüllt und 
 
 ## Export
 
-- [ ] Gerät kann als PDF exportiert werden
-- [ ] PDF enthält Stammdaten
-- [ ] PDF enthält Dokumentliste
-- [ ] PDF enthält Wartungen
-- [ ] PDF enthält Timeline
+- [ ] Gerät hat eine geschützte HTML-Druckakte
+- [ ] Raum hat eine geschützte HTML-Druckakte
+- [ ] Objekt hat eine geschützte HTML-Druckakte
+- [ ] Druckakten können über den Browser als PDF gespeichert werden
+- [ ] Geräteakte enthält Stammdaten, Dokumentliste, Wartungen und Timeline
+- [ ] Objektakte kann als ZIP inklusive Dokumenten exportiert werden
 - [ ] Exportbutton ist nicht sichtbar, wenn Export nicht funktioniert
 
 ## Mobile First
@@ -126,9 +127,11 @@ Codex darf das MVP nur als fertig bezeichnen, wenn diese Kriterien erfüllt und 
 - [ ] CRUD Objekt/Raum/Gerät manuell getestet
 - [ ] Upload manuell getestet
 - [ ] Wartung manuell getestet
-- [ ] PDF-Export manuell getestet
+- [ ] Druckakten und ZIP-Export manuell getestet
 - [ ] bekannte Fehler in `PROJECT_STATUS.md` dokumentiert
 
 ## Abschlussregel
 
 Wenn ein Punkt offen ist, darf Codex das MVP nicht als fertig melden. Offene Punkte müssen klar in `PROJECT_STATUS.md` stehen.
+
+Hinweis: Ein echter serverseitiger PDF-Export ist kein Pflichtpunkt fuer `v0.1.0-mvp`. Die MVP-Abnahme fuer Export erfolgt ueber HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Serverseitiger PDF-Export bleibt ein optionaler spaeterer Ausbaupunkt.

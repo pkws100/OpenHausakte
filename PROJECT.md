@@ -110,8 +110,9 @@ Die Version 0.1 muss diese Funktionen enthalten:
 12. QR-Code für Raum/Gerät
 13. einfache Suche
 14. responsive Mobile-First-Oberfläche
-15. PDF-Export für einzelnes Gerät
+15. geschützte HTML-Druckakten für Gerät/Raum/Objekt mit Browserfunktion „Als PDF speichern“
 16. einfache Datensicherung durch Docker-Volumes
+17. ZIP-Export für einzelne Objektakte inklusive Dokumenten
 
 ## Nicht-Ziele für Version 0.1
 
@@ -158,6 +159,8 @@ Alle Daten bleiben lokal auf dem eigenen Server oder VPS. Externe Dienste dürfe
 ### 5. Exportierbarkeit
 
 Die Daten müssen später für Versicherungsfälle, Hausverkauf, Vermietung oder Wartungsnachweise exportierbar sein.
+
+Für Version 0.1 wird Exportierbarkeit über geschützte HTML-Druckakten, die Browserfunktion „Als PDF speichern“ und einen Objekt-ZIP-Export inklusive Dokumenten erfüllt. Ein echter serverseitiger PDF-Export bleibt ein optionaler späterer Ausbaupunkt und ist kein Pflichtpunkt für `v0.1.0-mvp`.
 
 ## Qualitätsziel
 

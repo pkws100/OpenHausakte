@@ -4,6 +4,23 @@ OpenHausakte ist ein Mobile-First, self-hosted MVP zur Dokumentation von Gebaeud
 
 Der Fokus liegt auf einer kleinen, stabilen lokalen Installation per Docker. Keine Cloud-Pflicht, kein ERP, keine allgemeine Hausverwaltungsplattform.
 
+## Funktionsumfang
+
+Der aktuelle MVP-Stand umfasst:
+
+- Login/Logout, Passwortaenderung, geschuetzte Routen und CSRF-Schutz
+- Objekt-, Raum- und Geraeteverwaltung mit Archivierung
+- Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
+- Geraete-Dokumente mit sicherem Upload, Bildnormalisierung, Download und Archivierung
+- Geraete-Timeline, Wartungsregeln, Wartung-erledigen-Workflow und Dashboard-Faelligkeiten
+- geschuetzte QR-Codes fuer Raeume und Geraete mit Druckansicht
+- einfache globale Suche fuer aktive Objekte, Raeume und Geraete
+- druckbare HTML-Akten fuer Geraete, Raeume und Objekte; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden
+- geschuetzter ZIP-Export fuer einzelne Objektakten
+- manuelles Backup/Restore, isolierter Restore-Test und Deployment-Checkliste
+
+Noch nicht umgesetzt sind unter anderem Raumdokumente, Geraete-Haupt-/Typenschildfotos, automatische Timeline-Ereignisse fuer alle Datenaktionen und ein optionaler serverseitiger PDF-Export. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
+
 ## Stack
 
 - PHP 8.3 mit PHP-FPM
@@ -11,7 +28,7 @@ Der Fokus liegt auf einer kleinen, stabilen lokalen Installation per Docker. Kei
 - MariaDB 10.11
 - Docker Compose
 - Composer
-- Mobile-First CSS und spaeter Vanilla JavaScript
+- Mobile-First CSS und Vanilla JavaScript
 
 ## Lokale Installation
 
@@ -135,6 +152,8 @@ Fuer einen oeffentlichen Betrieb:
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; QR-Codes verwenden trotzdem vorrangig `APP_URL`
 
 Eine kompakte Release- und Deployment-Checkliste liegt unter `docs/DEPLOYMENT_CHECKLIST.md`.
+
+Release-Notizen fuer den aktuellen Kandidatenstand liegen unter `docs/RELEASE_NOTES.md`.
 
 ## Entwicklungsstand
 

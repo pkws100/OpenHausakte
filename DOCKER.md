@@ -122,8 +122,8 @@ README muss enthalten:
 cp .env.example .env
 docker compose up -d --build
 docker compose exec app composer install
-docker compose exec app php bin/migrate.php
-docker compose exec app php bin/seed.php
+docker compose exec app php app/bin/migrate.php
+docker compose exec app php app/bin/seed.php
 ```
 
 Oder, wenn Composer bereits im Build läuft, entsprechend angepasst.
@@ -200,6 +200,12 @@ Eine Schritt-fuer-Schritt-Checkliste fuer Erstinstallation, Updates, Backup, Res
 
 ```text
 docs/DEPLOYMENT_CHECKLIST.md
+```
+
+Release-Notizen fuer den aktuellen Kandidatenstand liegen unter:
+
+```text
+docs/RELEASE_NOTES.md
 ```
 
 ## Healthcheck optional

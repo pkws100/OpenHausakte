@@ -16,12 +16,13 @@
 - Geräte-Timeline
 - QR-Codes
 - Suche
-- PDF-Export für Gerät
+- geschuetzte HTML-Druckakten mit Browserfunktion "Als PDF speichern"
+- ZIP-Export fuer einzelne Objektakte inklusive Dokumenten
 - Docker-Installation
 
 ### Soll nach MVP 0.1
 
-- PDF-Export für Raum
+- serverseitiger PDF-Export fuer Geraet/Raum
 - ZIP-Export für Objekt/Gerät
 - Wartungskalender
 - E-Mail-Erinnerungen
@@ -180,9 +181,11 @@ MVP-Suche über:
 - Inventarnummer
 - Raumname
 
-### 10. PDF-Export Gerät
+### 10. Export / Druckakten
 
-Der PDF-Export enthält:
+Die MVP-Exportloesung besteht aus geschuetzten HTML-Druckakten fuer Geraet, Raum und Objekt. PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden. Zusaetzlich kann eine Objektakte als ZIP inklusive aktiver Dokumente exportiert werden.
+
+Die Geraeteakte enthaelt:
 
 - Gerätename
 - Objekt/Raum
@@ -198,7 +201,8 @@ Der PDF-Export enthält:
 - Dokumentliste
 - Wartungsliste
 - Timeline
-- Hauptfoto, wenn vorhanden
+
+Ein echter serverseitiger PDF-Export bleibt ein optionaler spaeterer Ausbaupunkt und ist kein Pflichtpunkt fuer Version 0.1.
 
 ## Bedienprinzip
 

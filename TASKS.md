@@ -152,6 +152,7 @@ Status-Legende:
 - [ ] Kamera-/Dateiupload mobil testen
 - [ ] große Buttons für Schnellaktionen
 - [x] Tablet-Layout fuer Login, Dashboard und Formulare pruefen/anpassen
+- [x] Mobile-First-UI-/Usability-Review fuer zentrale MVP-Flows durchfuehren
 - [ ] responsive Tabellen vermeiden oder mobil umbrechen
 - [ ] Offline-Funktion nur vorbereiten, nicht erzwingen
 

@@ -68,6 +68,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-08 23:54 Europe/Berlin: UI-, Workflow- und Code-Review fuer die globale Suche nachgezogen. Code- und Workflow-Review meldeten keine Findings; das UI-Finding zur abgeschnittenen Header-Suche auf Smartphone-Breite wurde per CSS-Fix behoben.
 
+2026-05-09 00:02 Europe/Berlin: Mobile-First-UI-/Usability-Review fuer zentrale MVP-Flows durchgefuehrt. Geprueft wurden Login, Dashboard, Objekt-/Raum-/Geraete-Flows, Dokumentupload, Ereignis-/Wartungsformulare, Suche, QR-Druckansichten und Druckakten auf Smartphone/Tablet; kleine CSS-Fixes fuer Touch-Flaechen in der Header-Navigation und stabile, nicht viewportbasierte H1-Groessen wurden umgesetzt.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -113,6 +115,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] HEAD-Requests fuer GET-Routen ohne Response-Body unterstuetzt
 - [x] sichtbare Versionsanzeige fuer lokale/VPS-Staende implementiert
 - [x] Tablet-Layout fuer Login, Dashboard und Formulare geprueft und angepasst
+- [x] Mobile-First-UI-/Usability-Review fuer zentrale MVP-Flows durchgefuehrt
 - [x] geschuetzte QR-Codes fuer Raeume implementiert
 - [x] geschuetzte QR-Codes fuer Geraete implementiert
 - [x] QR-Druckansichten fuer Raeume und Geraete implementiert
@@ -308,8 +311,16 @@ Lokale, nicht zu versionierende Datei:
 - `scripts/restore.sh` leert beim Storage-Restore nur den Inhalt von `app/storage`, nicht den Docker-Volume-Mountpoint selbst. Das ist fuer gemountete Volumes noetig und wurde im isolierten Restore-Test validiert.
 - `docs/DEPLOYMENT_CHECKLIST.md` ist die zentrale Betriebscheckliste fuer Releases; README und DOCKER verweisen nur kurz darauf, um Dopplungen klein zu halten.
 - Die globale Suche bleibt bewusst eine einfache SQL-`LIKE`-Suche mit Prepared Statements, gruppierten Ergebnislisten und maximal 20 Treffern je Gruppe. Es gibt keine Volltext-Engine, keine externe Suche und keine KI-Suche im MVP.
+- Der Mobile-First-UI-/Usability-Review bleibt ein Härtungsschritt: Es wurden nur kleine Bedienbarkeitsfixes an CSS/Textabstaenden umgesetzt, keine neuen Fachfeatures, Routen oder Datenbanktabellen.
 
 ## Testprotokoll
+
+- 2026-05-09 00:02 Europe/Berlin
+  - Bereich: Mobile-First-UI-/Usability-Review
+  - Befehle/Tools: `docker compose up -d --build`, Playwright-Fallback ausserhalb des Repos mit Viewports `375x667`, `768x1024`, `1024x768`, `docker compose exec -T app composer lint`, CSRF-Login-Smoke per `curl`, Dokumentdownload, QR-Links, Druckakten, HEAD-Pruefungen und POST ohne CSRF
+  - Ergebnis: erfolgreich; keine horizontalen Overflows in den geprueften Viewports, keine Browser-Console-Fehler, Suche/Dokumentdownload/QR-Link/Druckakten funktionieren weiter, HEAD `/login` ohne Login liefert 200, HEAD `/search` ohne Login redirectet erwartungsgemaess nach `/login`, angemeldete Druckakten liefern 200, POST ohne CSRF liefert 403
+  - Offene Fehler: keine
+  - Hinweis: Der Browser-Plugin-Node-REPL war in dieser Sitzung nicht als Tool verfuegbar; visuelle Pruefung lief daher mit lokalem Playwright in `/tmp`, ohne Repo-Dateien zu erzeugen.
 
 - 2026-05-08 23:48 Europe/Berlin
   - Bereich: Einfache globale Suche

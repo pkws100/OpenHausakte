@@ -182,3 +182,4 @@ openhausakte/
 - Wiederverwendbare Logik gehört in Services/Core/Repositories.
 - Templates sollen einfach bleiben.
 - `SearchController`, `SearchService` und `templates/search/results.php` bilden die einfache globale Suche fuer Objekte, Raeume und Geraete.
+- `ExportService` erzeugt den geschuetzten ZIP-Export fuer Objektakten unter `app/storage/exports` und normalisiert ZIP-Pfade aus Nutzerdaten vor dem Schreiben.

@@ -10,9 +10,12 @@ use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Session;
 use OpenHausakte\Core\UploadManager;
 use OpenHausakte\Repositories\AssetRepository;
+use OpenHausakte\Repositories\DocumentRepository;
+use OpenHausakte\Repositories\EventRepository;
 use OpenHausakte\Repositories\MaintenanceRepository;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
+use OpenHausakte\Services\ExportService;
 use RuntimeException;
 use Throwable;
 
@@ -31,7 +34,10 @@ final class ObjectController extends Controller
         private readonly ObjectRepository $objects = new ObjectRepository(),
         private readonly RoomRepository $rooms = new RoomRepository(),
         private readonly AssetRepository $assets = new AssetRepository(),
+        private readonly DocumentRepository $documents = new DocumentRepository(),
+        private readonly EventRepository $events = new EventRepository(),
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
+        private readonly ExportService $exportService = new ExportService(),
         private readonly UploadManager $uploadManager = new UploadManager()
     ) {
     }
@@ -92,6 +98,59 @@ final class ObjectController extends Controller
             'statusLabels' => self::STATUS_LABELS,
             'generatedAt' => date('Y-m-d H:i'),
         ]);
+    }
+
+    public function exportZip(): void
+    {
+        $user = Auth::requireLogin();
+        $object = $this->objectFromQuery($user);
+
+        if ($object === null) {
+            $this->notFound();
+            return;
+        }
+
+        try {
+            $export = $this->exportService->objectZip(
+                $object,
+                $this->exportRooms((int) $object['id']),
+                date('Y-m-d H:i')
+            );
+        } catch (RuntimeException $exception) {
+            $this->serverError();
+            return;
+        }
+
+        $path = (string) $export['path'];
+
+        if (!is_file($path)) {
+            $this->serverError();
+            return;
+        }
+
+        header('Content-Type: application/zip');
+        header('Content-Length: ' . (string) filesize($path));
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: attachment; filename="' . $this->downloadFilename((string) $export['filename']) . '"');
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+            @unlink($path);
+            return;
+        }
+
+        register_shutdown_function(static function () use ($path): void {
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        });
+
+        try {
+            readfile($path);
+        } finally {
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
     }
 
     public function createForm(): void
@@ -274,6 +333,28 @@ final class ObjectController extends Controller
         return $this->objects->findForUser($this->positiveInt($_GET['id'] ?? null), $user);
     }
 
+    private function exportRooms(int $objectId): array
+    {
+        $rooms = [];
+
+        foreach ($this->rooms->allForObject($objectId) as $room) {
+            $assets = [];
+
+            foreach ($this->assets->allForRoom((int) $room['id']) as $asset) {
+                $asset['documents'] = $this->documents->allForAsset((int) $asset['id']);
+                $asset['events'] = $this->events->allForAsset((int) $asset['id']);
+                $asset['maintenance_rules'] = $this->maintenance->allForAsset((int) $asset['id']);
+                $asset['maintenance_events'] = $this->maintenance->allEventsForAssetChronological((int) $asset['id']);
+                $assets[] = $asset;
+            }
+
+            $room['assets'] = $assets;
+            $rooms[] = $room;
+        }
+
+        return $rooms;
+    }
+
     private function objectData(): array
     {
         return [
@@ -322,6 +403,20 @@ final class ObjectController extends Controller
         $value = trim((string) $value);
 
         return $value === '' ? null : $value;
+    }
+
+    private function downloadFilename(string $filename): string
+    {
+        $filename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $filename) ?? 'openhausakte-export.zip';
+        $filename = trim($filename, '.-');
+
+        return $filename === '' ? 'openhausakte-export.zip' : $filename;
+    }
+
+    private function serverError(): void
+    {
+        http_response_code(500);
+        $this->render('errors/500', ['title' => 'Fehler']);
     }
 
     private function positiveInt(mixed $value): int

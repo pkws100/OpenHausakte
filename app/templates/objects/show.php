@@ -18,9 +18,10 @@ $address = array_filter([
             <p class="lead"><?= $address === [] ? 'Keine Adresse hinterlegt.' : $e(implode(', ', $address)) ?></p>
         </div>
         <div class="action-row compact-actions">
+            <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
             <a class="secondary-button" href="/objects/edit?id=<?= (int) $object['id'] ?>">Bearbeiten</a>
             <a class="secondary-button" href="/objects/print?id=<?= (int) $object['id'] ?>">Objektakte drucken</a>
-            <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
+            <a class="secondary-button" href="/objects/export?id=<?= (int) $object['id'] ?>">ZIP exportieren</a>
         </div>
     </div>
 

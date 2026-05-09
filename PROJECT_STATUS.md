@@ -6,7 +6,7 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente und echter PDF-Export sind noch offen.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt; zusaetzlich kann eine einzelne aktive Objektakte als ZIP mit Textakten, aktiver Raum-/Geraetestruktur und aktiven Geraete-Dokumenten exportiert werden. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente und echter PDF-Export sind noch offen.
 
 ## Letzte Änderung
 
@@ -70,6 +70,10 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-09 00:02 Europe/Berlin: Mobile-First-UI-/Usability-Review fuer zentrale MVP-Flows durchgefuehrt. Geprueft wurden Login, Dashboard, Objekt-/Raum-/Geraete-Flows, Dokumentupload, Ereignis-/Wartungsformulare, Suche, QR-Druckansichten und Druckakten auf Smartphone/Tablet; kleine CSS-Fixes fuer Touch-Flaechen in der Header-Navigation und stabile, nicht viewportbasierte H1-Groessen wurden umgesetzt.
 
+2026-05-09 09:10 Europe/Berlin: ZIP-Export fuer einzelne aktive Objektakten umgesetzt. `/objects/export?id=...` erzeugt loginpflichtig ein temporaeres ZIP unter `app/storage/exports`, liefert es als Download aus und entfernt die temporaere Datei danach. Exportiert werden Objektstammdaten, aktive Raeume, aktive Geraete, aktive Geraete-Dokumente, Timeline und Wartungshistorie; archivierte Objekte liefern 404, archivierte Raeume/Geraete/Dokumente werden nicht aufgenommen.
+
+2026-05-09 09:18 Europe/Berlin: UI-, Workflow- und Code-Review fuer den Objektakten-ZIP-Export durchgefuehrt und Findings behoben. Die mobile Objektansicht zeigt die Primaeraktion `Raum anlegen` wieder zuerst; HEAD-Requests auf den Export setzen nur Header und lesen die ZIP-Datei nicht mehr in den Ausgabe-Puffer; ZIP-Schreib-/Close-Fehler werden erkannt und temporaere Exportdateien werden robuster entfernt.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -93,6 +97,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] CSRF-Schutz fuer Login/Logout implementiert
 - [x] geschuetzte Route `/dashboard` getestet
 - [x] Git-Repository initialisiert
+- [x] ZIP-Export fuer einzelne Objektakte implementiert
 - [x] aktueller Grundstand als Checkpoint eingecheckt
 - [x] Controller-Grundlage erstellt
 - [x] Fehlerseiten 403/404/500 erstellt
@@ -179,6 +184,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/src/Repositories/RoomRepository.php`
 - `app/src/Repositories/AssetRepository.php`
 - `app/src/Repositories/EventRepository.php`
+- `app/src/Services/ExportService.php`
 - `app/src/Services/SearchService.php`
 - `app/database/migrations/001_create_users.sql`
 - `app/database/migrations/002_create_core_tables.sql`
@@ -244,7 +250,7 @@ Lokale, nicht zu versionierende Datei:
 
 - Lokaler Port `8080` war beim Test bereits belegt. Testlauf erfolgte deshalb auf `http://localhost:8081`.
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
-- Echte PDF-/Export-Flows sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
+- Echte PDF-Exports sind noch nicht implementiert; das Projekt darf noch nicht als fertig bezeichnet werden.
 - Geraete-Dokumente und Objekt-Thumbnails sind umgesetzt; Raumdokumente, Raum-/Geraetefoto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
 - Neue Geraete-Dokumentbilder werden normalisiert; bereits vorhandene hochgeladene Bilddateien bleiben unveraendert.
 - Sehr grosse Bildabmessungen werden vor GD-Decoding abgelehnt, damit komprimierte Riesenbilder nicht den PHP-Speicher erschoepfen.
@@ -252,7 +258,7 @@ Lokale, nicht zu versionierende Datei:
 - Raumfotos und eine separate Raumdetailseite bleiben offen; Raum-QR-Codes fuehren im MVP auf die bestehende Geraeteliste des Raums.
 - Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
 - PDF-Export darf erst als sichtbare Funktion erscheinen, wenn ein echter Export implementiert und getestet ist.
-- Die druckbaren Objekt-, Raum- und Geraeteakten nutzen bewusst die Browser-Druckfunktion; PDF-Export, ZIP-Export und Raumdokumente bleiben offen.
+- Die druckbaren Objekt-, Raum- und Geraeteakten nutzen bewusst die Browser-Druckfunktion; PDF-Export und Raumdokumente bleiben offen. Der ZIP-Export ist aktuell auf einzelne Objektakten begrenzt.
 - Restore ist bewusst destruktiv und ersetzt Datenbank sowie `app/storage`; deshalb fuehrt `scripts/restore.sh` den Vorgang nur mit `--yes` aus.
 - `.env` wird nicht automatisch gesichert, weil dort Secrets stehen; Betreiber muessen `.env` separat sicher verwahren.
 - Der isolierte Restore-Test nutzt eigene Compose-Container und -Volumes. Standardprojekt ist `openhausakte_restore_test`, Standardport `18081`; die Hauptdatenbank wird nicht wiederhergestellt oder ueberschrieben.
@@ -306,6 +312,8 @@ Lokale, nicht zu versionierende Datei:
 - Die Geraeteakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Geraete. Archivierte Geraete werden ueber die bestehende aktive Asset-Pruefung nicht ausgeliefert und liefern 404. Fuer die Druckakte wird die erledigte Wartungshistorie vollstaendig und chronologisch ausgegeben; die normale Detailseite bleibt bei der kompakten Liste.
 - Die Raumakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Raeume. Archivierte Raeume liefern 404, archivierte Geraete werden in der Raumakte nicht gelistet. "Demnaechst faellig" nutzt wie das Dashboard ein 30-Tage-Fenster.
 - Die Objektakte-Druckansicht ist eine geschuetzte HTML-Druckseite fuer aktive Objekte. Archivierte Objekte liefern 404, archivierte Raeume und Geraete werden nicht gelistet. Da Objekte im MVP keinen eigenen QR-Token haben, enthaelt die Objektakte den geschuetzten Link zur Objektuebersicht statt eines oeffentlichen QR-/Freigabelinks.
+- Der Objektakten-ZIP-Export ist ein geschuetzter Browser-Download fuer einzelne aktive Objekte. Er erzeugt temporaere ZIP-Dateien unter `app/storage/exports`, nutzt nur aktive Raeume, Geraete, Dokumente, Timeline-Ereignisse und Wartungsregeln, normalisiert alle ZIP-Pfade und uebernimmt Originaldateinamen nur als Metadaten. Fehlende physische Dokumentdateien werden in `README.txt` protokolliert statt den gesamten Export abzubrechen.
+- Review-Fix fuer den Objektakten-ZIP-Export: HEAD-Requests erzeugen weiterhin die korrekten Download-Header, ueberspringen aber den Dateistream; temporaere Exportdateien werden per direktem Cleanup und Shutdown-Cleanup entfernt.
 - Objekt-Thumbnails werden direkt an `objects` gespeichert, unter `app/storage/uploads/thumbnails/objects/{object_id}` ausserhalb von `app/public` abgelegt und nur ueber die geschuetzte Route `/objects/thumbnail?id=...` ausgeliefert. Erlaubt sind JPG/JPEG, PNG und WEBP; Eingaben werden vor dem GD-Decoding auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt, auf maximal 1600 px Kantenlaenge verkleinert, bei JPEGs anhand EXIF-Orientation korrekt ausgerichtet, auf weissem Hintergrund als JPEG mit Qualitaet 85 gespeichert und muessen danach unter 5 MB liegen. PDF, PHP und andere Dateitypen werden abgelehnt. Beim Ersetzen wird die vorherige Thumbnail-Datei entfernt.
 - Backups werden manuell aus dem Projektroot erstellt und unter `backups/` abgelegt; das Verzeichnis ist per `.gitignore` ausgeschlossen. Ein Backup enthaelt `database.sql`, `storage.tar.gz`, nicht-sensitive Konfigurationsdateien und `manifest.txt`, aber keine `.env`.
 - `scripts/restore.sh` leert beim Storage-Restore nur den Inhalt von `app/storage`, nicht den Docker-Volume-Mountpoint selbst. Das ist fuer gemountete Volumes noetig und wurde im isolierten Restore-Test validiert.
@@ -992,4 +1000,34 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: Release- und Deployment-Checkliste
   - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, `bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh`, `rg -n "DEPLOYMENT_CHECKLIST|APP_URL|X-Forwarded-Proto|X-Forwarded-Host|Smoke|HEAD|CSRF" README.md DOCKER.md docs/DEPLOYMENT_CHECKLIST.md`, `git diff --check`
   - Ergebnis: Build erfolgreich; keine PHP-Syntaxfehler; Shell-Syntax der Scripts gueltig; Checkliste enthaelt Deployment-, Reverse-Proxy-, Healthcheck-, CSRF- und Smoke-Test-Hinweise; Diff-Check sauber
+  - Offene Fehler: keine
+
+- 2026-05-09 09:10 Europe/Berlin
+  - Bereich: Objektakten-ZIP Build und Syntax
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`
+  - Ergebnis: Container laufen; `ZipArchive` ist im App-Container verfuegbar; keine PHP-Syntaxfehler
+  - Offene Fehler: keine
+
+- 2026-05-09 09:10 Europe/Berlin
+  - Bereich: Objektakten-ZIP Zugriffsschutz und Inhalt
+  - Befehl: Login per CSRF; temporaeres Testobjekt mit aktivem Raum, aktivem Geraet, aktivem Dokument, Timeline-Ereignis, Wartungsregel, Wartungshistorie sowie archiviertem Objekt/Raum/Geraet/Dokument angelegt; `/objects/export?id=...` angemeldet, ohne Login, fuer archiviertes Objekt und per HEAD getestet; ZIP per `unzip -Z1` und `unzip -p` geprueft
+  - Ergebnis: Angemeldeter Export liefert HTTP 200 `application/zip`; ohne Login erfolgt Redirect nach `/login`; archiviertes Objekt liefert 404; HEAD auf Export liefert HTTP 200 mit 0 Body-Bytes; ZIP enthaelt `README.txt`, `objektakte.txt`, Raum-/Geraeteordner, `geraet.txt`, `timeline.txt`, `wartungen.txt` und aktive Dokumentdatei; archivierte Raeume/Geraete/Dokumente erscheinen nicht; ZIP-Pfade enthalten keine absoluten Pfade, `..`, Backslashes oder doppelte Trenner
+  - Offene Fehler: keine
+
+- 2026-05-09 09:10 Europe/Berlin
+  - Bereich: Objektakten-ZIP CSRF und Bereinigung
+  - Befehl: POST `/objects/delete` ohne CSRF getestet; temporaere Testdaten, Testdokumentdatei und lokale ZIP-Pruefdateien entfernt
+  - Ergebnis: POST ohne CSRF liefert HTTP 403; Test-Fixtures wurden bereinigt
+  - Offene Fehler: keine
+
+- 2026-05-09 09:18 Europe/Berlin
+  - Bereich: UI-/Workflow-/Code-Review Objektakten-ZIP
+  - Befehl: UI-Agent, Workflow-Agent und Code-Review-Agent auf die uncommitted ZIP-Export-Aenderungen angesetzt
+  - Ergebnis: Findings zur mobilen Aktionsreihenfolge, zu HEAD-Export-Streaming und zu ZIP-Fehler-/Cleanup-Behandlung wurden umgesetzt
+  - Offene Fehler: keine
+
+- 2026-05-09 09:18 Europe/Berlin
+  - Bereich: Review-Fix Regression
+  - Befehl: `docker compose exec -T app composer lint`, Login per CSRF, `/objects/export?id=...` angemeldet, ohne Login und per HEAD, ZIP-Test per `unzip -t`, POST `/objects/delete` ohne CSRF, Kontrolle von `app/storage/exports`, `git diff --check`
+  - Ergebnis: keine PHP-Syntaxfehler; Export liefert HTTP 200 `application/zip`; ohne Login Redirect nach `/login`; HEAD liefert HTTP 200 mit 0 Body-Bytes; ZIP ist gueltig; POST ohne CSRF liefert HTTP 403; keine temporaeren Exportdateien blieben liegen; Diff-Check sauber
   - Offene Fehler: keine

@@ -138,11 +138,12 @@ Status-Legende:
 - [x] druckbare Geräteakte für einzelnes Gerät implementieren
 - [x] druckbare Raumakte für einzelnen Raum implementieren
 - [x] druckbare Objektakte für einzelnes Objekt implementieren
+- [x] ZIP-Export für einzelne Objektakte implementieren
 - [ ] PDF-Export für einzelnes Gerät implementieren
 - [ ] Geräte-PDF enthält Stammdaten, Fotos, Dokumentliste, Wartungen, Timeline
 - [ ] PDF-Export für Raum vorbereiten
 - [ ] ZIP-Export für Gerät vorbereiten oder dokumentieren
-- [ ] keine Fake-Exportbuttons ohne Funktion anzeigen
+- [x] keine Fake-Exportbuttons ohne Funktion anzeigen
 
 ## Phase 11 – PWA und Smartphone-Komfort
 

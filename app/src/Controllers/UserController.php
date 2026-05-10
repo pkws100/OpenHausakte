@@ -120,7 +120,12 @@ final class UserController extends Controller
             return;
         }
 
-        $this->users->update($userId, $data, $this->permissionData());
+        if (!$this->users->update($userId, $data, $this->permissionData())) {
+            Session::flash('danger', 'Der letzte aktive Admin darf nicht herabgestuft werden.');
+            $this->redirect('/users/edit?id=' . $userId);
+            return;
+        }
+
         Session::flash('success', 'Benutzer wurde aktualisiert.');
         $this->redirect('/users/edit?id=' . $userId);
     }
@@ -145,7 +150,12 @@ final class UserController extends Controller
             return;
         }
 
-        $this->users->deactivate($userId);
+        if (!$this->users->deactivate($userId)) {
+            Session::flash('danger', 'Der letzte aktive Admin darf nicht deaktiviert werden.');
+            $this->redirect('/users');
+            return;
+        }
+
         Session::flash('success', 'Benutzer wurde deaktiviert.');
         $this->redirect('/users');
     }

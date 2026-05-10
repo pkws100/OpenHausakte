@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenHausakte\Controllers;
 
 use OpenHausakte\Core\Auth;
+use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Repositories\AssetRepository;
 use OpenHausakte\Repositories\MaintenanceRepository;
@@ -35,6 +36,7 @@ final class DashboardController extends Controller
                 'rooms' => $this->rooms->countForUser($user),
                 'assets' => $this->assets->countForUser($user),
             ],
+            'canCreateObject' => Authorization::canCreateObject($user),
             'dueMaintenance' => $this->maintenance->dueForUser($user, $today),
             'upcomingMaintenance' => $this->maintenance->upcomingForUser($user, $today, $upcomingUntil),
         ]);

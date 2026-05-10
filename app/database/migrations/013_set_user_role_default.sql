@@ -1,0 +1,2 @@
+ALTER TABLE users
+    MODIFY role VARCHAR(40) NOT NULL DEFAULT 'editor';

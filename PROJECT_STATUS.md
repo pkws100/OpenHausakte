@@ -84,6 +84,10 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-10 Europe/Berlin: Benutzerverwaltung und Objektberechtigungen umgesetzt. Der MVP-Stand wurde als Tag `v0.1.0-mvp` gesichert; Admins koennen Benutzer anlegen, bearbeiten, deaktivieren und Passwoerter zuruecksetzen. Nicht-Admins sehen nur explizit zugewiesene aktive Objekte; `readonly` bleibt lesend, `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen.
 
+2026-05-10 Europe/Berlin: UI-, Workflow- und Code-Review der Benutzerverwaltung nachgezogen und Findings behoben. Der letzte aktive Admin wird nun transaktional gegen parallele Herabstufung/Deaktivierung geschuetzt, Readonly-Oberflaechen zeigen keine Schreibaktionen oder schreibenden Leerzustandstexte, erzwungene Passwortaenderung fuehrt danach zum urspruenglich angefragten Ziel zurueck, HEAD auf Objekt-ZIP-Export erzeugt kein temporaeres ZIP mehr und der Rollen-Default wurde per Migration auf `editor` gehaertet.
+
+2026-05-10 Europe/Berlin: Login-Redirect-Haertung umgesetzt. Formular-POST-Redirects nutzen nun `303 See Other`, damit Browser nach erfolgreichen POST-Aktionen, insbesondere Login, verlaesslich per GET zur Zielseite wechseln.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -153,6 +157,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Objektberechtigungen fuer Nicht-Admin-Zugriffe umgesetzt
 - [x] Admin-Passwort-Reset mit erzwungener Passwortaenderung umgesetzt
 - [x] Schutz vor Deaktivierung/Herabstufung des letzten aktiven Admins umgesetzt
+- [x] Review-Findings zur Benutzerverwaltung und Rechte-UI behoben
+- [x] Login-/Formular-Redirects fuer Browser-Kompatibilitaet auf 303 gehaertet
 
 ## Geänderte Dateien
 
@@ -223,6 +229,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/database/migrations/010_add_maintenance_events_title.sql`
 - `app/database/migrations/011_add_object_thumbnail_fields.sql`
 - `app/database/migrations/012_add_user_management.sql`
+- `app/database/migrations/013_set_user_role_default.sql`
 - `app/bin/migrate.php`
 - `app/bin/seed.php`
 - `app/bin/healthcheck.php`
@@ -1125,4 +1132,22 @@ Lokale, nicht zu versionierende Datei:
   - Bereich: MVP-/Abnahmedokumente Export-Entscheidung
   - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, `bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh`, `git diff --check`, Doku-Grep auf PDF-Pflicht-/Blocker-Formulierungen
   - Ergebnis: Container laufen; keine PHP-Syntaxfehler; Shell-Syntax der Scripts gueltig; Doku-Grep findet keine Formulierung mehr, die serverseitigen PDF-Export als Pflicht oder Hinderungsgrund fuer `v0.1.0-mvp` darstellt
+  - Offene Fehler: keine
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Review-Agenten Benutzerverwaltung
+  - Befehl: UI-Agent, Workflow-Agent und Code-Review-Agent auf den Benutzerverwaltungs-/Objektberechtigungsstand angesetzt
+  - Ergebnis: Findings zu Dashboard-Schreiblink fuer Readonly, letztem Admin in UI, Readonly-Leerzustandstexten, Konto-Link, atomarem letztem-Admin-Schutz, `must_change_password`-Redirect, HEAD-Export-Aufwand und Rollen-Default wurden umgesetzt
+  - Offene Fehler: keine
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Review-Fix Syntax und Migration
+  - Befehl: `docker compose up -d --build`, `docker compose exec -T app composer lint`, `bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh`, `docker compose exec -T app php app/bin/migrate.php` zweimal; frische temporaere Testdatenbank mit allen Migrationen zweimal
+  - Ergebnis: Build erfolgreich; Container laufen; keine PHP-Syntaxfehler; Shell-Syntax gueltig; Migration `013_set_user_role_default.sql` lief einmal und wurde beim zweiten Lauf uebersprungen; frische Testdatenbank migrierte bis `013` und uebersprang beim zweiten Lauf alle Migrationen
+  - Offene Fehler: keine
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Review-Fix Web-Smoke
+  - Befehl: `docker compose up -d --no-build`; Login per CSRF; Admin-`/users`; HEAD `/objects/export?id=...`; temporaere Readonly- und Must-Change-Benutzer mit Objektzuweisung per `curl`/DB angelegt und wieder bereinigt
+  - Ergebnis: App-Container laufen; Admin-Login HTTP 302; Benutzerliste markiert letzten aktiven Admin; HEAD-Export liefert HTTP 200 `application/zip` mit 0 Body-Bytes ohne ZIP-Body; Readonly-Dashboard zeigt keinen `/objects/new`-Link, `/objects/new` liefert 403; Konto-Link ist sichtbar; Benutzer mit erzwungener Passwortaenderung wird nach Aenderung zum urspruenglich angefragten Objekt weitergeleitet
   - Offene Fehler: keine

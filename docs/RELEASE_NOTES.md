@@ -7,6 +7,7 @@
 - Nicht-Admins sehen nur zugewiesene aktive Objekte; Dokumentdownload, Suche, QR-Ziele, Druckakten und ZIP-Export pruefen dieselbe Objektberechtigung.
 - Admins koennen Passwoerter neu setzen; betroffene Benutzer muessen das Passwort beim naechsten Login aendern.
 - Der letzte aktive Admin kann nicht deaktiviert oder herabgestuft werden.
+- Review-Haertung: letzter-Admin-Schutz ist transaktional abgesichert, Readonly-Oberflaechen zeigen keine Schreibaktionen, erzwungene Passwortaenderung fuehrt danach zum urspruenglichen Ziel zurueck.
 - Keine oeffentliche Registrierung, kein E-Mail-Passwortreset, keine 2FA/OAuth/LDAP und keine SaaS-Mandantenfaehigkeit.
 
 ## 0.1.0-mvp Release-Kandidat

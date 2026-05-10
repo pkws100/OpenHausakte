@@ -88,6 +88,7 @@ Produktreife-MVP:
 - globale Rolle ist die Obergrenze, Objektrolle kann nur einschraenken
 - `readonly` darf lesen, suchen, herunterladen, drucken und exportieren
 - `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen
+- der letzte aktive Admin wird auch bei parallelen Aenderungen transaktional vor Deaktivierung oder Herabstufung geschuetzt
 - archivierte Objekte, Raeume, Geraete, Dokumente und Wartungen werden nicht normal ausgeliefert
 - Dokumentdownload, Druckakten, QR-Ziele, Suche und ZIP-Export pruefen ebenfalls die Objektberechtigung
 

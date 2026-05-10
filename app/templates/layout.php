@@ -35,6 +35,7 @@ $searchQuery = ($_SERVER['REQUEST_URI'] ?? '') !== '' && str_starts_with(parse_u
                 </form>
                 <a href="/dashboard">Dashboard</a>
                 <a href="/objects">Objekte</a>
+                <a href="/account/password">Konto</a>
                 <?php if (($user['role'] ?? '') === 'admin'): ?>
                     <a href="/users">Benutzer</a>
                 <?php endif; ?>

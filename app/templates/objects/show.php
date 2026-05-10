@@ -43,7 +43,7 @@ $address = array_filter([
         <?php if ($rooms === []): ?>
             <div class="empty-state">
                 <strong>Noch keine Raeume</strong>
-                <p>Lege den ersten Raum fuer dieses Objekt an.</p>
+                <p><?= $canWrite ? 'Lege den ersten Raum fuer dieses Objekt an.' : 'In diesem Objekt sind noch keine aktiven Raeume sichtbar.' ?></p>
             </div>
         <?php else: ?>
             <div class="card-list">

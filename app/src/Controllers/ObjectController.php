@@ -121,6 +121,17 @@ final class ObjectController extends Controller
             return;
         }
 
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+            header('Content-Type: application/zip');
+            header('X-Content-Type-Options: nosniff');
+            header(
+                'Content-Disposition: attachment; filename="' .
+                $this->downloadFilename('openhausakte-objekt-' . (int) $object['id'] . '.zip') .
+                '"'
+            );
+            return;
+        }
+
         try {
             $export = $this->exportService->objectZip(
                 $object,
@@ -143,11 +154,6 @@ final class ObjectController extends Controller
         header('Content-Length: ' . (string) filesize($path));
         header('X-Content-Type-Options: nosniff');
         header('Content-Disposition: attachment; filename="' . $this->downloadFilename((string) $export['filename']) . '"');
-
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
-            @unlink($path);
-            return;
-        }
 
         register_shutdown_function(static function () use ($path): void {
             if (is_file($path)) {

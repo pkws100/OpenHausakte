@@ -38,6 +38,7 @@ Globale Rollen:
 - readonly
 
 `admin` darf alle aktiven Daten sehen und verwalten. Nicht-Admins erhalten Zugriff auf Objekte ueber `user_object_permissions`; ihre globale Rolle ist die maximale Berechtigung.
+Der Datenbank-Default fuer neue technische Inserts ist `editor`; App-Formulare validieren Rollen serverseitig gegen die erlaubte Liste.
 
 ### user_object_permissions
 

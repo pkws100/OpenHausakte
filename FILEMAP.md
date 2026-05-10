@@ -156,7 +156,8 @@ openhausakte/
 │   │   │   ├── 009_ensure_maintenance_rules_fields.sql
 │   │   │   ├── 010_add_maintenance_events_title.sql
 │   │   │   ├── 011_add_object_thumbnail_fields.sql
-│   │   │   └── 012_add_user_management.sql
+│   │   │   ├── 012_add_user_management.sql
+│   │   │   └── 013_set_user_role_default.sql
 │   │   └── seeds/
 │   │
 │   ├── storage/

@@ -104,6 +104,6 @@ final class AuthController extends Controller
         }
 
         Session::flash('success', 'Passwort wurde geaendert.');
-        $this->redirect('/dashboard');
+        $this->redirect(Auth::consumeIntendedUrl() ?? '/dashboard');
     }
 }

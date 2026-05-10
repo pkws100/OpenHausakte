@@ -13,7 +13,8 @@ abstract class Controller
 
     protected function redirect(string $path): void
     {
-        header('Location: ' . $path);
+        $statusCode = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? 303 : 302;
+        header('Location: ' . $path, true, $statusCode);
     }
 
     protected function forbidden(): void

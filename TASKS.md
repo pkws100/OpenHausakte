@@ -34,6 +34,7 @@ Status-Legende:
 - [x] Logging-Grundlage erstellen
 - [x] HEAD-Requests fuer GET-Routen unterstuetzen
 - [x] HEAD-Requests fuer geschuetzte Datei-/Thumbnail-Routen haerten
+- [x] POST-Redirects nach Formularaktionen auf 303 haerten
 - [x] sichtbare Versionsanzeige fuer lokale/VPS-Staende ergaenzen
 - [x] QR-Ziel-URLs fuer Deployment und Reverse Proxy haerten
 
@@ -173,6 +174,7 @@ Status-Legende:
 - [x] Restore-Archivpfade und Link-Eintraege vor Entpacken validieren
 - [x] Feldtest-Haertung vor Testserver-Deployment durchfuehren
 - [x] Benutzerverwaltung und Objektberechtigungen testen
+- [x] UI-/Workflow-/Code-Review der Benutzerverwaltung nachziehen und Findings beheben
 - [x] `php -l` über alle PHP-Dateien ausführen
 - [ ] einfache PHPUnit-Tests für Kernlogik ergänzen
 - [ ] Migrationen auf leerer DB testen

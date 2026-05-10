@@ -3,6 +3,13 @@
 use OpenHausakte\Core\Csrf;
 
 $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$activeAdminCount = 0;
+
+foreach ($users as $listedUser) {
+    if (($listedUser['role'] ?? '') === 'admin' && (int) ($listedUser['is_active'] ?? 0) === 1) {
+        $activeAdminCount++;
+    }
+}
 ?>
 <section class="page-section page-section-wide" aria-labelledby="users-title">
     <div class="page-heading">
@@ -45,12 +52,19 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
                     <div class="inline-actions">
                         <a class="secondary-button" href="/users/edit?id=<?= (int) $managedUser['id'] ?>">Bearbeiten</a>
                         <a class="secondary-button" href="/users/reset-password?id=<?= (int) $managedUser['id'] ?>">Passwort setzen</a>
-                        <?php if ((int) $managedUser['is_active'] === 1): ?>
+                        <?php
+                        $isLastActiveAdmin = ($managedUser['role'] ?? '') === 'admin'
+                            && (int) $managedUser['is_active'] === 1
+                            && $activeAdminCount <= 1;
+                        ?>
+                        <?php if ((int) $managedUser['is_active'] === 1 && !$isLastActiveAdmin): ?>
                             <form method="post" action="/users/deactivate">
                                 <?= Csrf::field() ?>
                                 <input type="hidden" name="id" value="<?= (int) $managedUser['id'] ?>">
                                 <button class="danger-button" type="submit">Deaktivieren</button>
                             </form>
+                        <?php elseif ($isLastActiveAdmin): ?>
+                            <span class="meta-line">Letzter aktiver Admin</span>
                         <?php endif; ?>
                     </div>
                 </article>

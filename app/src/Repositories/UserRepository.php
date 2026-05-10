@@ -78,12 +78,35 @@ final class UserRepository
         }
     }
 
-    public function update(int $id, array $data, array $permissions): void
+    public function update(int $id, array $data, array $permissions): bool
     {
         $pdo = Database::connection();
         $pdo->beginTransaction();
 
         try {
+            $activeAdmins = $pdo->query(
+                "SELECT id FROM users WHERE role = 'admin' AND is_active = 1 ORDER BY id FOR UPDATE"
+            )->fetchAll(PDO::FETCH_COLUMN);
+
+            $userStatement = $pdo->prepare('SELECT role, is_active FROM users WHERE id = :id FOR UPDATE');
+            $userStatement->execute(['id' => $id]);
+            $existingUser = $userStatement->fetch(PDO::FETCH_ASSOC);
+
+            if (!$existingUser) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            if (
+                (string) $existingUser['role'] === 'admin'
+                && (int) $existingUser['is_active'] === 1
+                && (string) $data['role'] !== 'admin'
+                && count($activeAdmins) <= 1
+            ) {
+                $pdo->rollBack();
+                return false;
+            }
+
             $statement = $pdo->prepare(
                 'UPDATE users
                 SET email = :email,
@@ -101,18 +124,55 @@ final class UserRepository
 
             $this->replacePermissions($id, $permissions);
             $pdo->commit();
+
+            return true;
         } catch (Throwable $throwable) {
-            $pdo->rollBack();
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
             throw $throwable;
         }
     }
 
-    public function deactivate(int $id): void
+    public function deactivate(int $id): bool
     {
-        $statement = Database::connection()->prepare(
-            'UPDATE users SET is_active = 0, updated_at = NOW() WHERE id = :id AND is_active = 1'
-        );
-        $statement->execute(['id' => $id]);
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+
+        try {
+            $activeAdmins = $pdo->query(
+                "SELECT id FROM users WHERE role = 'admin' AND is_active = 1 ORDER BY id FOR UPDATE"
+            )->fetchAll(PDO::FETCH_COLUMN);
+
+            $userStatement = $pdo->prepare('SELECT role, is_active FROM users WHERE id = :id FOR UPDATE');
+            $userStatement->execute(['id' => $id]);
+            $user = $userStatement->fetch(PDO::FETCH_ASSOC);
+
+            if (!$user || (int) $user['is_active'] !== 1) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            if ((string) $user['role'] === 'admin' && count($activeAdmins) <= 1) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            $statement = $pdo->prepare(
+                'UPDATE users SET is_active = 0, updated_at = NOW() WHERE id = :id AND is_active = 1'
+            );
+            $statement->execute(['id' => $id]);
+            $pdo->commit();
+
+            return true;
+        } catch (Throwable $throwable) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $throwable;
+        }
     }
 
     public function resetPassword(int $id, string $password): void

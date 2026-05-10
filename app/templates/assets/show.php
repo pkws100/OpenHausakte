@@ -101,7 +101,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
         <?php if ($documents === []): ?>
             <div class="empty-state">
                 <strong>Noch keine Dokumente</strong>
-                <p>Lade Belege, Rechnungen, Anleitungen, Garantieunterlagen oder Fotos zu diesem Geraet hoch.</p>
+                <p><?= $canWrite ? 'Lade Belege, Rechnungen, Anleitungen, Garantieunterlagen oder Fotos zu diesem Geraet hoch.' : 'Zu diesem Geraet sind noch keine aktiven Dokumente sichtbar.' ?></p>
             </div>
         <?php else: ?>
             <div class="card-list">
@@ -155,7 +155,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
         <?php if ($maintenanceRules === []): ?>
             <div class="empty-state">
                 <strong>Noch keine Wartungsregeln</strong>
-                <p>Lege wiederkehrende Pruefungen oder Wartungen fuer dieses Geraet an.</p>
+                <p><?= $canWrite ? 'Lege wiederkehrende Pruefungen oder Wartungen fuer dieses Geraet an.' : 'Zu diesem Geraet sind noch keine aktiven Wartungsregeln sichtbar.' ?></p>
             </div>
         <?php else: ?>
             <div class="card-list">
@@ -231,7 +231,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
         <?php if ($events === []): ?>
             <div class="empty-state">
                 <strong>Noch keine Ereignisse</strong>
-                <p>Lege ein Ereignis an, um Kauf, Installation, Defekte, Reparaturen oder Notizen zu dokumentieren.</p>
+                <p><?= $canWrite ? 'Lege ein Ereignis an, um Kauf, Installation, Defekte, Reparaturen oder Notizen zu dokumentieren.' : 'Zu diesem Geraet sind noch keine aktiven Timeline-Ereignisse sichtbar.' ?></p>
             </div>
         <?php else: ?>
             <div class="timeline-list">

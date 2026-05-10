@@ -15,7 +15,7 @@ final class Session
         session_set_cookie_params([
             'httponly' => true,
             'samesite' => 'Lax',
-            'secure' => false,
+            'secure' => Env::bool('SESSION_COOKIE_SECURE', self::isHttpsRequest()),
         ]);
 
         session_start();
@@ -32,5 +32,14 @@ final class Session
         unset($_SESSION['_flash']);
 
         return $flashes;
+    }
+
+    private static function isHttpsRequest(): bool
+    {
+        if (($_SERVER['HTTPS'] ?? '') === 'on') {
+            return true;
+        }
+
+        return strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     }
 }

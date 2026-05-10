@@ -10,7 +10,9 @@ use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\QrCodeService;
 use OpenHausakte\Core\Session;
+use OpenHausakte\Core\UploadManager;
 use OpenHausakte\Repositories\AssetRepository;
+use OpenHausakte\Repositories\DocumentRepository;
 use OpenHausakte\Repositories\MaintenanceRepository;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
@@ -30,8 +32,10 @@ final class RoomController extends Controller
         private readonly ObjectRepository $objects = new ObjectRepository(),
         private readonly RoomRepository $rooms = new RoomRepository(),
         private readonly AssetRepository $assets = new AssetRepository(),
+        private readonly DocumentRepository $documents = new DocumentRepository(),
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
-        private readonly QrCodeService $qrCodes = new QrCodeService()
+        private readonly QrCodeService $qrCodes = new QrCodeService(),
+        private readonly UploadManager $uploadManager = new UploadManager()
     ) {
     }
 
@@ -70,6 +74,8 @@ final class RoomController extends Controller
             'title' => 'Raumakte - ' . $room['name'],
             'room' => $room,
             'assets' => $this->assets->allForRoomWithNextMaintenance((int) $room['id']),
+            'documents' => $this->documents->allForRoom((int) $room['id']),
+            'documentTypeLabels' => DocumentController::DOCUMENT_TYPE_LABELS,
             'dueMaintenance' => $this->maintenance->dueForRoom((int) $room['id'], $today),
             'upcomingMaintenance' => $this->maintenance->upcomingForRoom((int) $room['id'], $today, $upcomingUntil),
             'statusLabels' => self::STATUS_LABELS,
@@ -132,7 +138,25 @@ final class RoomController extends Controller
             return;
         }
 
-        $this->rooms->create($objectId, $data);
+        $photo = $this->validatedRoomPhoto('/rooms/new?object_id=' . $objectId);
+
+        if ($photo === false) {
+            return;
+        }
+
+        $roomId = $this->rooms->create($objectId, $data);
+
+        if (is_array($photo)) {
+            try {
+                $photoData = $this->uploadManager->storeValidatedRoomPhoto($photo, $roomId);
+                $this->rooms->updatePhotoPath($roomId, (string) $photoData['storage_path']);
+            } catch (\RuntimeException $exception) {
+                Session::flash('danger', 'Raum wurde ohne Foto angelegt: ' . $exception->getMessage());
+                $this->redirect('/rooms/edit?id=' . $roomId);
+                return;
+            }
+        }
+
         Session::flash('success', 'Raum wurde angelegt.');
         $this->redirect('/rooms?object_id=' . $objectId);
     }
@@ -191,9 +215,57 @@ final class RoomController extends Controller
             return;
         }
 
+        $photo = $this->validatedRoomPhoto('/rooms/edit?id=' . $roomId);
+
+        if ($photo === false) {
+            return;
+        }
+
         $this->rooms->update($roomId, $data);
+
+        if (is_array($photo)) {
+            try {
+                $photoData = $this->uploadManager->storeValidatedRoomPhoto($photo, $roomId);
+                $this->rooms->updatePhotoPath($roomId, (string) $photoData['storage_path']);
+                $this->removeStoredFile($room['photo_path'] ?? null);
+            } catch (\RuntimeException $exception) {
+                Session::flash('danger', $exception->getMessage());
+                $this->redirect('/rooms/edit?id=' . $roomId);
+                return;
+            }
+        }
+
         Session::flash('success', 'Raum wurde aktualisiert.');
         $this->redirect('/rooms?object_id=' . (int) $room['object_id']);
+    }
+
+    public function photo(): void
+    {
+        $user = Auth::requireLogin();
+        $room = $this->roomFromQuery($user);
+
+        if ($room === null || empty($room['photo_path'])) {
+            $this->notFound();
+            return;
+        }
+
+        $path = $this->uploadManager->absolutePath((string) $room['photo_path']);
+
+        if (!is_file($path)) {
+            $this->notFound();
+            return;
+        }
+
+        header('Content-Type: image/jpeg');
+        header('Content-Length: ' . (string) filesize($path));
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: inline');
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+            return;
+        }
+
+        readfile($path);
     }
 
     public function delete(): void
@@ -249,6 +321,36 @@ final class RoomController extends Controller
             'description' => $this->optionalString($_POST['description'] ?? null),
             'sort_order' => $this->intOrZero($_POST['sort_order'] ?? null),
         ];
+    }
+
+    private function validatedRoomPhoto(string $redirectTo): array|false|null
+    {
+        $file = $_FILES['photo'] ?? [];
+
+        if (!$this->uploadManager->hasUploadedFile($file)) {
+            return null;
+        }
+
+        try {
+            return $this->uploadManager->validateAssetPhoto($file);
+        } catch (\RuntimeException $exception) {
+            Session::flash('danger', $exception->getMessage());
+            $this->redirect($redirectTo);
+            return false;
+        }
+    }
+
+    private function removeStoredFile(mixed $storagePath): void
+    {
+        if (!is_string($storagePath) || $storagePath === '') {
+            return;
+        }
+
+        $path = $this->uploadManager->absolutePath($storagePath);
+
+        if (is_file($path)) {
+            @unlink($path);
+        }
     }
 
     private function optionalString(mixed $value): ?string

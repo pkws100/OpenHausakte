@@ -1,5 +1,28 @@
 # OpenHausakte Release Notes
 
+## 0.1.0-pl1-rc1 Produktiv-Pilot Release-Kandidat
+
+Stand: 2026-05-10
+
+Dieser Stand ist der Release-Kandidat fuer den kontrollierten Produktiv-Pilot auf einem echten Docker-Host mit HTTPS. Der naechste verpflichtende Schritt ist ein Zielsystem-Smoke auf VPS oder firmeneigenem Docker-Host, bevor echte Kundendaten angelegt werden.
+
+### Enthalten seit `v0.1.0-mvp`
+
+- Produktivlinie-1-Haertung mit Raumfotos, Geraete-Hauptfotos, Typenschildfotos und Raumdokumenten.
+- Automatische Geraete-Timeline-Ereignisse fuer Anlage, Aenderung und Dokumentupload.
+- Dashboard-Schnellaktionen und zuletzt geaenderte Geraete fuer den Feldalltag.
+- PWA-Minimum mit verlinktem Manifest, PNG-Icons, Apple-Touch-Icon, Service Worker und Offline-Hinweisseite.
+- Sicherheits- und Betriebsnachzuege fuer Security-Header, `SESSION_COOKIE_SECURE`, App-Shell-Cache und Restore-Test-Smoke.
+- Neues Runbook fuer den Produktiv-Pilot: `docs/PRODUCTIVE_PILOT_RUNBOOK.md`.
+
+### Nicht als erledigt markiert
+
+- Echter Zielhost-Deploy mit Domain/HTTPS.
+- iOS-/Android-Installation auf echten Geraeten.
+- Kamera-/Dateiupload-Test auf echten Smartphones.
+- Echte Offline-Erfassung mit spaeterer Synchronisierung.
+- Serverseitiger PDF-Export und App-Store-App.
+
 ## Nach v0.1.0-mvp – Produktreife Benutzerverwaltung
 
 - Einfache Admin-Benutzerverwaltung mit Aktiv/Deaktiv statt hartem Loeschen.
@@ -9,6 +32,16 @@
 - Der letzte aktive Admin kann nicht deaktiviert oder herabgestuft werden.
 - Review-Haertung: letzter-Admin-Schutz ist transaktional abgesichert, Readonly-Oberflaechen zeigen keine Schreibaktionen, erzwungene Passwortaenderung fuehrt danach zum urspruenglichen Ziel zurueck.
 - Keine oeffentliche Registrierung, kein E-Mail-Passwortreset, keine 2FA/OAuth/LDAP und keine SaaS-Mandantenfaehigkeit.
+
+## Produktivlinie 1 Haertung
+
+- PWA-Minimum ergaenzt: Manifest ist im Layout verlinkt, App-Icons liegen als PNG vor, Apple-Touch-Icon und Theme-Farbe sind gesetzt, der Service Worker cached die App-Shell, holt statische Assets network-first nach und zeigt bei Navigation ohne Verbindung eine Offline-Hinweisseite.
+- Raumfotos, Geraete-Hauptfotos und Typenschildfotos koennen hochgeladen werden; Bilder werden normalisiert und nur ueber geschuetzte Routen ausgeliefert.
+- Raumdokumente sind umgesetzt und erscheinen in der Raumansicht, Raumakte und im Objekt-ZIP-Export.
+- Automatische Geraete-Timeline-Ereignisse fuer Geraeteanlage, Geraeteaenderung und Dokumentupload ergaenzt; Wartungserledigungen erzeugen weiterhin Timeline-Eintraege.
+- Dashboard zeigt Schnellaktionen und zuletzt geaenderte Geraete.
+- Produktionshinweise fuer `APP_ENV=prod`, `APP_DEBUG=false`, HTTPS-`APP_URL` und `SESSION_COOKIE_SECURE=true` dokumentiert.
+- Restore-Test-Script akzeptiert Login-Redirects mit `303 See Other`, passend zur gehaerteten POST-Redirect-Logik.
 
 ## 0.1.0-mvp Release-Kandidat
 
@@ -49,10 +82,8 @@ Dieser Stand ist ein Release-Kandidat fuer das erste kleine, self-hosted OpenHau
 ## Bekannte offene Punkte
 
 - Serverseitiger PDF-Export ist noch nicht implementiert und bleibt ein optionaler spaeterer Ausbaupunkt.
-- Raumdokumente sind noch nicht implementiert.
-- Geraete-Hauptfoto und Typenschildfoto als eigene Felder sind noch nicht implementiert.
-- Automatische Timeline-Ereignisse fuer Geraeteanlage, Aenderungen und Dokumentupload sind noch offen; Wartungserledigungen erzeugen bereits Timeline-Eintraege.
-- PWA/Offline-Funktionen sind nur vorbereitet und nicht Teil dieses Release-Kandidaten.
+- Echte Offline-Erfassung, Upload-Queue und spaetere Synchronisierung sind noch nicht implementiert.
+- PWA-Installation wurde technisch vorbereitet; echte iOS-/Android-Geraetetests sowie Kamera-/Dateiuploads muessen auf dem Zielserver mit HTTPS erfolgen.
 - Es gibt noch keine automatisierte PHPUnit-Testabdeckung; die Release-Pruefung nutzt Build-, Lint-, Smoke- und Restore-Tests.
 
 ## Release-Einschaetzung

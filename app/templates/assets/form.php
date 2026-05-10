@@ -8,7 +8,7 @@ $asset = $asset ?? null;
 <section class="auth-panel form-panel" aria-labelledby="asset-form-title">
     <p class="eyebrow"><?= $e($room['name']) ?></p>
     <h1 id="asset-form-title"><?= $e($title) ?></h1>
-    <form method="post" action="<?= $e($action) ?>" class="form-stack">
+    <form method="post" action="<?= $e($action) ?>" enctype="multipart/form-data" class="form-stack">
         <?= Csrf::field() ?>
         <input type="hidden" name="room_id" value="<?= (int) $room['id'] ?>">
         <?php if ($asset !== null): ?>
@@ -81,6 +81,33 @@ $asset = $asset ?? null;
             <span>Garantie bis</span>
             <input type="date" name="warranty_until" value="<?= $e($asset['warranty_until'] ?? '') ?>">
         </label>
+        <div class="form-grid">
+            <label>
+                <span>Hauptfoto optional</span>
+                <input type="file" name="main_photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            </label>
+            <label>
+                <span>Typenschildfoto optional</span>
+                <input type="file" name="nameplate_photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            </label>
+        </div>
+        <p class="meta-line">Fotos bis 20 MB werden automatisch ausgerichtet, verkleinert und als JPG gespeichert.</p>
+        <?php if ($asset !== null && (!empty($asset['main_photo_path']) || !empty($asset['nameplate_photo_path']))): ?>
+            <div class="asset-photo-preview-grid">
+                <?php if (!empty($asset['main_photo_path'])): ?>
+                    <figure>
+                        <img src="/assets/photo?id=<?= (int) $asset['id'] ?>&type=main" alt="Hauptfoto von <?= $e($asset['name']) ?>">
+                        <figcaption>Aktuelles Hauptfoto</figcaption>
+                    </figure>
+                <?php endif; ?>
+                <?php if (!empty($asset['nameplate_photo_path'])): ?>
+                    <figure>
+                        <img src="/assets/photo?id=<?= (int) $asset['id'] ?>&type=nameplate" alt="Typenschildfoto von <?= $e($asset['name']) ?>">
+                        <figcaption>Aktuelles Typenschildfoto</figcaption>
+                    </figure>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
         <label>
             <span>Zustandsnotiz</span>
             <textarea name="condition_note" rows="4"><?= $e($asset['condition_note'] ?? '') ?></textarea>

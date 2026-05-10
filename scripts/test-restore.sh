@@ -168,7 +168,7 @@ LOGIN_POST_HTTP="$(curl -sS -o /tmp/openhausakte-restore-test-login.out -w '%{ht
   --data-urlencode "email=${ADMIN_EMAIL}" \
   --data-urlencode "password=${ADMIN_PASSWORD}")"
 
-if [ "${LOGIN_POST_HTTP}" != "302" ]; then
+if [ "${LOGIN_POST_HTTP}" != "302" ] && [ "${LOGIN_POST_HTTP}" != "303" ]; then
   echo "Isolated login failed. HTTP code: ${LOGIN_POST_HTTP}" >&2
   exit 1
 fi

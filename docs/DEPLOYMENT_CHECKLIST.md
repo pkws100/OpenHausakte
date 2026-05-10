@@ -16,6 +16,10 @@ cp .env.example .env
   - `DB_ROOT_PASSWORD`
   - `ADMIN_PASSWORD`
 - [ ] `APP_URL` auf die oeffentliche Zieladresse setzen, z. B. `https://hausakte.example.de`.
+- [ ] Produktivmodus setzen:
+  - `APP_ENV=prod`
+  - `APP_DEBUG=false`
+  - `SESSION_COOKIE_SECURE=true` bei HTTPS
 - [ ] `APP_VERSION` und `APP_BUILD` fuer das Deployment setzen oder bewusst beim Default belassen.
 - [ ] Sicherstellen, dass `.env` nicht in Git eingecheckt wird.
 
@@ -57,6 +61,15 @@ docker compose exec -T app php app/bin/seed.php
 - [ ] Uploadlimit im Reverse Proxy passend zu `UPLOAD_MAX_MB` setzen.
 - [ ] MariaDB nicht oeffentlich exponieren; nur der Webserver-Port darf erreichbar sein.
 - [ ] Nach Domainwechsel QR-Codes neu drucken, weil gedruckte QR-Codes die zur Druckzeit konfigurierte `APP_URL` enthalten.
+
+## 3.1 PWA und Smartphone-Installation
+
+- [ ] App unter der oeffentlichen HTTPS-Adresse im Browser oeffnen.
+- [ ] Manifest pruefen: `/manifest.json` liefert App-Name, Start-URL und Icons.
+- [ ] Service Worker pruefen: `/service-worker.js` ist erreichbar und wird vom Browser registriert.
+- [ ] iOS: In Safari "Zum Home-Bildschirm" testen und Start aus dem Homescreen pruefen.
+- [ ] Android: Chrome-Installation testen und Start aus dem Launcher pruefen.
+- [ ] Offline-Fallback testen: App-Shell zeigt bei fehlender Verbindung die Offline-Seite; schreibende Aktionen bleiben bewusst onlinepflichtig.
 
 ## 4. Update-Ablauf
 

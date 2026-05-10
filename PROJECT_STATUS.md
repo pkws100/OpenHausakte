@@ -6,9 +6,13 @@ Diese Datei muss von Codex während der Entwicklung fortlaufend gepflegt werden.
 
 OpenHausakte wird als kleines, stabiles, Mobile-First, self-hosted MVP gebaut. Ziel ist eine lokale Docker-Webanwendung fuer Gebaeude, Raeume, Geraete, Dokumente und Wartungshistorien. Der Scope bleibt bewusst begrenzt: keine ERP-Funktionen, keine Cloud-SaaS-Plattform, keine KI/OCR-Funktionen und keine externen SaaS-Abhaengigkeiten im MVP.
 
-Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Eine kleine Admin-Benutzerverwaltung mit globalen Rollen, Objektzuweisungen, deaktivierbaren Benutzern, Admin-Passwort-Reset und Schutz des letzten aktiven Admins ist umgesetzt. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, manuelle Geraete-Ereignisse mit Timeline, geschuetzte Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt und beruecksichtigt bei Geraeten auch die Inventarnummer. Nicht-Admin-Zugriffe auf Objekte, Raeume, Geraete, Dokumente, Wartungen, QR-Ziele, Druckakten, Suche und ZIP-Export laufen ueber explizite Objektberechtigungen. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert; geschuetzte Datei- und Thumbnail-Routen behandeln HEAD ebenfalls ohne Dateibody. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Das Dashboard zeigt neben Wartungsfaelligkeiten einfache Objekt-/Raum-/Geraete-Kennzahlen. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden. Zusaetzlich kann eine einzelne aktive Objektakte als ZIP mit Textakten, aktiver Raum-/Geraetestruktur und aktiven Geraete-Dokumenten exportiert werden. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden; Restore-Archive werden vor dem Entpacken gegen unsichere Storage-Pfade und Link-Eintraege validiert. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks und Smoke-Tests ist dokumentiert. Raumdokumente, Geraete-Haupt-/Typenschildfoto, automatische Timeline-Ereignisse ausserhalb der Wartungserledigung und optionaler serverseitiger PDF-Export bleiben spaetere Ausbaupunkte.
+Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempotente Migrationen, Admin-Seed, Grundrouting mit Controller-Basis, Fehlerseiten, Logging sowie Login/Logout und Passwortaenderung mit CSRF-Schutz sind umgesetzt und getestet. Eine kleine Admin-Benutzerverwaltung mit globalen Rollen, Objektzuweisungen, deaktivierbaren Benutzern, Admin-Passwort-Reset und Schutz des letzten aktiven Admins ist umgesetzt. Objekt-, Raum- und Geraeteverwaltung, optionale Objekt-Thumbnails mit automatischer Verkleinerung, EXIF-Ausrichtung und Bilddimension-Schutz, Raumfotos, Geraete-Hauptfotos, Typenschildfotos, manuelle und automatische Geraete-Ereignisse mit Timeline, geschuetzte Raum- und Geraete-Dokumente mit sicherem Upload/Download und Bildnormalisierung, Geraete-Wartungsregeln mit Dashboard-Uebersicht sowie der Workflow "Wartung erledigen" mit Wartungshistorie und Timeline-Ereignis sind als Mobile-First-Flows umgesetzt. Eine einfache globale Suche fuer aktive Objekte, Raeume und Geraete ist umgesetzt und beruecksichtigt bei Geraeten auch die Inventarnummer. Nicht-Admin-Zugriffe auf Objekte, Raeume, Geraete, Dokumente, Wartungen, QR-Ziele, Druckakten, Suche und ZIP-Export laufen ueber explizite Objektberechtigungen. HEAD-Requests werden zentral wie GET geroutet und ohne Response-Body ausgeliefert; geschuetzte Datei-, Foto- und Thumbnail-Routen behandeln HEAD ebenfalls ohne Dateibody. Eine sichtbare Versionsanzeige mit Build-Hinweis nach Login sowie ein kleiner Tablet-Layout-Fix fuer Login, Dashboard und Formulare sind umgesetzt. Das Dashboard zeigt neben Wartungsfaelligkeiten einfache Objekt-/Raum-/Geraete-Kennzahlen, Schnellaktionen und zuletzt geaenderte Geraete. Geschuetzte QR-Codes fuer Raeume und Geraete inklusive Druckansicht sind umgesetzt und fuer Deployment/Reverse Proxy ueber `APP_URL` gehaertet. Geschuetzte, browserdruckbare Objektakten, Raumakten und Geraeteakten fuer einzelne aktive Datensaetze sind umgesetzt; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden. Zusaetzlich kann eine einzelne aktive Objektakte als ZIP mit Textakten, aktiver Raum-/Geraetestruktur, Raum-/Geraetefotos und aktiven Raum-/Geraete-Dokumenten exportiert werden. Eine manuelle Backup-/Restore-Grundlage fuer Datenbank, Storage und nicht-sensitive Konfiguration ist per Docker-kompatiblen Scripts umgesetzt und ein isolierter Restore-Test gegen separate Compose-Volumes ist vorhanden; Restore-Archive werden vor dem Entpacken gegen unsichere Storage-Pfade und Link-Eintraege validiert. Das PWA-Minimum mit Manifest, PNG-Icons, Apple-Touch-Icon, Service Worker und Offline-Hinweisseite ist umgesetzt, echte Offline-Erfassung/Synchronisierung bleibt bewusst ausserhalb von Produktivlinie 1. Eine Release- und Deployment-Checkliste fuer Installation, Updates, Reverse Proxy, Backup/Restore, Healthchecks, PWA-Smoke-Tests und Zielserver-Smoke-Tests ist dokumentiert; das Produktiv-Pilot-Runbook beschreibt den naechsten Zielhost-Probelauf auf VPS oder firmeneigenem Docker-Host. Der lokale Stand ist als Release-Kandidat `v0.1.0-pl1-rc1` vorbereitet. Optionaler serverseitiger PDF-Export bleibt ein spaeterer Ausbaupunkt.
 
 ## Letzte Änderung
+
+2026-05-10 Europe/Berlin: Produktiv-Pilot-Release-Kandidat vorbereitet. `VERSION`, `.env.example`, README und Release Notes wurden auf `0.1.0-pl1-rc1` gesetzt; `docs/PRODUCTIVE_PILOT_RUNBOOK.md` beschreibt Zielhost, produktive `.env`, Deployment-Smoke, Backup/Restore, Smartphone-Abnahme, Pilotfreigabe und Rollback. Echte Zielhost- und Smartphone-Tests bleiben bewusst offen, bis ein HTTPS-Docker-Host vorhanden ist.
+
+2026-05-10 Europe/Berlin: Produktiv-Pilot-Release-Kandidat lokal verifiziert. Docker-Build, Composer-Install, PHP-Lint, Migration, Seed, Healthcheck, PWA-HTTP-Smoke, eingeloggter CSRF-Smoke, Backup, Dry-Run-Restore und isolierter Restore-Test waren erfolgreich. Der lokale Stand ist bereit zum Commit und Tag `v0.1.0-pl1-rc1`.
 
 2026-05-07 19:20 Europe/Berlin: Migrationen, Admin-Seed, Login/Logout, CSRF-Schutz und geschuetztes Dashboard ergaenzt. Migrationen, Seed und Login-Flow wurden im laufenden Docker-Setup getestet.
 
@@ -88,6 +92,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 2026-05-10 Europe/Berlin: Login-Redirect-Haertung umgesetzt. Formular-POST-Redirects nutzen nun `303 See Other`, damit Browser nach erfolgreichen POST-Aktionen, insbesondere Login, verlaesslich per GET zur Zielseite wechseln.
 
+2026-05-10 Europe/Berlin: Produktivlinie-1-Haertung umgesetzt. Ergaenzt wurden Raumfoto-Upload, Geraete-Hauptfoto, Typenschildfoto, Raumdokumente, automatische Geraete-Timeline-Ereignisse fuer Anlage/Aenderung/Dokumentupload, Dashboard-Schnellaktionen, zuletzt geaenderte Geraete, PWA-Minimum mit Manifest/Icons/Service Worker/Offline-Hinweisseite, Security-Header und konfigurierbares `SESSION_COOKIE_SECURE`. Objekt-ZIP-Export enthaelt nun auch Raumdokumente sowie Raum-/Geraetefotos. `scripts/test-restore.sh` akzeptiert den gehaerteten Login-Redirect `303`.
+
 ## Erledigt
 
 - [x] Projektidee definiert
@@ -147,6 +153,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] isolierten Restore-Test fuer Backup-Archive implementiert
 - [x] Release- und Deployment-Checkliste dokumentiert
 - [x] Release-Notizen fuer MVP-Release-Kandidat dokumentiert
+- [x] Produktiv-Pilot-Runbook fuer echten Docker-Host dokumentiert
+- [x] Release-Kandidat `v0.1.0-pl1-rc1` lokal vorbereitet
 - [x] Release-Kandidaten-Check technisch ausgefuehrt
 - [x] MVP-/Abnahmedokumente fuer Export-Produktentscheidung aktualisiert
 - [x] Feldtest-Haertung fuer Testserver-Deployment umgesetzt
@@ -159,6 +167,14 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Schutz vor Deaktivierung/Herabstufung des letzten aktiven Admins umgesetzt
 - [x] Review-Findings zur Benutzerverwaltung und Rechte-UI behoben
 - [x] Login-/Formular-Redirects fuer Browser-Kompatibilitaet auf 303 gehaertet
+- [x] Produktivlinie-1-Haertung umgesetzt
+- [x] Raumfoto-Upload mit geschuetzter Auslieferung umgesetzt
+- [x] Geraete-Hauptfoto und Typenschildfoto mit geschuetzter Auslieferung umgesetzt
+- [x] Raumdokumente umgesetzt
+- [x] automatische Timeline-Ereignisse fuer Geraeteanlage, Geraeteaenderung und Dokumentupload umgesetzt
+- [x] Dashboard-Schnellaktionen und zuletzt geaenderte Geraete umgesetzt
+- [x] PWA-Minimum mit Manifest, Icons, Service Worker und Offline-Hinweisseite umgesetzt
+- [x] Abnahmekriterien fuer Produktivlinie 1 technisch geprueft und dokumentiert
 
 ## Geänderte Dateien
 
@@ -166,6 +182,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `.env.example`
 - `.gitignore`
 - `docs/DEPLOYMENT_CHECKLIST.md`
+- `docs/PRODUCTIVE_PILOT_RUNBOOK.md`
 - `docs/RELEASE_NOTES.md`
 - `scripts/backup.sh`
 - `scripts/restore.sh`
@@ -183,6 +200,10 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/public/assets/js/app.js`
 - `app/public/manifest.json`
 - `app/public/service-worker.js`
+- `app/public/offline.html`
+- `app/public/assets/icons/icon-192.png`
+- `app/public/assets/icons/icon-512.png`
+- `app/public/assets/icons/icon-maskable-512.png`
 - `app/src/Controllers/AuthController.php`
 - `app/src/Controllers/AssetController.php`
 - `app/src/Controllers/DashboardController.php`
@@ -265,6 +286,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - `app/storage/exports/.gitkeep`
 - `app/storage/logs/.gitkeep`
 - `README.md`
+- `VERSION`
 - `PROJECT.md`
 - `FEATURES.md`
 - `ACCEPTANCE_CRITERIA.md`
@@ -277,33 +299,34 @@ Lokale, nicht zu versionierende Datei:
 
 ## Offen
 
-- [ ] Dashboard um weitere Schnellaktionen und zuletzt geaenderte Geraete erweitern
 - [ ] Objektfoto optional unterstuetzen
-- [ ] Raumfoto und separate Raumdetailseite umsetzen
-- [ ] Geraetefotos umsetzen
-- [ ] automatische Ereignisse fuer Geraeteanlage, Aenderung und Dokumentupload ergaenzen
-- [ ] Raumdokumente und optionalen serverseitigen PDF-Export spaeter umsetzen
-- [ ] Akzeptanzkriterien Punkt fuer Punkt pruefen
+- [ ] optional Foto/Dokument direkt beim Wartung-erledigen-Workflow hochladen
+- [ ] Timeline filterbar machen, falls einfach moeglich
+- [ ] ZIP-Export fuer einzelne Geraete vorbereiten oder dokumentieren
+- [ ] optionalen serverseitigen PDF-Export spaeter umsetzen
+- [ ] Kamera-/Dateiupload und PWA-Installation auf echten iOS-/Android-Geraeten per HTTPS-Zielsystem testen
+- [ ] einfache PHPUnit-Tests fuer Kernlogik ergaenzen
 
 ## Bekannte Risiken / Probleme
 
 - Lokaler Port `8080` war beim Test bereits belegt. Testlauf erfolgte deshalb auf `http://localhost:8081`.
 - Das initiale Admin-Passwort nutzt in der lokalen `.env` noch den Beispielwert `change_admin_password`; vor echtem Betrieb aendern.
 - Serverseitiger PDF-Export ist noch nicht implementiert, aber kein Pflichtpunkt fuer `v0.1.0-mvp`. Die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export.
-- Geraete-Dokumente und Objekt-Thumbnails sind umgesetzt; Raumdokumente, Raum-/Geraetefoto-Spezialfluesse und automatische Dokument-Timeline-Ereignisse bleiben offen.
+- Geraete-Dokumente, Raumdokumente, Raumfotos, Geraete-Haupt-/Typenschildfotos, Objekt-Thumbnails und automatische Dokument-Timeline-Ereignisse sind umgesetzt.
 - Neue Geraete-Dokumentbilder werden normalisiert; bereits vorhandene hochgeladene Bilddateien bleiben unveraendert.
 - Sehr grosse Bildabmessungen werden vor GD-Decoding abgelehnt, damit komprimierte Riesenbilder nicht den PHP-Speicher erschoepfen.
 - Wartungserledigung und Wartungshistorie sind umgesetzt; optionale Foto-/Dokumentanhaenge direkt beim Wartungserledigen bleiben offen.
-- Raumfotos und eine separate Raumdetailseite bleiben offen; Raum-QR-Codes fuehren im MVP auf die bestehende Geraeteliste des Raums.
-- Geraetefotos und automatische Timeline-Ereignisse sind noch offen; Geraete-QR-Codes fuehren auf die geschuetzte Geraete-Detailseite.
+- Eine separate Raumdetailseite bleibt bewusst nicht noetig; Raum-QR-Codes fuehren im MVP auf die bestehende Geraeteliste mit Raumfoto, QR-Code, Raumdokumenten und Geraeten.
+- Echte Offline-Erfassung, Upload-Queue und spaetere Synchronisierung sind nicht Teil von Produktivlinie 1; die PWA zeigt offline nur eine Hinweisseite und cached statische App-Shell-Dateien.
 - Serverseitiger PDF-Export darf erst als sichtbare Funktion erscheinen, wenn er echt implementiert und getestet ist.
-- Die druckbaren Objekt-, Raum- und Geraeteakten nutzen bewusst die Browser-Druckfunktion und sind zusammen mit dem Objekt-ZIP-Export die MVP-Exportloesung. Raumdokumente und serverseitiger PDF-Export bleiben optionale spaetere Ausbaupunkte. Der ZIP-Export ist aktuell auf einzelne Objektakten begrenzt.
+- Die druckbaren Objekt-, Raum- und Geraeteakten nutzen bewusst die Browser-Druckfunktion und sind zusammen mit dem Objekt-ZIP-Export die MVP-Exportloesung. Der ZIP-Export ist aktuell auf einzelne Objektakten begrenzt.
 - Restore ist bewusst destruktiv und ersetzt Datenbank sowie `app/storage`; deshalb fuehrt `scripts/restore.sh` den Vorgang nur mit `--yes` aus.
 - `scripts/restore.sh` validiert `storage.tar.gz` vor Dry-Run und Restore: akzeptiert werden nur Eintraege unter `app/storage/`; absolute Pfade, `..`, Backslashes, unerwartete Top-Level-Ziele sowie Symlinks/Hardlinks werden abgelehnt.
 - `.env` wird nicht automatisch gesichert, weil dort Secrets stehen; Betreiber muessen `.env` separat sicher verwahren.
 - Der isolierte Restore-Test nutzt eigene Compose-Container und -Volumes. Standardprojekt ist `openhausakte_restore_test`, Standardport `18081`; die Hauptdatenbank wird nicht wiederhergestellt oder ueberschrieben.
 - Die Release-/Deployment-Checkliste bleibt bewusst Dokumentation. Es wurden keine neuen Deployment-Scripts, UI-Funktionen, Cloud-Backups oder Cronjobs eingefuehrt.
 - Release-Kandidaten-Empfehlung: Nach der dokumentierten Export-Produktentscheidung ist der fehlende serverseitige PDF-Export kein Hinderungsgrund fuer `v0.1.0-mvp`. Ein Tag kann empfohlen werden, sofern der abschliessende Abgleich gegen die uebrigen Abnahmekriterien keine anderen Blocker zeigt.
+- Produktiv-Pilot-Freigabe: `v0.1.0-pl1-rc1` ist lokal technisch geprueft und als Kandidat fuer den Zielhost-Probelauf vorbereitet. Die Freigabe fuer echte Kundendaten erfolgt erst nach bestandenem HTTPS-Zielhost-Smoke, Backup/Restore-Test auf Zielhost und iOS-/Android-Smartphone-Abnahme.
 - Benutzerverwaltung bleibt bewusst klein: keine oeffentliche Registrierung, kein E-Mail-Passwortreset, keine 2FA/OAuth/LDAP und keine SaaS-Mandantenfaehigkeit.
 - Nicht-Admins brauchen explizite Objektzuweisungen. Wenn ein Benutzer keine Zuweisung hat, sieht er keine Objekte.
 
@@ -370,6 +393,12 @@ Lokale, nicht zu versionierende Datei:
 - Die Dashboard-Kennzahlen bleiben bewusst einfache aktive Counts fuer Objekte, Raeume und Geraete im aktuellen Zugriffskontext; sie ersetzen keine Auswertungs- oder Reporting-Funktion.
 
 ## Testprotokoll
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Produktiv-Pilot-Release-Kandidat `v0.1.0-pl1-rc1`
+  - Befehle: `git diff --check`, `bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh`, `node --check app/public/service-worker.js`, `node --check app/public/assets/js/app.js`, `docker compose up -d --build`, `docker compose exec -T app composer install --no-interaction`, `docker compose exec -T app composer run lint`, `docker compose exec -T app php app/bin/migrate.php`, `docker compose exec -T app php app/bin/seed.php`, `docker compose exec -T app php app/bin/healthcheck.php`, HTTP-Smoke per `curl` fuer `/login`, `/dashboard`, `/manifest.json`, `/service-worker.js`, `/offline.html`, eingeloggten POST ohne CSRF, `BACKUP_TIMESTAMP=pl1-rc1-20260510-123236 bash scripts/backup.sh`, `bash scripts/restore.sh --dry-run backups/openhausakte-pl1-rc1-20260510-123236.tar.gz`, `bash scripts/test-restore.sh backups/openhausakte-pl1-rc1-20260510-123236.tar.gz`
+  - Ergebnis: Diff-Check sauber; Shell- und JavaScript-Syntax gueltig; Docker-Build erfolgreich; Composer-Abhaengigkeiten unveraendert installiert; PHP-Lint erfolgreich; 13 Migrationen wurden idempotent uebersprungen; Seed laeuft mit lokalem Beispielpasswort-Hinweis; Healthcheck `ok`; `/login`, Manifest, Service Worker und Offline-Seite liefern 200; `/dashboard` leitet ohne Login nach `/login`; eingeloggter POST ohne CSRF liefert 403; Dashboard zeigt `OpenHausakte v0.1.0-pl1-rc1`; Backup, Dry-Run-Restore und isolierter Restore-Test erfolgreich
+  - Offene Fehler: keine lokal reproduzierbaren; Zielhost-Deploy, HTTPS-Secure-Cookie-Pruefung sowie echte iOS-/Android-Installation und Kamera-/Dateiupload bleiben offen, bis der echte Docker-Host bereitsteht
 
 - 2026-05-10 Europe/Berlin
   - Bereich: Benutzerverwaltung Build, Migrationen und Syntax
@@ -1151,3 +1180,27 @@ Lokale, nicht zu versionierende Datei:
   - Befehl: `docker compose up -d --no-build`; Login per CSRF; Admin-`/users`; HEAD `/objects/export?id=...`; temporaere Readonly- und Must-Change-Benutzer mit Objektzuweisung per `curl`/DB angelegt und wieder bereinigt
   - Ergebnis: App-Container laufen; Admin-Login HTTP 302; Benutzerliste markiert letzten aktiven Admin; HEAD-Export liefert HTTP 200 `application/zip` mit 0 Body-Bytes ohne ZIP-Body; Readonly-Dashboard zeigt keinen `/objects/new`-Link, `/objects/new` liefert 403; Konto-Link ist sichtbar; Benutzer mit erzwungener Passwortaenderung wird nach Aenderung zum urspruenglich angefragten Objekt weitergeleitet
   - Offene Fehler: keine
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Produktivlinie-1 Build, PWA und Migration
+  - Befehl: `docker compose up -d --build`, `docker compose restart`, `docker compose exec -T app composer run lint`, `docker compose exec -T app php app/bin/migrate.php`, `docker compose exec -T app php app/bin/seed.php`, frische temporaere Migrationsdatenbank zweimal migriert, `curl` auf `/manifest.json`, `/service-worker.js`, `/offline.html`, `/login` und `/dashboard`
+  - Ergebnis: Build und Restart erfolgreich; Login-Seite liefert HTTP 200, Dashboard ohne Login HTTP 302 nach `/login`; keine PHP-Syntaxfehler; Migrationen laufen idempotent; Seed funktioniert; Manifest enthaelt Icons `192x192`, `512x512` und `maskable`; Service Worker und Offline-Seite werden ausgeliefert. Seed warnt korrekt, dass die lokale `.env` noch den Beispielwert fuer `ADMIN_PASSWORD` nutzt.
+  - Offene Fehler: echte iOS-/Android-Homescreen-Installation kann erst auf einem HTTPS-Zielsystem manuell geprueft werden
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Produktivlinie-1 Upload- und Timeline-Smoke
+  - Befehl: Login per CSRF; temporaeres Geraet mit Hauptfoto und Typenschildfoto angelegt; `/assets/photo?id=...&type=main`, `/assets/photo?id=...&type=nameplate`, Raumdokument-Upload, Geraetedokument-Upload, Raumansicht und Geraetedetail per `curl` geprueft; temporaerer Raum mit Raumfoto angelegt und `/rooms/photo?id=...` geprueft; Testdaten und Testdateien bereinigt
+  - Ergebnis: Foto-Routen liefern angemeldet HTTP 200 `image/jpeg`; Raumdokumente erscheinen in der Raumansicht; Geraetedokumente erscheinen im Geraetedetail; automatische Timeline-Ereignisse `Geraet angelegt` und `Dokument hochgeladen` erscheinen; Raumfoto wird in der Raumansicht angezeigt; Test-Fixtures wurden bereinigt
+  - Offene Fehler: keine
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Produktivlinie-1 Backup und Restore
+  - Befehl: `bash scripts/backup.sh`, `bash scripts/restore.sh --dry-run backups/openhausakte-20260510-121308.tar.gz`, `bash scripts/test-restore.sh backups/openhausakte-20260510-121308.tar.gz`
+  - Ergebnis: Backup wurde erzeugt; Dry-Run validiert Datenbank und Storage ohne Daten zu aendern; isolierter Restore-Test in `openhausakte_restore_test` auf Port `18081` erfolgreich; wiederhergestellte Counts `20:21:18:5` stimmen mit der Hauptdatenbank ueberein; Objekt-, Raum-, Geraete- und Dokumentroute wurden im Restore-Test geprueft
+  - Offene Fehler: keine
+
+- 2026-05-10 Europe/Berlin
+  - Bereich: Nachgezogener Workflow-/UI-/Review-Agent
+  - Befehl: Workflow-Agent, UI-Agent und Review-Agent read-only auf den Produktivlinie-1-Stand angesetzt; danach Findings lokal behoben
+  - Ergebnis: Keine P1-Blocker. Behoben wurden dangling-document-Risiko beim automatischen Dokument-Timeline-Ereignis, mobile Reihenfolge der Raum-Geraeteseite, Schnellaktionsleiste im Geraetedetail, lange Textumbrueche, Touch-Zielhoehen, Dashboard-Redundanz, Service-Worker-Updateverhalten und veraltete Offen-/Risiko-Eintraege in diesem Statusdokument. `ACCEPTANCE_CRITERIA.md` laesst den echten Smartphone-Upload-Test bewusst offen, bis er auf iOS/Android mit HTTPS-Zielsystem erfolgt.
+  - Offene Fehler: echte iOS-/Android-Homescreen-Installation und Kamera-/Dateiupload muessen auf dem Zielsystem manuell geprueft werden; PHPUnit-Tests fuer neue Join-/Exportpfade fehlen noch

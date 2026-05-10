@@ -10,6 +10,7 @@ use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\QrCodeService;
 use OpenHausakte\Core\Session;
+use OpenHausakte\Core\UploadManager;
 use OpenHausakte\Repositories\AssetRepository;
 use OpenHausakte\Repositories\DocumentRepository;
 use OpenHausakte\Repositories\EventRepository;
@@ -33,7 +34,8 @@ final class AssetController extends Controller
         private readonly EventRepository $events = new EventRepository(),
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
         private readonly RoomRepository $rooms = new RoomRepository(),
-        private readonly QrCodeService $qrCodes = new QrCodeService()
+        private readonly QrCodeService $qrCodes = new QrCodeService(),
+        private readonly UploadManager $uploadManager = new UploadManager()
     ) {
     }
 
@@ -50,7 +52,9 @@ final class AssetController extends Controller
         $this->render('assets/index', [
             'title' => 'Geraete',
             'room' => $room,
-            'assets' => $this->assets->allForRoom((int) $room['id']),
+            'assets' => $this->assets->allForRoomWithNextMaintenance((int) $room['id']),
+            'documents' => $this->documents->allForRoom((int) $room['id']),
+            'documentTypeLabels' => DocumentController::DOCUMENT_TYPE_LABELS,
             'roomQr' => $this->qrData('/qr/room?token=' . rawurlencode((string) $room['qr_token']), '/qr/room/print?id=' . (int) $room['id']),
             'statusLabels' => self::STATUS_LABELS,
             'canWrite' => Authorization::canWriteObject($room, $user),
@@ -167,7 +171,23 @@ final class AssetController extends Controller
             return;
         }
 
+        $photos = $this->validatedPhotoUploads('/assets/new?room_id=' . $roomId);
+
+        if ($photos === false) {
+            return;
+        }
+
         $assetId = $this->assets->create($roomId, $data);
+        $this->events->createAutomatic($assetId, (int) $user['id'], 'created', 'Geraet angelegt');
+
+        try {
+            $this->storePhotoUploads($assetId, $photos, []);
+        } catch (\RuntimeException $exception) {
+            Session::flash('danger', 'Geraet wurde ohne Foto angelegt: ' . $exception->getMessage());
+            $this->redirect('/assets/edit?id=' . $assetId);
+            return;
+        }
+
         Session::flash('success', 'Geraet wurde angelegt.');
         $this->redirect('/assets/show?id=' . $assetId);
     }
@@ -228,9 +248,74 @@ final class AssetController extends Controller
             return;
         }
 
+        $photos = $this->validatedPhotoUploads('/assets/edit?id=' . $assetId);
+
+        if ($photos === false) {
+            return;
+        }
+
+        $changedFields = $this->changedAssetFields($asset, $data);
+
         $this->assets->update($assetId, $data);
+
+        try {
+            $storedPhotos = $this->storePhotoUploads($assetId, $photos, $asset);
+        } catch (\RuntimeException $exception) {
+            Session::flash('danger', $exception->getMessage());
+            $this->redirect('/assets/edit?id=' . $assetId);
+            return;
+        }
+
+        if ($changedFields !== [] || $storedPhotos !== []) {
+            $description = $changedFields === []
+                ? 'Fotos aktualisiert.'
+                : 'Geaendert: ' . implode(', ', $changedFields) . ($storedPhotos === [] ? '' : '; Fotos aktualisiert.');
+            $this->events->createAutomatic($assetId, (int) $user['id'], 'updated', 'Geraet aktualisiert', $description);
+        }
+
         Session::flash('success', 'Geraet wurde aktualisiert.');
         $this->redirect('/assets/show?id=' . $assetId);
+    }
+
+    public function photo(): void
+    {
+        $user = Auth::requireLogin();
+        $asset = $this->assetFromQuery($user);
+
+        if ($asset === null) {
+            $this->notFound();
+            return;
+        }
+
+        $type = (string) ($_GET['type'] ?? 'main');
+        $storagePath = match ($type) {
+            'main' => $asset['main_photo_path'] ?? null,
+            'nameplate' => $asset['nameplate_photo_path'] ?? null,
+            default => null,
+        };
+
+        if (!is_string($storagePath) || $storagePath === '') {
+            $this->notFound();
+            return;
+        }
+
+        $path = $this->uploadManager->absolutePath($storagePath);
+
+        if (!is_file($path)) {
+            $this->notFound();
+            return;
+        }
+
+        header('Content-Type: image/jpeg');
+        header('Content-Length: ' . (string) filesize($path));
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: inline');
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+            return;
+        }
+
+        readfile($path);
     }
 
     public function delete(): void
@@ -295,6 +380,87 @@ final class AssetController extends Controller
             'condition_note' => $this->optionalString($_POST['condition_note'] ?? null),
             'notes' => $this->optionalString($_POST['notes'] ?? null),
         ];
+    }
+
+    private function validatedPhotoUploads(string $redirectTo): array|false
+    {
+        $photos = [];
+
+        foreach (['main_photo' => 'main', 'nameplate_photo' => 'nameplate'] as $field => $type) {
+            $file = $_FILES[$field] ?? [];
+
+            if (!$this->uploadManager->hasUploadedFile($file)) {
+                continue;
+            }
+
+            try {
+                $photos[$type] = $this->uploadManager->validateAssetPhoto($file);
+            } catch (\RuntimeException $exception) {
+                Session::flash('danger', $exception->getMessage());
+                $this->redirect($redirectTo);
+                return false;
+            }
+        }
+
+        return $photos;
+    }
+
+    private function storePhotoUploads(int $assetId, array $photos, array $previousAsset): array
+    {
+        $stored = [];
+
+        foreach ($photos as $type => $metadata) {
+            $photoData = $this->uploadManager->storeValidatedAssetPhoto($metadata, $assetId, (string) $type);
+            $column = $type === 'nameplate' ? 'nameplate_photo_path' : 'main_photo_path';
+            $this->assets->updatePhotoPath($assetId, $column, (string) $photoData['storage_path']);
+            $this->removeStoredFile($previousAsset[$column] ?? null);
+            $stored[] = (string) $type;
+        }
+
+        return $stored;
+    }
+
+    private function removeStoredFile(mixed $storagePath): void
+    {
+        if (!is_string($storagePath) || $storagePath === '') {
+            return;
+        }
+
+        $path = $this->uploadManager->absolutePath($storagePath);
+
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+
+    private function changedAssetFields(array $asset, array $data): array
+    {
+        $labels = [
+            'category_id' => 'Kategorie',
+            'name' => 'Name',
+            'manufacturer' => 'Hersteller',
+            'model' => 'Modell',
+            'serial_number' => 'Seriennummer',
+            'inventory_number' => 'Inventarnummer',
+            'purchase_date' => 'Kaufdatum',
+            'install_date' => 'Installationsdatum',
+            'warranty_until' => 'Garantie',
+            'status' => 'Status',
+            'condition_note' => 'Zustand',
+            'notes' => 'Notizen',
+        ];
+        $changed = [];
+
+        foreach ($labels as $field => $label) {
+            $oldValue = $asset[$field] ?? null;
+            $newValue = $data[$field] ?? null;
+
+            if ((string) ($oldValue ?? '') !== (string) ($newValue ?? '')) {
+                $changed[] = $label;
+            }
+        }
+
+        return $changed;
     }
 
     private function categoryId(mixed $value): ?int

@@ -151,15 +151,15 @@ MVP sollte in README deutlich erklären:
 
 ## Sicherheits-Checkliste vor „fertig“
 
-- [ ] Login funktioniert
-- [ ] Passwort wird gehasht gespeichert
-- [ ] Logout funktioniert
-- [ ] geschützte Seiten sind ohne Login nicht erreichbar
-- [ ] CSRF bei Formularen aktiv
-- [ ] Uploads können kein PHP ausführen
-- [ ] Dokumentdownload prüft Login
-- [ ] Dokumentdownload, Druckakten, Suche und Export pruefen Objektberechtigungen
-- [ ] letzter aktiver Admin kann nicht deaktiviert oder herabgestuft werden
-- [ ] SQL nutzt Prepared Statements
-- [ ] `.env` nicht im Repo
-- [ ] Produktivmodus zeigt keine Debugdaten
+- [x] Login funktioniert
+- [x] Passwort wird gehasht gespeichert
+- [x] Logout funktioniert
+- [x] geschützte Seiten sind ohne Login nicht erreichbar
+- [x] CSRF bei Formularen aktiv
+- [x] Uploads können kein PHP ausführen
+- [x] Dokumentdownload prüft Login
+- [x] Dokumentdownload, Druckakten, Suche und Export pruefen Objektberechtigungen
+- [x] letzter aktiver Admin kann nicht deaktiviert oder herabgestuft werden
+- [x] SQL nutzt Prepared Statements
+- [x] `.env` nicht im Repo
+- [x] Produktivmodus zeigt keine Debugdaten

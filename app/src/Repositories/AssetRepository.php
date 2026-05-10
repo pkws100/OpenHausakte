@@ -77,6 +77,32 @@ final class AssetRepository
         return (int) $statement->fetchColumn();
     }
 
+    public function recentlyUpdatedForUser(array $user, int $limit = 5): array
+    {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
+        $sql = 'SELECT a.*, c.name AS category_name, r.name AS room_name, r.object_id,
+                o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
+            FROM assets a
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            LEFT JOIN asset_categories c ON c.id = a.category_id';
+        $params = [];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
+        }
+
+        $sql .= ' WHERE a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1
+            ORDER BY a.updated_at DESC, a.name ASC
+            LIMIT ' . max(1, min(20, $limit));
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function findForUser(int $id, array $user): ?array
     {
         $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
@@ -204,6 +230,24 @@ final class AssetRepository
             'status' => $data['status'],
             'condition_note' => $data['condition_note'],
             'notes' => $data['notes'],
+        ]);
+    }
+
+    public function updatePhotoPath(int $id, string $column, string $storagePath): void
+    {
+        if (!in_array($column, ['main_photo_path', 'nameplate_photo_path'], true)) {
+            throw new \InvalidArgumentException('Ungueltige Fotospalte.');
+        }
+
+        $statement = Database::connection()->prepare(
+            'UPDATE assets
+            SET ' . $column . ' = :storage_path,
+                updated_at = NOW()
+            WHERE id = :id AND is_active = 1'
+        );
+        $statement->execute([
+            'id' => $id,
+            'storage_path' => $storagePath,
         ]);
     }
 

@@ -384,6 +384,7 @@ final class ObjectController extends Controller
         $rooms = [];
 
         foreach ($this->rooms->allForObject($objectId) as $room) {
+            $room['documents'] = $this->documents->allForRoom((int) $room['id']);
             $assets = [];
 
             foreach ($this->assets->allForRoom((int) $room['id']) as $asset) {

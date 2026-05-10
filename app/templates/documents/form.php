@@ -3,15 +3,24 @@
 use OpenHausakte\Core\Csrf;
 
 $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$targetType = (string) ($target['target_type'] ?? 'asset');
+$targetLabel = $targetType === 'room' ? 'Raumdokument' : 'Geraetedokument';
+$targetName = $targetType === 'room' ? (string) $target['name'] : (string) $target['name'];
+$backUrl = $targetType === 'room' ? '/assets?room_id=' . (int) $target['id'] : '/assets/show?id=' . (int) $target['id'];
 ?>
 <section class="auth-panel form-panel" aria-labelledby="document-form-title">
-    <p class="eyebrow"><?= $e($asset['object_name']) ?> / <?= $e($asset['room_name']) ?></p>
-    <h1 id="document-form-title">Dokument hochladen</h1>
-    <p class="lead"><?= $e($asset['name']) ?></p>
+    <p class="eyebrow">
+        <?= $targetType === 'room'
+            ? $e($target['object_name'])
+            : $e($target['object_name']) . ' / ' . $e($target['room_name']) ?>
+    </p>
+    <h1 id="document-form-title"><?= $e($targetLabel) ?> hochladen</h1>
+    <p class="lead"><?= $e($targetName) ?></p>
 
     <form method="post" action="/documents" enctype="multipart/form-data" class="form-stack">
         <?= Csrf::field() ?>
-        <input type="hidden" name="asset_id" value="<?= (int) $asset['id'] ?>">
+        <input type="hidden" name="target_type" value="<?= $e($targetType) ?>">
+        <input type="hidden" name="target_id" value="<?= (int) $target['id'] ?>">
 
         <label>
             <span>Dokumenttyp</span>
@@ -32,6 +41,6 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
         <p class="meta-line">PDF bis 10 MB. Fotos bis 20 MB werden automatisch ausgerichtet, verkleinert und als JPG gespeichert.</p>
 
         <button class="primary-button" type="submit">Dokument hochladen</button>
-        <a class="secondary-link" href="/assets/show?id=<?= (int) $asset['id'] ?>">Abbrechen</a>
+        <a class="secondary-link" href="<?= $e($backUrl) ?>">Abbrechen</a>
     </form>
 </section>

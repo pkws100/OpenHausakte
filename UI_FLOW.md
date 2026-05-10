@@ -198,5 +198,6 @@ MVP optional:
 - Theme-Color
 - Start-URL
 - Display standalone
+- Service Worker fuer App-Shell und Offline-Hinweisseite
 
-Offline-Erfassung ist nicht MVP, darf aber vorbereitet werden.
+Offline-Erfassung ist nicht MVP. Die App darf offline starten und einen Hinweis zeigen; Datenerfassung, Uploads und Synchronisierung bleiben onlinepflichtig.

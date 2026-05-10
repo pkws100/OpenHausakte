@@ -4,131 +4,131 @@ Codex darf das MVP nur als fertig bezeichnen, wenn diese Kriterien erfüllt und 
 
 ## Installation
 
-- [ ] Repository enthält `docker-compose.yml`
-- [ ] Repository enthält `.env.example`
-- [ ] `docker compose up -d --build` startet alle Container
-- [ ] Weboberfläche ist über konfigurierten Port erreichbar
-- [ ] MariaDB-Daten bleiben nach Container-Neustart erhalten
-- [ ] Uploads bleiben nach Container-Neustart erhalten
-- [ ] README enthält klare Installationsanleitung
+- [x] Repository enthält `docker-compose.yml`
+- [x] Repository enthält `.env.example`
+- [x] `docker compose up -d --build` startet alle Container
+- [x] Weboberfläche ist über konfigurierten Port erreichbar
+- [x] MariaDB-Daten bleiben nach Container-Neustart erhalten
+- [x] Uploads bleiben nach Container-Neustart erhalten
+- [x] README enthält klare Installationsanleitung
 
 ## Migrationen
 
-- [ ] Migrationen laufen auf leerer Datenbank
-- [ ] Migrationen legen alle MVP-Tabellen an
-- [ ] Migrationen können nicht versehentlich Daten löschen
-- [ ] ausgeführte Migrationen werden dokumentiert
-- [ ] Seed/Admin-Anlage funktioniert
+- [x] Migrationen laufen auf leerer Datenbank
+- [x] Migrationen legen alle MVP-Tabellen an
+- [x] Migrationen können nicht versehentlich Daten löschen
+- [x] ausgeführte Migrationen werden dokumentiert
+- [x] Seed/Admin-Anlage funktioniert
 
 ## Login und Sicherheit
 
-- [ ] Admin kann sich einloggen
-- [ ] Logout funktioniert
-- [ ] geschützte Seiten sind ohne Login nicht erreichbar
-- [ ] Passwörter werden gehasht gespeichert
-- [ ] Formulare nutzen CSRF-Schutz
-- [ ] Datenbankzugriffe nutzen Prepared Statements
-- [ ] Uploads erlauben keine ausführbaren Dateien
-- [ ] Dokumente sind nicht öffentlich ohne Login abrufbar
-- [ ] `.env` ist nicht versioniert
+- [x] Admin kann sich einloggen
+- [x] Logout funktioniert
+- [x] geschützte Seiten sind ohne Login nicht erreichbar
+- [x] Passwörter werden gehasht gespeichert
+- [x] Formulare nutzen CSRF-Schutz
+- [x] Datenbankzugriffe nutzen Prepared Statements
+- [x] Uploads erlauben keine ausführbaren Dateien
+- [x] Dokumente sind nicht öffentlich ohne Login abrufbar
+- [x] `.env` ist nicht versioniert
 
 ## Objekte
 
-- [ ] Objekt kann angelegt werden
-- [ ] Objekt kann bearbeitet werden
-- [ ] Objekt kann angezeigt werden
-- [ ] Objekt kann archiviert/deaktiviert werden
-- [ ] Objekt zeigt zugehörige Räume
+- [x] Objekt kann angelegt werden
+- [x] Objekt kann bearbeitet werden
+- [x] Objekt kann angezeigt werden
+- [x] Objekt kann archiviert/deaktiviert werden
+- [x] Objekt zeigt zugehörige Räume
 
 ## Räume
 
-- [ ] Raum kann in Objekt angelegt werden
-- [ ] Raum kann bearbeitet werden
-- [ ] Raumfoto kann hochgeladen werden
-- [ ] Raumdetailseite zeigt Geräte
-- [ ] Raumdetailseite bietet „Gerät hinzufügen“
-- [ ] Raum hat QR-Code oder QR-Link
+- [x] Raum kann in Objekt angelegt werden
+- [x] Raum kann bearbeitet werden
+- [x] Raumfoto kann hochgeladen werden
+- [x] Raumdetailseite zeigt Geräte
+- [x] Raumdetailseite bietet „Gerät hinzufügen“
+- [x] Raum hat QR-Code oder QR-Link
 
 ## Geräte
 
-- [ ] Gerät kann in Raum angelegt werden
-- [ ] nur Name und Raum sind Pflicht
-- [ ] Gerät kann bearbeitet werden
-- [ ] Gerät kann Status wechseln
-- [ ] Gerät kann Hersteller/Modell/Seriennummer speichern
-- [ ] Gerät kann Kaufdatum/Installationsdatum/Garantie speichern
-- [ ] Hauptfoto kann hochgeladen werden
-- [ ] Typenschildfoto kann hochgeladen werden
-- [ ] Gerätedetailseite zeigt alle relevanten Daten
-- [ ] Gerät hat QR-Code oder QR-Link
+- [x] Gerät kann in Raum angelegt werden
+- [x] nur Name und Raum sind Pflicht
+- [x] Gerät kann bearbeitet werden
+- [x] Gerät kann Status wechseln
+- [x] Gerät kann Hersteller/Modell/Seriennummer speichern
+- [x] Gerät kann Kaufdatum/Installationsdatum/Garantie speichern
+- [x] Hauptfoto kann hochgeladen werden
+- [x] Typenschildfoto kann hochgeladen werden
+- [x] Gerätedetailseite zeigt alle relevanten Daten
+- [x] Gerät hat QR-Code oder QR-Link
 
 ## Dokumente
 
-- [ ] Dokument kann zu Gerät hochgeladen werden
-- [ ] Dokument kann zu Raum hochgeladen werden
-- [ ] Dokumenttyp kann gewählt werden
-- [ ] Dokumentliste wird angezeigt
-- [ ] Dokument kann heruntergeladen/geöffnet werden
-- [ ] Dokument kann gelöscht werden
-- [ ] Uploadgrößenlimit funktioniert
-- [ ] falsche Dateitypen werden abgelehnt
+- [x] Dokument kann zu Gerät hochgeladen werden
+- [x] Dokument kann zu Raum hochgeladen werden
+- [x] Dokumenttyp kann gewählt werden
+- [x] Dokumentliste wird angezeigt
+- [x] Dokument kann heruntergeladen/geöffnet werden
+- [x] Dokument kann gelöscht werden
+- [x] Uploadgrößenlimit funktioniert
+- [x] falsche Dateitypen werden abgelehnt
 
 ## Wartungen
 
-- [ ] Wartungsregel kann zu Gerät angelegt werden
-- [ ] Intervall kann gespeichert werden
-- [ ] nächste Fälligkeit wird berechnet
-- [ ] Wartung kann als erledigt markiert werden
-- [ ] erledigte Wartung erscheint in Historie
-- [ ] Dashboard zeigt fällige Wartungen
-- [ ] Dashboard zeigt demnächst fällige Wartungen
+- [x] Wartungsregel kann zu Gerät angelegt werden
+- [x] Intervall kann gespeichert werden
+- [x] nächste Fälligkeit wird berechnet
+- [x] Wartung kann als erledigt markiert werden
+- [x] erledigte Wartung erscheint in Historie
+- [x] Dashboard zeigt fällige Wartungen
+- [x] Dashboard zeigt demnächst fällige Wartungen
 
 ## Timeline
 
-- [ ] Gerätedetailseite zeigt Timeline
-- [ ] Geräteanlage erzeugt Timeline-Ereignis
-- [ ] Dokumentupload erzeugt Timeline-Ereignis
-- [ ] Wartung erzeugt Timeline-Ereignis
-- [ ] Defekt/Reparatur kann manuell als Ereignis erfasst werden
+- [x] Gerätedetailseite zeigt Timeline
+- [x] Geräteanlage erzeugt Timeline-Ereignis
+- [x] Dokumentupload erzeugt Timeline-Ereignis
+- [x] Wartung erzeugt Timeline-Ereignis
+- [x] Defekt/Reparatur kann manuell als Ereignis erfasst werden
 
 ## Suche
 
-- [ ] Suche findet Gerätenamen
-- [ ] Suche findet Hersteller
-- [ ] Suche findet Modell
-- [ ] Suche findet Seriennummer
-- [ ] Suchergebnisse sind mobil lesbar
+- [x] Suche findet Gerätenamen
+- [x] Suche findet Hersteller
+- [x] Suche findet Modell
+- [x] Suche findet Seriennummer
+- [x] Suchergebnisse sind mobil lesbar
 
 ## Export
 
-- [ ] Gerät hat eine geschützte HTML-Druckakte
-- [ ] Raum hat eine geschützte HTML-Druckakte
-- [ ] Objekt hat eine geschützte HTML-Druckakte
-- [ ] Druckakten können über den Browser als PDF gespeichert werden
-- [ ] Geräteakte enthält Stammdaten, Dokumentliste, Wartungen und Timeline
-- [ ] Objektakte kann als ZIP inklusive Dokumenten exportiert werden
-- [ ] Exportbutton ist nicht sichtbar, wenn Export nicht funktioniert
+- [x] Gerät hat eine geschützte HTML-Druckakte
+- [x] Raum hat eine geschützte HTML-Druckakte
+- [x] Objekt hat eine geschützte HTML-Druckakte
+- [x] Druckakten können über den Browser als PDF gespeichert werden
+- [x] Geräteakte enthält Stammdaten, Dokumentliste, Wartungen und Timeline
+- [x] Objektakte kann als ZIP inklusive Dokumenten exportiert werden
+- [x] Exportbutton ist nicht sichtbar, wenn Export nicht funktioniert
 
 ## Mobile First
 
-- [ ] Dashboard ist auf Smartphone bedienbar
-- [ ] Raumansicht ist auf Smartphone bedienbar
-- [ ] Gerätedetailseite ist auf Smartphone bedienbar
-- [ ] Gerät anlegen ist auf Smartphone bedienbar
+- [x] Dashboard ist auf Smartphone bedienbar
+- [x] Raumansicht ist auf Smartphone bedienbar
+- [x] Gerätedetailseite ist auf Smartphone bedienbar
+- [x] Gerät anlegen ist auf Smartphone bedienbar
 - [ ] Upload ist auf Smartphone bedienbar
-- [ ] Wartung erledigen ist auf Smartphone bedienbar
-- [ ] keine zentrale Funktion hängt an breiten Tabellen
+- [x] Wartung erledigen ist auf Smartphone bedienbar
+- [x] keine zentrale Funktion hängt an breiten Tabellen
 
 ## Tests / Prüfungen
 
-- [ ] `php -l` wurde über PHP-Dateien ausgeführt
-- [ ] Docker-Neustart wurde getestet
-- [ ] Login/Logout manuell getestet
-- [ ] CRUD Objekt/Raum/Gerät manuell getestet
-- [ ] Upload manuell getestet
-- [ ] Wartung manuell getestet
-- [ ] Druckakten und ZIP-Export manuell getestet
-- [ ] bekannte Fehler in `PROJECT_STATUS.md` dokumentiert
+- [x] `php -l` wurde über PHP-Dateien ausgeführt
+- [x] Docker-Neustart wurde getestet
+- [x] Login/Logout manuell getestet
+- [x] CRUD Objekt/Raum/Gerät manuell getestet
+- [x] Upload manuell getestet
+- [x] Wartung manuell getestet
+- [x] Druckakten und ZIP-Export manuell getestet
+- [x] bekannte Fehler in `PROJECT_STATUS.md` dokumentiert
 
 ## Abschlussregel
 

@@ -26,6 +26,7 @@ openhausakte/
 │
 ├── docs/
 │   ├── DEPLOYMENT_CHECKLIST.md
+│   ├── PRODUCTIVE_PILOT_RUNBOOK.md
 │   └── RELEASE_NOTES.md
 │
 ├── scripts/
@@ -38,12 +39,16 @@ openhausakte/
 │   │   ├── index.php
 │   │   ├── manifest.json
 │   │   ├── service-worker.js
+│   │   ├── offline.html
 │   │   └── assets/
 │   │       ├── css/
 │   │       │   └── app.css
 │   │       ├── js/
 │   │       │   └── app.js
 │   │       └── icons/
+│   │           ├── icon-192.png
+│   │           ├── icon-512.png
+│   │           └── icon-maskable-512.png
 │   │
 │   ├── src/
 │   │   ├── Core/

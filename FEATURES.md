@@ -19,6 +19,7 @@
 - geschuetzte HTML-Druckakten mit Browserfunktion "Als PDF speichern"
 - ZIP-Export fuer einzelne Objektakte inklusive Dokumenten
 - Docker-Installation
+- installierbares PWA-Minimum ohne Offline-Datensynchronisierung
 
 ### Soll nach MVP 0.1
 
@@ -42,7 +43,7 @@
 - Hosted-Version
 - White-Label
 - REST-API
-- mobile Offline-Erfassung
+- mobile Offline-Erfassung mit spaeterer Synchronisierung
 - Barcode-/QR-Code-Scanner
 - Geräteerkennung anhand Typenschildfoto
 
@@ -110,10 +111,13 @@ Funktionen:
 - Wartungen anzeigen
 - QR-Code anzeigen
 
-### 5. Dokumente
+### 5. Fotos und Dokumente
 
 Funktionen:
 
+- Raumfoto speichern
+- Geraete-Hauptfoto speichern
+- Typenschildfoto speichern
 - Upload pro Gerät
 - Upload pro Raum
 - Dokumenttyp wählen
@@ -150,6 +154,7 @@ Automatische Timeline-Ereignisse:
 - Dokument hochgeladen
 - Wartung erledigt
 - Status geändert
+- Gerät geändert
 
 Manuelle Timeline-Ereignisse:
 
@@ -203,6 +208,10 @@ Die Geraeteakte enthaelt:
 - Timeline
 
 Ein echter serverseitiger PDF-Export bleibt ein optionaler spaeterer Ausbaupunkt und ist kein Pflichtpunkt fuer Version 0.1.
+
+### 11. PWA-Minimum
+
+Das MVP enthaelt ein verlinktes Web-App-Manifest, PNG-Icons, Apple-Touch-Icon, Theme-Farbe, Service-Worker-Registrierung und eine Offline-Hinweisseite. Der Service Worker cached nur die App-Shell und statische Dateien. Echte Offline-Erfassung, Upload-Queue oder spaetere Synchronisierung sind bewusst nicht Teil von Version 0.1.
 
 ## Bedienprinzip
 

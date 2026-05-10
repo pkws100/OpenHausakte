@@ -67,6 +67,79 @@ final class UploadManager
         );
     }
 
+    public function storeRoomDocument(array $file, int $roomId): array
+    {
+        $metadata = $this->validateUpload(
+            $file,
+            self::DOCUMENT_IMAGE_UPLOAD_MAX_BYTES,
+            self::ALLOWED_ORIGINAL_EXTENSIONS,
+            self::ALLOWED_MIME_EXTENSIONS,
+            'Die Datei darf maximal 20 MB gross sein.'
+        );
+
+        if ($metadata['mime_type'] === 'application/pdf') {
+            if ((int) $metadata['file_size'] > self::MAX_BYTES) {
+                throw new RuntimeException('Die PDF-Datei darf maximal 10 MB gross sein.');
+            }
+
+            return $this->storeValidatedUpload($metadata, 'uploads/documents/rooms/' . $roomId);
+        }
+
+        $this->assertSafeImageDimensions((string) $metadata['tmp_path']);
+
+        return $this->storeNormalizedImage(
+            $metadata,
+            'uploads/documents/rooms/' . $roomId,
+            self::DOCUMENT_IMAGE_MAX_EDGE,
+            self::DOCUMENT_IMAGE_MAX_BYTES,
+            'Das normalisierte Bild ist weiterhin groesser als 10 MB.',
+            'Das Bild konnte nicht gespeichert werden.'
+        );
+    }
+
+    public function validateAssetPhoto(array $file): array
+    {
+        $metadata = $this->validateUpload(
+            $file,
+            self::DOCUMENT_IMAGE_UPLOAD_MAX_BYTES,
+            self::ALLOWED_IMAGE_ORIGINAL_EXTENSIONS,
+            self::ALLOWED_IMAGE_MIME_EXTENSIONS,
+            'Das Foto darf maximal 20 MB gross sein.'
+        );
+
+        $this->assertSafeImageDimensions((string) $metadata['tmp_path']);
+
+        return $metadata;
+    }
+
+    public function storeValidatedAssetPhoto(array $metadata, int $assetId, string $photoType): array
+    {
+        $directory = $photoType === 'nameplate'
+            ? 'uploads/assets/' . $assetId . '/nameplate'
+            : 'uploads/assets/' . $assetId . '/main';
+
+        return $this->storeNormalizedImage(
+            $metadata,
+            $directory,
+            self::DOCUMENT_IMAGE_MAX_EDGE,
+            self::DOCUMENT_IMAGE_MAX_BYTES,
+            'Das normalisierte Foto ist weiterhin groesser als 10 MB.',
+            'Das Foto konnte nicht gespeichert werden.'
+        );
+    }
+
+    public function storeValidatedRoomPhoto(array $metadata, int $roomId): array
+    {
+        return $this->storeNormalizedImage(
+            $metadata,
+            'uploads/rooms/' . $roomId . '/photo',
+            self::DOCUMENT_IMAGE_MAX_EDGE,
+            self::DOCUMENT_IMAGE_MAX_BYTES,
+            'Das normalisierte Raumfoto ist weiterhin groesser als 10 MB.',
+            'Das Raumfoto konnte nicht gespeichert werden.'
+        );
+    }
+
     public function storeObjectThumbnail(array $file, int $objectId): array
     {
         return $this->storeValidatedObjectThumbnail($this->validateObjectThumbnail($file), $objectId);

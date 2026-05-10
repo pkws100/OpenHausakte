@@ -75,6 +75,26 @@ $date = static fn (?string $value): string => $value === null || $value === '' ?
         </dl>
     </div>
 
+    <?php if (!empty($asset['main_photo_path']) || !empty($asset['nameplate_photo_path'])): ?>
+        <div class="content-block print-section">
+            <h2>Fotos</h2>
+            <div class="asset-photo-grid">
+                <?php if (!empty($asset['main_photo_path'])): ?>
+                    <figure>
+                        <img src="/assets/photo?id=<?= (int) $asset['id'] ?>&type=main" alt="Hauptfoto von <?= $e($asset['name']) ?>">
+                        <figcaption>Hauptfoto</figcaption>
+                    </figure>
+                <?php endif; ?>
+                <?php if (!empty($asset['nameplate_photo_path'])): ?>
+                    <figure>
+                        <img src="/assets/photo?id=<?= (int) $asset['id'] ?>&type=nameplate" alt="Typenschildfoto von <?= $e($asset['name']) ?>">
+                        <figcaption>Typenschild</figcaption>
+                    </figure>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <div class="content-block print-section">
         <h2>Notizen</h2>
         <?php if (empty($asset['condition_note']) && empty($asset['notes'])): ?>

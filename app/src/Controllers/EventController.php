@@ -15,6 +15,9 @@ use OpenHausakte\Repositories\EventRepository;
 final class EventController extends Controller
 {
     public const EVENT_TYPE_LABELS = [
+        'created' => 'Angelegt',
+        'updated' => 'Geaendert',
+        'document' => 'Dokument',
         'purchased' => 'Gekauft',
         'installed' => 'Installiert',
         'maintenance' => 'Wartung',

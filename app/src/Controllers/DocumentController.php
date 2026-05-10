@@ -8,10 +8,13 @@ use OpenHausakte\Core\Auth;
 use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Controller;
 use OpenHausakte\Core\Csrf;
+use OpenHausakte\Core\Logger;
 use OpenHausakte\Core\Session;
 use OpenHausakte\Core\UploadManager;
 use OpenHausakte\Repositories\AssetRepository;
 use OpenHausakte\Repositories\DocumentRepository;
+use OpenHausakte\Repositories\EventRepository;
+use OpenHausakte\Repositories\RoomRepository;
 use RuntimeException;
 use Throwable;
 
@@ -30,6 +33,8 @@ final class DocumentController extends Controller
     public function __construct(
         private readonly DocumentRepository $documents = new DocumentRepository(),
         private readonly AssetRepository $assets = new AssetRepository(),
+        private readonly RoomRepository $rooms = new RoomRepository(),
+        private readonly EventRepository $events = new EventRepository(),
         private readonly UploadManager $uploadManager = new UploadManager()
     ) {
     }
@@ -37,21 +42,21 @@ final class DocumentController extends Controller
     public function createForm(): void
     {
         $user = Auth::requireLogin();
-        $asset = $this->assetFromQuery($user);
+        $target = $this->targetFromQuery($user);
 
-        if ($asset === null) {
+        if ($target === null) {
             $this->notFound();
             return;
         }
 
-        if (!Authorization::canWriteObject($asset, $user)) {
+        if (!Authorization::canWriteObject($target, $user)) {
             $this->forbidden();
             return;
         }
 
         $this->render('documents/form', [
             'title' => 'Dokument hochladen',
-            'asset' => $asset,
+            'target' => $target,
             'documentTypeLabels' => self::DOCUMENT_TYPE_LABELS,
         ]);
     }
@@ -65,42 +70,65 @@ final class DocumentController extends Controller
             return;
         }
 
-        $assetId = $this->positiveInt($_POST['asset_id'] ?? null);
-        $asset = $this->assets->findForUser($assetId, $user);
+        $targetType = (string) ($_POST['target_type'] ?? '');
+        $targetId = $this->positiveInt($_POST['target_id'] ?? null);
+        $target = $this->targetFromPost($targetType, $targetId, $user);
 
-        if ($asset === null) {
+        if ($target === null) {
             $this->notFound();
             return;
         }
 
-        if (!Authorization::canWriteObject($asset, $user)) {
+        if (!Authorization::canWriteObject($target, $user)) {
             $this->forbidden();
             return;
         }
 
         try {
-            $fileData = $this->uploadManager->storeAssetDocument($_FILES['document'] ?? [], $assetId);
+            $fileData = $targetType === 'room'
+                ? $this->uploadManager->storeRoomDocument($_FILES['document'] ?? [], $targetId)
+                : $this->uploadManager->storeAssetDocument($_FILES['document'] ?? [], $targetId);
         } catch (RuntimeException $exception) {
             Session::flash('danger', $exception->getMessage());
-            $this->redirect('/documents/new?asset_id=' . $assetId);
+            $this->redirect($this->documentFormUrl($targetType, $targetId));
             return;
         }
 
         try {
-            $this->documents->create($assetId, (int) $user['id'], [
+            $documentData = [
                 ...$fileData,
                 'document_type' => $this->documentType($_POST['document_type'] ?? null),
                 'title' => $this->optionalString($_POST['title'] ?? null),
-            ]);
+            ];
+
+            if ($targetType === 'room') {
+                $this->documents->createForRoom($targetId, (int) $user['id'], $documentData);
+            } else {
+                $this->documents->create($targetId, (int) $user['id'], $documentData);
+            }
         } catch (Throwable) {
             $this->removeStoredFile($fileData['storage_path'] ?? null);
             Session::flash('danger', 'Dokument konnte nicht gespeichert werden.');
-            $this->redirect('/documents/new?asset_id=' . $assetId);
+            $this->redirect($this->documentFormUrl($targetType, $targetId));
             return;
         }
 
+        if ($targetType === 'asset') {
+            try {
+                $this->events->createAutomatic(
+                    $targetId,
+                    (int) $user['id'],
+                    'document',
+                    'Dokument hochgeladen',
+                    $documentData['title'] ?? $documentData['original_filename']
+                );
+            } catch (Throwable $throwable) {
+                Logger::exception($throwable);
+            }
+        }
+
         Session::flash('success', 'Dokument wurde hochgeladen.');
-        $this->redirect('/assets/show?id=' . $assetId);
+        $this->redirect($this->targetRedirectUrl($targetType, $targetId));
     }
 
     public function download(): void
@@ -156,12 +184,35 @@ final class DocumentController extends Controller
 
         $this->documents->deactivate($documentId);
         Session::flash('success', 'Dokument wurde archiviert.');
-        $this->redirect('/assets/show?id=' . (int) $document['asset_id']);
+        $this->redirect($this->targetRedirectUrl((string) $document['related_type'], (int) $document['related_id']));
     }
 
-    private function assetFromQuery(array $user): ?array
+    private function targetFromQuery(array $user): ?array
     {
-        return $this->assets->findForUser($this->positiveInt($_GET['asset_id'] ?? null), $user);
+        $assetId = $this->positiveInt($_GET['asset_id'] ?? null);
+
+        if ($assetId > 0) {
+            $asset = $this->assets->findForUser($assetId, $user);
+            return $asset === null ? null : $asset + ['target_type' => 'asset'];
+        }
+
+        $roomId = $this->positiveInt($_GET['room_id'] ?? null);
+
+        if ($roomId > 0) {
+            $room = $this->rooms->findForUser($roomId, $user);
+            return $room === null ? null : $room + ['target_type' => 'room'];
+        }
+
+        return null;
+    }
+
+    private function targetFromPost(string $targetType, int $targetId, array $user): ?array
+    {
+        return match ($targetType) {
+            'asset' => $this->assets->findForUser($targetId, $user),
+            'room' => $this->rooms->findForUser($targetId, $user),
+            default => null,
+        };
     }
 
     private function documentFromQuery(array $user): ?array
@@ -174,6 +225,20 @@ final class DocumentController extends Controller
         $value = (string) $value;
 
         return array_key_exists($value, self::DOCUMENT_TYPE_LABELS) ? $value : 'other';
+    }
+
+    private function documentFormUrl(string $targetType, int $targetId): string
+    {
+        return $targetType === 'room'
+            ? '/documents/new?room_id=' . $targetId
+            : '/documents/new?asset_id=' . $targetId;
+    }
+
+    private function targetRedirectUrl(string $targetType, int $targetId): string
+    {
+        return $targetType === 'room'
+            ? '/assets?room_id=' . $targetId
+            : '/assets/show?id=' . $targetId;
     }
 
     private function optionalString(mixed $value): ?string

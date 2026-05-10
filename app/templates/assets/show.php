@@ -24,6 +24,25 @@ $display = static fn (?string $value): string => $value === null || $value === '
     </div>
 
     <div class="content-block">
+        <div class="section-heading">
+            <h2>Schnellaktionen</h2>
+        </div>
+        <div class="inline-actions">
+            <?php if ($canWrite && $maintenanceRules !== []): ?>
+                <a class="primary-button" href="/maintenance-rules/complete?id=<?= (int) $maintenanceRules[0]['id'] ?>">Wartung erledigen</a>
+            <?php elseif ($canWrite): ?>
+                <a class="primary-button" href="/maintenance-rules/new?asset_id=<?= (int) $asset['id'] ?>">Wartungsregel anlegen</a>
+            <?php endif; ?>
+            <?php if ($canWrite): ?>
+                <a class="secondary-button" href="/asset-events/new?asset_id=<?= (int) $asset['id'] ?>">Ereignis erfassen</a>
+                <a class="secondary-button" href="/documents/new?asset_id=<?= (int) $asset['id'] ?>">Dokument hochladen</a>
+                <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
+            <?php endif; ?>
+            <a class="secondary-button" href="/assets/print?id=<?= (int) $asset['id'] ?>">Geraeteakte drucken</a>
+        </div>
+    </div>
+
+    <div class="content-block">
         <h2>Stammdaten</h2>
         <dl>
             <div>
@@ -60,6 +79,26 @@ $display = static fn (?string $value): string => $value === null || $value === '
             </div>
         </dl>
     </div>
+
+    <?php if (!empty($asset['main_photo_path']) || !empty($asset['nameplate_photo_path'])): ?>
+        <div class="content-block">
+            <h2>Fotos</h2>
+            <div class="asset-photo-grid">
+                <?php if (!empty($asset['main_photo_path'])): ?>
+                    <figure>
+                        <img src="/assets/photo?id=<?= (int) $asset['id'] ?>&type=main" alt="Hauptfoto von <?= $e($asset['name']) ?>">
+                        <figcaption>Hauptfoto</figcaption>
+                    </figure>
+                <?php endif; ?>
+                <?php if (!empty($asset['nameplate_photo_path'])): ?>
+                    <figure>
+                        <img src="/assets/photo?id=<?= (int) $asset['id'] ?>&type=nameplate" alt="Typenschildfoto von <?= $e($asset['name']) ?>">
+                        <figcaption>Typenschild</figcaption>
+                    </figure>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
 
     <div class="content-block qr-section">
         <div class="section-heading">

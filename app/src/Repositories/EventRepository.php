@@ -77,6 +77,22 @@ final class EventRepository
         return (int) Database::connection()->lastInsertId();
     }
 
+    public function createAutomatic(
+        int $assetId,
+        int $userId,
+        string $eventType,
+        string $title,
+        ?string $description = null
+    ): int {
+        return $this->create($assetId, $userId, [
+            'event_type' => $eventType,
+            'event_date' => date('Y-m-d'),
+            'title' => $title,
+            'description' => $description,
+            'cost_amount' => null,
+        ]);
+    }
+
     public function update(int $id, array $data): void
     {
         $statement = Database::connection()->prepare(

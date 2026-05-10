@@ -19,6 +19,80 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
         </div>
     </div>
 
+    <div class="content-block">
+        <div class="section-heading">
+            <h2>Geraete im Raum</h2>
+            <?php if ($canWrite): ?>
+                <a class="primary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
+            <?php endif; ?>
+        </div>
+
+        <?php if ($assets === []): ?>
+            <div class="empty-state">
+                <strong>Noch keine Geraete</strong>
+                <p><?= $canWrite ? 'Lege das erste Geraet fuer diesen Raum an. Nur Name und Raum sind Pflicht.' : 'In diesem Raum sind noch keine aktiven Geraete sichtbar.' ?></p>
+            </div>
+        <?php else: ?>
+            <div class="card-list">
+                <?php foreach ($assets as $asset): ?>
+                    <article class="entity-card">
+                        <div>
+                            <h2><?= $e($asset['name']) ?></h2>
+                            <p><?= $e(trim(implode(' / ', array_filter([$asset['manufacturer'] ?? null, $asset['model'] ?? null])))) ?: 'Keine Herstellerdaten hinterlegt' ?></p>
+                        </div>
+                        <dl class="compact-meta">
+                            <div>
+                                <dt>Status</dt>
+                                <dd><?= $e($statusLabels[$asset['status']] ?? $asset['status']) ?></dd>
+                            </div>
+                            <div>
+                                <dt>Kategorie</dt>
+                                <dd><?= $e($asset['category_name'] ?? 'Keine') ?></dd>
+                            </div>
+                            <div>
+                                <dt>Seriennummer</dt>
+                                <dd><?= $e($asset['serial_number'] ?? 'Keine') ?></dd>
+                            </div>
+                            <div>
+                                <dt>Naechste Wartung</dt>
+                                <dd>
+                                    <?php if (!empty($asset['next_maintenance_due_at'])): ?>
+                                        <?= $e($asset['next_maintenance_title'] ?? 'Wartung') ?> am <?= $e($asset['next_maintenance_due_at']) ?>
+                                    <?php else: ?>
+                                        Keine
+                                    <?php endif; ?>
+                                </dd>
+                            </div>
+                        </dl>
+                        <div class="inline-actions">
+                            <a class="secondary-button" href="/assets/show?id=<?= (int) $asset['id'] ?>">Details</a>
+                            <?php if ($canWrite): ?>
+                                <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
+                                <form method="post" action="/assets/delete">
+                                    <?= Csrf::field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $asset['id'] ?>">
+                                    <button class="danger-button" type="submit">Archivieren</button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <?php if (!empty($room['photo_path'])): ?>
+        <div class="content-block">
+            <h2>Raumfoto</h2>
+            <div class="asset-photo-grid">
+                <figure>
+                    <img src="/rooms/photo?id=<?= (int) $room['id'] ?>" alt="Raumfoto von <?= $e($room['name']) ?>">
+                    <figcaption><?= $e($room['name']) ?></figcaption>
+                </figure>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <div class="content-block qr-section">
         <div class="section-heading">
             <h2>Raum-QR-Code</h2>
@@ -36,48 +110,56 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
         </div>
     </div>
 
-    <?php if ($assets === []): ?>
-        <div class="empty-state">
-            <strong>Noch keine Geraete</strong>
-            <p><?= $canWrite ? 'Lege das erste Geraet fuer diesen Raum an. Nur Name und Raum sind Pflicht.' : 'In diesem Raum sind noch keine aktiven Geraete sichtbar.' ?></p>
+    <div class="content-block">
+        <div class="section-heading">
+            <h2>Raumdokumente</h2>
+            <?php if ($canWrite): ?>
+                <a class="primary-button" href="/documents/new?room_id=<?= (int) $room['id'] ?>">Dokument hochladen</a>
+            <?php endif; ?>
         </div>
-    <?php else: ?>
-        <div class="card-list">
-            <?php foreach ($assets as $asset): ?>
-                <article class="entity-card">
-                    <div>
-                        <h2><?= $e($asset['name']) ?></h2>
-                        <p><?= $e(trim(implode(' / ', array_filter([$asset['manufacturer'] ?? null, $asset['model'] ?? null])))) ?: 'Keine Herstellerdaten hinterlegt' ?></p>
-                    </div>
-                    <dl class="compact-meta">
+
+        <?php if ($documents === []): ?>
+            <div class="empty-state">
+                <strong>Noch keine Raumdokumente</strong>
+                <p><?= $canWrite ? 'Lade Plaene, Fotos, Zertifikate oder andere Unterlagen zu diesem Raum hoch.' : 'Zu diesem Raum sind noch keine aktiven Dokumente sichtbar.' ?></p>
+            </div>
+        <?php else: ?>
+            <div class="card-list">
+                <?php foreach ($documents as $document): ?>
+                    <?php
+                    $originalFilename = (string) $document['original_filename'];
+                    $originalExtension = strtolower(pathinfo($originalFilename, PATHINFO_EXTENSION));
+                    $isOptimizedImage = ($document['mime_type'] ?? '') === 'image/jpeg' && in_array($originalExtension, ['jpg', 'jpeg', 'png', 'webp'], true);
+                    $displayFilename = $isOptimizedImage
+                        ? ((pathinfo($originalFilename, PATHINFO_FILENAME) ?: 'bild') . '.jpg')
+                        : $originalFilename;
+                    ?>
+                    <article class="entity-card">
                         <div>
-                            <dt>Status</dt>
-                            <dd><?= $e($statusLabels[$asset['status']] ?? $asset['status']) ?></dd>
+                            <p class="eyebrow"><?= $e($documentTypeLabels[$document['document_type']] ?? $document['document_type']) ?></p>
+                            <h3><?= $e($document['title'] ?: $document['original_filename']) ?></h3>
+                            <p class="document-meta">
+                                <?= $e($displayFilename) ?> · <?= number_format(((int) $document['file_size']) / 1024, 1, ',', '.') ?> KB
+                                <?php if ($isOptimizedImage): ?>
+                                    · als JPG optimiert
+                                <?php endif; ?>
+                            </p>
                         </div>
-                        <div>
-                            <dt>Kategorie</dt>
-                            <dd><?= $e($asset['category_name'] ?? 'Keine') ?></dd>
+                        <div class="inline-actions">
+                            <a class="secondary-button" href="/documents/download?id=<?= (int) $document['id'] ?>">Anzeigen</a>
+                            <?php if ($canWrite): ?>
+                                <form method="post" action="/documents/delete">
+                                    <?= Csrf::field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $document['id'] ?>">
+                                    <button class="danger-button" type="submit">Archivieren</button>
+                                </form>
+                            <?php endif; ?>
                         </div>
-                        <div>
-                            <dt>Seriennummer</dt>
-                            <dd><?= $e($asset['serial_number'] ?? 'Keine') ?></dd>
-                        </div>
-                    </dl>
-                    <div class="inline-actions">
-                        <a class="secondary-button" href="/assets/show?id=<?= (int) $asset['id'] ?>">Details</a>
-                        <?php if ($canWrite): ?>
-                            <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
-                            <form method="post" action="/assets/delete">
-                                <?= Csrf::field() ?>
-                                <input type="hidden" name="id" value="<?= (int) $asset['id'] ?>">
-                                <button class="danger-button" type="submit">Archivieren</button>
-                            </form>
-                        <?php endif; ?>
-                    </div>
-                </article>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
 
     <div class="action-row">
         <a class="secondary-button" href="/rooms?object_id=<?= (int) $room['object_id'] ?>">Zurueck zu den Raeumen</a>

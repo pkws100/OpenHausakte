@@ -57,11 +57,11 @@ Status-Legende:
 ## Phase 3 – Dashboard
 
 - [x] Mobile-First-Dashboard erstellen
-- [ ] Schnellaktionen anzeigen
+- [x] Schnellaktionen anzeigen
 - [x] fällige Wartungen anzeigen
 - [x] demnächst fällige Wartungen anzeigen
 - [x] einfache Objekt-/Raum-/Geraete-Kennzahlen anzeigen
-- [ ] zuletzt geänderte Geräte anzeigen
+- [x] zuletzt geänderte Geräte anzeigen
 - [x] Sucheinstieg anzeigen
 
 ## Phase 4 – Objekte
@@ -83,8 +83,8 @@ Status-Legende:
 - [x] Raum anlegen
 - [x] Raum bearbeiten
 - [x] Raum deaktivieren/löschen
-- [ ] Raumfoto hochladen
-- [ ] Raum-Detailseite
+- [x] Raumfoto hochladen
+- [x] Raum-Detailseite
 - [x] Geräte im Raum anzeigen
 - [x] QR-Code für Raum erzeugen
 - [x] Schnellaktion „Gerät in diesem Raum anlegen“
@@ -97,8 +97,8 @@ Status-Legende:
 - [x] Gerätstatus verwalten
 - [x] Hersteller/Modell/Seriennummer speichern
 - [x] Kaufdatum/Installationsdatum/Garantie speichern
-- [ ] Hauptfoto hochladen
-- [ ] Typenschildfoto hochladen
+- [x] Hauptfoto hochladen
+- [x] Typenschildfoto hochladen
 - [x] Geräte-Detailseite erstellen
 - [x] QR-Code für Gerät erzeugen
 - [x] Geräte-Timeline anzeigen
@@ -109,7 +109,7 @@ Status-Legende:
 - [x] Dokumente pro Gerät hochladen
 - [x] Bilddateien bei Geräte-Dokumenten automatisch verkleinern und als JPEG normalisieren
 - [x] Upload-Review-Findings fuer Bilddimensionen, Dateihygiene und mobile Dokumentanzeige beheben
-- [ ] Dokumente pro Raum hochladen
+- [x] Dokumente pro Raum hochladen
 - [x] Dokumenttypen unterstützen
 - [x] sichere Dateinamen erzeugen
 - [x] Dateitypen prüfen
@@ -133,7 +133,7 @@ Status-Legende:
 ## Phase 9 – Timeline / Ereignisse
 
 - [x] Ereignistabelle implementieren
-- [ ] automatische Ereignisse erzeugen bei Erstellung, Änderung, Wartung, Dokumentupload
+- [x] automatische Ereignisse erzeugen bei Erstellung, Änderung, Wartung, Dokumentupload
 - [x] manuelles Ereignis erfassen
 - [x] Ereignis bearbeiten
 - [x] Ereignis archivieren/löschen
@@ -155,15 +155,15 @@ Status-Legende:
 
 ## Phase 11 – PWA und Smartphone-Komfort
 
-- [ ] Manifest erstellen
-- [ ] App-Icons hinterlegen
-- [ ] grundlegenden Service Worker optional implementieren
+- [x] Manifest erstellen
+- [x] App-Icons hinterlegen
+- [x] grundlegenden Service Worker optional implementieren
 - [ ] Kamera-/Dateiupload mobil testen
-- [ ] große Buttons für Schnellaktionen
+- [x] große Buttons für Schnellaktionen
 - [x] Tablet-Layout fuer Login, Dashboard und Formulare pruefen/anpassen
 - [x] Mobile-First-UI-/Usability-Review fuer zentrale MVP-Flows durchfuehren
-- [ ] responsive Tabellen vermeiden oder mobil umbrechen
-- [ ] Offline-Funktion nur vorbereiten, nicht erzwingen
+- [x] responsive Tabellen vermeiden oder mobil umbrechen
+- [x] Offline-Funktion nur vorbereiten, nicht erzwingen
 
 ## Phase 12 – Tests und Qualität
 
@@ -171,18 +171,20 @@ Status-Legende:
 - [x] isolierten Restore-Test fuer Backup-Archive ergaenzen
 - [x] Release- und Deployment-Checkliste ergaenzen
 - [x] Release-Notizen fuer MVP-Release-Kandidat ergaenzen
+- [x] Produktiv-Pilot-Runbook fuer echten Docker-Host ergaenzen
+- [x] Release-Kandidat `v0.1.0-pl1-rc1` lokal vorbereiten
 - [x] Restore-Archivpfade und Link-Eintraege vor Entpacken validieren
 - [x] Feldtest-Haertung vor Testserver-Deployment durchfuehren
 - [x] Benutzerverwaltung und Objektberechtigungen testen
 - [x] UI-/Workflow-/Code-Review der Benutzerverwaltung nachziehen und Findings beheben
 - [x] `php -l` über alle PHP-Dateien ausführen
 - [ ] einfache PHPUnit-Tests für Kernlogik ergänzen
-- [ ] Migrationen auf leerer DB testen
-- [ ] Docker-Neustart testen
-- [ ] Login/Logout manuell testen
-- [ ] CRUD-Flows manuell testen
-- [ ] Uploads manuell testen
-- [ ] Wartungsberechnung testen
+- [x] Migrationen auf leerer DB testen
+- [x] Docker-Neustart testen
+- [x] Login/Logout manuell testen
+- [x] CRUD-Flows manuell testen
+- [x] Uploads manuell testen
+- [x] Wartungsberechnung testen
 - [x] Druckakten und Objekt-ZIP-Export testen
-- [ ] README finalisieren
-- [ ] `ACCEPTANCE_CRITERIA.md` Punkt für Punkt prüfen
+- [x] README finalisieren
+- [x] `ACCEPTANCE_CRITERIA.md` Punkt für Punkt prüfen

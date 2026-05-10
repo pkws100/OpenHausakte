@@ -43,6 +43,35 @@ $date = static fn (?string $value): string => $value === null || $value === '' ?
         </dl>
     </div>
 
+    <?php if (!empty($room['photo_path'])): ?>
+        <div class="content-block print-section">
+            <h2>Raumfoto</h2>
+            <div class="asset-photo-grid">
+                <figure>
+                    <img src="/rooms/photo?id=<?= (int) $room['id'] ?>" alt="Raumfoto von <?= $e($room['name']) ?>">
+                    <figcaption><?= $e($room['name']) ?></figcaption>
+                </figure>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <div class="content-block print-section">
+        <h2>Raumdokumente</h2>
+        <?php if ($documents === []): ?>
+            <p>Keine aktiven Raumdokumente hinterlegt.</p>
+        <?php else: ?>
+            <div class="print-list">
+                <?php foreach ($documents as $document): ?>
+                    <article>
+                        <p class="eyebrow"><?= $e($documentTypeLabels[$document['document_type']] ?? $document['document_type']) ?> · <?= $e($document['created_at'] ?? '') ?></p>
+                        <h3><?= $e($document['title'] ?: $document['original_filename']) ?></h3>
+                        <p><?= $e($document['original_filename']) ?></p>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
     <div class="content-block print-section">
         <h2>Geraete im Raum</h2>
         <?php if ($assets === []): ?>

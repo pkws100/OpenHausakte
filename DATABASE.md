@@ -104,6 +104,8 @@ Felder:
 - created_at
 - updated_at
 
+Raumfotos werden aus JPG/JPEG, PNG oder WEBP angenommen, serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert.
+
 Beispiele:
 
 - Küche
@@ -185,6 +187,8 @@ Pflichtfelder im MVP:
 
 Alles andere optional.
 
+Geraete-Hauptfotos und Typenschildfotos werden aus JPG/JPEG, PNG oder WEBP angenommen, serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert. Die Auslieferung erfolgt nur ueber geschuetzte Routen.
+
 ### documents
 
 Dokumente und Dateien zu Objekten, Räumen, Geräten oder Wartungen.
@@ -227,7 +231,7 @@ document_type:
 - certificate
 - other
 
-Neue Geraete-Dokumente mit Bilddateien (JPG/JPEG, PNG, WEBP) werden serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei gespeichert. Bei JPEG-Eingaben wird die EXIF-Ausrichtung angewendet. PDFs bleiben unveraendert als PDF gespeichert. Die gespeicherte normalisierte Bilddatei muss unter 10 MB bleiben. Vor dem GD-Decoding werden Bilder auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt.
+Neue Raum- und Geraete-Dokumente mit Bilddateien (JPG/JPEG, PNG, WEBP) werden serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei gespeichert. Bei JPEG-Eingaben wird die EXIF-Ausrichtung angewendet. PDFs bleiben unveraendert als PDF gespeichert. Die gespeicherte normalisierte Bilddatei muss unter 10 MB bleiben. Vor dem GD-Decoding werden Bilder auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt.
 
 ### maintenance_rules
 

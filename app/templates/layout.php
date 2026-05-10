@@ -20,7 +20,12 @@ $searchQuery = ($_SERVER['REQUEST_URI'] ?? '') !== '' && str_starts_with(parse_u
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#26735b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="OpenHausakte">
     <title><?= $e(($title ?? $appName) . ' - ' . $appName) ?></title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
     <link rel="stylesheet" href="/assets/css/app.css">
 </head>
 <body>

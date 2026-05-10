@@ -31,6 +31,9 @@ final class ExportService
     ];
 
     private const EVENT_TYPE_LABELS = [
+        'created' => 'Angelegt',
+        'updated' => 'Geaendert',
+        'document' => 'Dokument',
         'purchased' => 'Gekauft',
         'installed' => 'Installiert',
         'maintenance' => 'Wartung',
@@ -77,28 +80,18 @@ final class ExportService
             foreach ($rooms as $roomIndex => $room) {
                 $roomDirectory = 'raeume/' . $this->numberedSlug($roomIndex + 1, 'raum', (int) $room['id'], (string) $room['name']);
                 $this->addText($zip, $roomDirectory . '/raum.txt', $this->roomText($room));
+                $this->addAssetPhoto($zip, $roomDirectory . '/fotos/raumfoto.jpg', $room['photo_path'] ?? null, (string) ($room['name'] ?? 'Raum') . ' Raumfoto', $skippedDocuments);
+                $this->addDocuments($zip, $roomDirectory . '/dokumente', $room['documents'] ?? [], $skippedDocuments);
 
                 foreach (($room['assets'] ?? []) as $assetIndex => $asset) {
                     $assetDirectory = $roomDirectory . '/geraete/' . $this->numberedSlug($assetIndex + 1, 'geraet', (int) $asset['id'], (string) $asset['name']);
                     $this->addText($zip, $assetDirectory . '/geraet.txt', $this->assetText($asset));
                     $this->addText($zip, $assetDirectory . '/timeline.txt', $this->timelineText($asset['events'] ?? []));
                     $this->addText($zip, $assetDirectory . '/wartungen.txt', $this->maintenanceText($asset['maintenance_rules'] ?? [], $asset['maintenance_events'] ?? []));
-
-                    foreach (($asset['documents'] ?? []) as $document) {
-                        $storagePath = (string) ($document['storage_path'] ?? '');
-                        $absolutePath = $this->safeStorageFile($storagePath);
-
-                        if ($absolutePath === null) {
-                            $skippedDocuments[] = $this->documentLabel($document) . ' (Datei fehlt)';
-                            continue;
-                        }
-
-                        $zipPath = $assetDirectory . '/dokumente/' . $this->documentFilename($document);
-
-                        if (!$zip->addFile($absolutePath, $zipPath)) {
-                            $skippedDocuments[] = $this->documentLabel($document) . ' (konnte nicht hinzugefuegt werden)';
-                        }
-                    }
+                    $assetName = (string) ($asset['name'] ?? 'Geraet');
+                    $this->addAssetPhoto($zip, $assetDirectory . '/fotos/hauptfoto.jpg', $asset['main_photo_path'] ?? null, $assetName . ' Hauptfoto', $skippedDocuments);
+                    $this->addAssetPhoto($zip, $assetDirectory . '/fotos/typenschild.jpg', $asset['nameplate_photo_path'] ?? null, $assetName . ' Typenschildfoto', $skippedDocuments);
+                    $this->addDocuments($zip, $assetDirectory . '/dokumente', $asset['documents'] ?? [], $skippedDocuments);
                 }
             }
 
@@ -146,6 +139,8 @@ final class ExportService
         $documentCount = 0;
 
         foreach ($rooms as $room) {
+            $documentCount += count($room['documents'] ?? []);
+
             foreach (($room['assets'] ?? []) as $asset) {
                 $assetCount++;
                 $documentCount += count($asset['documents'] ?? []);
@@ -162,7 +157,8 @@ final class ExportService
             'Struktur:',
             '- objektakte.txt enthaelt die Objekt-Stammdaten.',
             '- raeume/ enthaelt je Raum einen Ordner.',
-            '- geraete/ enthaelt je Geraet Stammdaten, Timeline, Wartungen und Dokumente.',
+            '- dokumente/ enthaelt Raum- und Geraetedokumente.',
+            '- geraete/ enthaelt je Geraet Stammdaten, Fotos, Timeline, Wartungen und Dokumente.',
             '',
             'Umfang:',
             '- Raeume: ' . count($rooms),
@@ -305,6 +301,48 @@ final class ExportService
         $extension = $this->extension($document);
 
         return 'dokument-' . (int) $document['id'] . '-' . $this->slug($title, 'datei') . '.' . $extension;
+    }
+
+    private function addDocuments(ZipArchive $zip, string $directory, array $documents, array &$skippedDocuments): void
+    {
+        foreach ($documents as $document) {
+            $storagePath = (string) ($document['storage_path'] ?? '');
+            $absolutePath = $this->safeStorageFile($storagePath);
+
+            if ($absolutePath === null) {
+                $skippedDocuments[] = $this->documentLabel($document) . ' (Datei fehlt)';
+                continue;
+            }
+
+            $zipPath = $directory . '/' . $this->documentFilename($document);
+
+            if (!$zip->addFile($absolutePath, $zipPath)) {
+                $skippedDocuments[] = $this->documentLabel($document) . ' (konnte nicht hinzugefuegt werden)';
+            }
+        }
+    }
+
+    private function addAssetPhoto(
+        ZipArchive $zip,
+        string $zipPath,
+        mixed $storagePath,
+        string $label,
+        array &$skippedDocuments
+    ): void {
+        if (!is_string($storagePath) || $storagePath === '') {
+            return;
+        }
+
+        $absolutePath = $this->safeStorageFile($storagePath);
+
+        if ($absolutePath === null) {
+            $skippedDocuments[] = $label . ' (Datei fehlt)';
+            return;
+        }
+
+        if (!$zip->addFile($absolutePath, $zipPath)) {
+            $skippedDocuments[] = $label . ' (konnte nicht hinzugefuegt werden)';
+        }
     }
 
     private function extension(array $document): string

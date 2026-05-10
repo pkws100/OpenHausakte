@@ -100,6 +100,7 @@ APP_DEBUG=true
 APP_URL=http://localhost:8080
 APP_PORT=8080
 APP_TIMEZONE=Europe/Berlin
+SESSION_COOKIE_SECURE=false
 
 DB_HOST=db
 DB_PORT=3306
@@ -188,6 +189,7 @@ Der Restore ist destruktiv und ersetzt Datenbank sowie `app/storage` durch den B
 MVP muss lokal laufen. Für Produktivbetrieb hinter Reverse Proxy dokumentieren:
 
 - HTTPS erforderlich
+- `APP_ENV=prod`, `APP_DEBUG=false` und bei HTTPS `SESSION_COOKIE_SECURE=true` setzen
 - `APP_URL` korrekt auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
 - QR-Codes verwenden `APP_URL` als kanonische Zielbasis; nach Domainwechsel muessen gedruckte QR-Etiketten neu erzeugt werden
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen, damit interne Fallbacks keine falschen Hostnamen verwenden

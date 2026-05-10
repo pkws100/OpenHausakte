@@ -31,12 +31,51 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
     </div>
 
     <div class="content-block">
+        <div class="section-heading">
+            <h2>Schnellaktionen</h2>
+        </div>
+        <div class="inline-actions">
+            <a class="primary-button" href="/objects">Schnell erfassen</a>
+            <?php if ($canCreateObject): ?>
+                <a class="secondary-button" href="/objects/new">Objekt anlegen</a>
+            <?php endif; ?>
+            <a class="secondary-button" href="/search">Suchen</a>
+        </div>
+    </div>
+
+    <div class="content-block">
         <h2>Suche</h2>
         <form class="search-row" method="get" action="/search">
             <label class="sr-only" for="dashboard-search-q">Suchbegriff</label>
             <input id="dashboard-search-q" type="search" name="q" placeholder="Objekt, Raum, Geraet, Seriennummer">
             <button class="primary-button" type="submit">Suchen</button>
         </form>
+    </div>
+
+    <div class="content-block">
+        <h2>Zuletzt geaenderte Geraete</h2>
+        <?php if ($recentAssets === []): ?>
+            <div class="empty-state">
+                <strong>Noch keine Geraete</strong>
+                <p>Zuletzt bearbeitete Geraete erscheinen hier.</p>
+            </div>
+        <?php else: ?>
+            <div class="card-list">
+                <?php foreach ($recentAssets as $asset): ?>
+                    <article class="entity-card">
+                        <div>
+                            <p class="eyebrow"><?= $e($asset['object_name']) ?> / <?= $e($asset['room_name']) ?></p>
+                            <h3><?= $e($asset['name']) ?></h3>
+                            <p><?= $e(trim(implode(' / ', array_filter([$asset['manufacturer'] ?? null, $asset['model'] ?? null])))) ?: 'Keine Herstellerdaten hinterlegt' ?></p>
+                            <p class="meta-line">Aktualisiert: <?= $e($asset['updated_at'] ?? '') ?></p>
+                        </div>
+                        <div class="inline-actions">
+                            <a class="secondary-button" href="/assets/show?id=<?= (int) $asset['id'] ?>">Zum Geraet</a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="content-block">
@@ -90,10 +129,6 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
     </div>
 
     <div class="action-row">
-        <a class="primary-button" href="/objects">Objekte verwalten</a>
-        <?php if ($canCreateObject): ?>
-            <a class="secondary-button" href="/objects/new">Objekt anlegen</a>
-        <?php endif; ?>
         <a class="secondary-button" href="/account/password">Passwort aendern</a>
     </div>
 </section>

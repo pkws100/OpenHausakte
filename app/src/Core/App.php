@@ -15,6 +15,7 @@ final class App
     public function run(): void
     {
         Session::start();
+        $this->sendSecurityHeaders();
         $isHeadRequest = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD';
         $outputBufferLevel = ob_get_level();
 
@@ -43,5 +44,16 @@ final class App
                 ob_end_clean();
             }
         }
+    }
+
+    private function sendSecurityHeaders(): void
+    {
+        if (headers_sent()) {
+            return;
+        }
+
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: SAMEORIGIN');
+        header('Referrer-Policy: same-origin');
     }
 }

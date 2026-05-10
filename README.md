@@ -12,15 +12,18 @@ Der aktuelle MVP-Stand umfasst:
 - einfache Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen
 - Objekt-, Raum- und Geraeteverwaltung mit Archivierung
 - Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
-- Geraete-Dokumente mit sicherem Upload, Bildnormalisierung, Download und Archivierung
+- Raumfotos, Geraete-Hauptfotos und Typenschildfotos mit geschuetzter Auslieferung und Bildnormalisierung
+- Raum- und Geraete-Dokumente mit sicherem Upload, Bildnormalisierung, Download und Archivierung
 - Geraete-Timeline, Wartungsregeln, Wartung-erledigen-Workflow und Dashboard-Faelligkeiten
+- automatische Timeline-Ereignisse fuer Geraeteanlage, Geraeteaenderungen, Dokumentuploads und Wartungen
 - geschuetzte QR-Codes fuer Raeume und Geraete mit Druckansicht
 - einfache globale Suche fuer aktive Objekte, Raeume und Geraete
 - druckbare HTML-Akten fuer Geraete, Raeume und Objekte; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden
 - geschuetzter ZIP-Export fuer einzelne Objektakten
+- PWA-Minimum mit Manifest, Icons, Service Worker und Offline-Hinweisseite ohne Offline-Datensynchronisierung
 - manuelles Backup/Restore, isolierter Restore-Test und Deployment-Checkliste
 
-Noch nicht umgesetzt sind unter anderem Raumdokumente, Geraete-Haupt-/Typenschildfotos, automatische Timeline-Ereignisse fuer alle Datenaktionen und ein optionaler serverseitiger PDF-Export. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
+Noch nicht umgesetzt sind unter anderem ein optionaler serverseitiger PDF-Export, echte Offline-Erfassung mit spaeterer Synchronisierung, Push-Benachrichtigungen und externe Integrationen. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
 
 ## Stack
 
@@ -72,8 +75,9 @@ Wichtige Werte liegen in `.env`.
 ```env
 APP_PORT=8080
 APP_URL=http://localhost:8080
-APP_VERSION=0.1.0-dev
-APP_BUILD=local
+APP_VERSION=0.1.0-pl1-rc1
+APP_BUILD=release-candidate
+SESSION_COOKIE_SECURE=false
 DB_DATABASE=openhausakte
 DB_USERNAME=openhausakte
 DB_PASSWORD=change_me
@@ -149,12 +153,14 @@ Fuer einen oeffentlichen Betrieb:
 
 - HTTPS ueber Reverse Proxy nutzen
 - `APP_URL` auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
+- `APP_ENV=prod`, `APP_DEBUG=false` und bei HTTPS `SESSION_COOKIE_SECURE=true` setzen
 - starke Secrets in `.env` verwenden
 - Datenbank nicht oeffentlich exponieren
 - Uploadlimit auch im Reverse Proxy beachten
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; QR-Codes verwenden trotzdem vorrangig `APP_URL`
 
 Eine kompakte Release- und Deployment-Checkliste liegt unter `docs/DEPLOYMENT_CHECKLIST.md`.
+Der Ablauf fuer den kontrollierten Produktiv-Pilot auf einem echten HTTPS-Docker-Host liegt unter `docs/PRODUCTIVE_PILOT_RUNBOOK.md`.
 
 Release-Notizen fuer den aktuellen Kandidatenstand liegen unter `docs/RELEASE_NOTES.md`.
 

@@ -123,6 +123,20 @@ final class RoomRepository
         ]);
     }
 
+    public function updatePhotoPath(int $id, string $storagePath): void
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE rooms
+            SET photo_path = :photo_path,
+                updated_at = NOW()
+            WHERE id = :id AND is_active = 1'
+        );
+        $statement->execute([
+            'id' => $id,
+            'photo_path' => $storagePath,
+        ]);
+    }
+
     public function deactivate(int $id): void
     {
         $statement = Database::connection()->prepare(

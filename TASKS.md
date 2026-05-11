@@ -188,6 +188,8 @@ Status-Legende:
 - [x] Geraeteanzahl-Badge auf Raumkarten anzeigen
 - [x] Raumkarten einklappbar machen und nach Sortiernummer auf-/absteigend sortieren
 - [x] Dashboard-Kennzahlen als Links mit Raum-, Geraete- und Wartungs-Drilldowns umsetzen
+- [x] Geraeteuebersicht mit verlinktem Kontextpfad, einklappbaren Karten und Wartungs-Badge vereinheitlichen
+- [x] Geraetekarten um Wartungsdistanz, Datenvollstaendigkeit und stabile geschuetzte Thumbnail-Varianten ergaenzen
 
 ## Phase 12 – Tests und Qualität
 

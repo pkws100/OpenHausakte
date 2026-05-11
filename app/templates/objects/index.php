@@ -54,7 +54,7 @@ $sortOptions = $sortOptions ?? [
                             <span class="object-card-summary-content">
                                 <span class="entity-card-main">
                                     <?php if (!empty($object['thumbnail_storage_path'])): ?>
-                                        <img class="entity-thumbnail" src="/objects/thumbnail?id=<?= (int) $object['id'] ?>" alt="">
+                                        <img class="entity-thumbnail" src="/objects/thumbnail?id=<?= (int) $object['id'] ?>&amp;variant=thumb" width="72" height="72" decoding="async" loading="eager" alt="">
                                     <?php else: ?>
                                         <span class="entity-thumbnail placeholder" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($object['name'], 0, 1))) ?></span>
                                     <?php endif; ?>

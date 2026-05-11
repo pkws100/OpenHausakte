@@ -17,6 +17,7 @@ use OpenHausakte\Repositories\MaintenanceRepository;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
 use OpenHausakte\Services\ExportService;
+use OpenHausakte\Services\ImageThumbnailService;
 use OpenHausakte\Services\ObjectBundleService;
 use RuntimeException;
 use Throwable;
@@ -41,7 +42,8 @@ final class ObjectController extends Controller
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
         private readonly ExportService $exportService = new ExportService(),
         private readonly ObjectBundleService $objectBundleService = new ObjectBundleService(),
-        private readonly UploadManager $uploadManager = new UploadManager()
+        private readonly UploadManager $uploadManager = new UploadManager(),
+        private readonly ImageThumbnailService $imageThumbnails = new ImageThumbnailService()
     ) {
     }
 
@@ -418,17 +420,28 @@ final class ObjectController extends Controller
             return;
         }
 
-        $path = $this->uploadManager->absolutePath((string) $object['thumbnail_storage_path']);
+        try {
+            $path = (($_GET['variant'] ?? '') === 'thumb')
+                ? $this->imageThumbnails->thumbnailFor((string) $object['thumbnail_storage_path'], 'objects', (int) $object['id'])
+                : $this->uploadManager->absolutePath((string) $object['thumbnail_storage_path']);
+        } catch (RuntimeException) {
+            $this->notFound();
+            return;
+        }
 
         if (!is_file($path)) {
             $this->notFound();
             return;
         }
 
-        header('Content-Type: ' . $object['thumbnail_mime_type']);
+        header('Content-Type: image/jpeg');
         header('Content-Length: ' . (string) filesize($path));
         header('X-Content-Type-Options: nosniff');
         header('Content-Disposition: inline');
+        header_remove('Expires');
+        header_remove('Pragma');
+        header_remove('Cache-Control');
+        header('Cache-Control: private, no-store, max-age=0, must-revalidate');
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
             return;

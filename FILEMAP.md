@@ -93,6 +93,7 @@ openhausakte/
 │   │   └── Services/
 │   │       ├── DocumentScanService.php
 │   │       ├── ExportService.php
+│   │       ├── ImageThumbnailService.php
 │   │       ├── ObjectBundleService.php
 │   │       ├── MailService.php
 │   │       └── SearchService.php
@@ -210,6 +211,7 @@ openhausakte/
 - Wiederverwendbare Logik gehört in Services/Core/Repositories.
 - Templates sollen einfach bleiben.
 - Karten fuer Objekte, Raeume und Geraete nutzen die gemeinsamen CSS-Klassen `entity-card-main` und `entity-thumbnail`; fehlende Fotos werden als HTML/CSS-Platzhalter mit Initiale dargestellt.
+- `ImageThumbnailService` erzeugt kleine geschuetzte JPEG-Thumbnail-Varianten unter `app/storage/cache/thumbnails`, die Kartenansichten ueber bestehende Foto-Routen mit `variant=thumb` laden.
 - Die Objektliste nutzt native `details`/`summary`-Karten fuer eingeklappte Aktionen und sortiert per whitelisted `sort`-Query in `ObjectRepository`.
 - Dashboard-Kennzahlen verlinken auf berechtigungsgefilterte Drilldowns: `/objects`, `/rooms/overview`, `/assets/overview` und `/maintenance?filter=...`; die Uebersichten werden von `RoomController::overview()` und `AssetController::overview()` gerendert.
 - `DocumentScanService` erzeugt aus Raum- und Geraetedokument-Scan-Uploads ein farbig optimiertes, OCR-vorbereitetes JPEG mit 2000 px Maximal-Kante und JPEG-Qualitaet 78 beziehungsweise 70 als Fallback.

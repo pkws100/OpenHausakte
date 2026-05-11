@@ -16,6 +16,8 @@ use OpenHausakte\Repositories\DocumentRepository;
 use OpenHausakte\Repositories\EventRepository;
 use OpenHausakte\Repositories\MaintenanceRepository;
 use OpenHausakte\Repositories\RoomRepository;
+use OpenHausakte\Services\ImageThumbnailService;
+use RuntimeException;
 
 final class AssetController extends Controller
 {
@@ -43,7 +45,8 @@ final class AssetController extends Controller
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
         private readonly RoomRepository $rooms = new RoomRepository(),
         private readonly QrCodeService $qrCodes = new QrCodeService(),
-        private readonly UploadManager $uploadManager = new UploadManager()
+        private readonly UploadManager $uploadManager = new UploadManager(),
+        private readonly ImageThumbnailService $imageThumbnails = new ImageThumbnailService()
     ) {
     }
 
@@ -318,7 +321,14 @@ final class AssetController extends Controller
             return;
         }
 
-        $path = $this->uploadManager->absolutePath($storagePath);
+        try {
+            $path = (($_GET['variant'] ?? '') === 'thumb')
+                ? $this->imageThumbnails->thumbnailFor($storagePath, 'assets-' . $type, (int) $asset['id'])
+                : $this->uploadManager->absolutePath($storagePath);
+        } catch (RuntimeException) {
+            $this->notFound();
+            return;
+        }
 
         if (!is_file($path)) {
             $this->notFound();
@@ -329,6 +339,10 @@ final class AssetController extends Controller
         header('Content-Length: ' . (string) filesize($path));
         header('X-Content-Type-Options: nosniff');
         header('Content-Disposition: inline');
+        header_remove('Expires');
+        header_remove('Pragma');
+        header_remove('Cache-Control');
+        header('Cache-Control: private, no-store, max-age=0, must-revalidate');
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
             return;

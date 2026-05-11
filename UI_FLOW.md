@@ -103,10 +103,11 @@ Zeigt Objekte als ruhige Kartenliste mit Thumbnail, Name, Adresse und Raumanzahl
 
 Zeigt:
 
+- verlinkten Kontextpfad zu Objekt, Raumuebersicht und aktuellem Raum
 - Raumname
 - Raumfoto
 - QR-Code
-- Geräte als Karten mit Hauptfoto oder Platzhalter
+- Geräte als einklappbare Karten mit kleinem Hauptfoto-Thumbnail oder Platzhalter, Status, Wartungs-Badge, relativer Wartungsdistanz und einfacher Datenvollstaendigkeit in Prozent
 - Dokumente zum Raum
 - Button „Gerät hinzufügen“
 - Button „Dokument hochladen“
@@ -118,8 +119,12 @@ Gerätekarte:
 Gerätename
 Hersteller / Modell
 Status
-Nächste Wartung
+Wartungs-Badge, z. B. "Wartung geplant" oder "Keine Wartung"
+Datenvollstaendigkeit, z. B. "Daten 70%"
 ```
+
+In der Standardansicht bleiben Geräteaktionen eingeklappt. Nach dem Öffnen einer Gerätekarte erscheinen Detail-, Bearbeiten- und Archivieren-Aktionen entsprechend der Berechtigung.
+Wartungstermine zeigen das absolute Datum und eine relative Einordnung wie `in 12 Tagen`, `heute faellig` oder `seit 3 Tagen ueberfaellig`. Kartenansichten laden fuer Raum-, Objekt- und Geraetefotos kleine geschuetzte Thumbnail-Varianten, damit mobile Browser die Uebersichten stabil und speicherschonend anzeigen.
 
 ## Geräte-Detailseite
 

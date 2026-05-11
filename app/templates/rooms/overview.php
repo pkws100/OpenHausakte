@@ -39,7 +39,7 @@ $currentObjectId = null;
                 <article class="entity-card">
                     <div class="entity-card-main">
                         <?php if (!empty($room['photo_path'])): ?>
-                            <img class="entity-thumbnail" src="/rooms/photo?id=<?= (int) $room['id'] ?>" alt="">
+                            <img class="entity-thumbnail" src="/rooms/photo?id=<?= (int) $room['id'] ?>&amp;variant=thumb" width="72" height="72" decoding="async" loading="eager" alt="">
                         <?php else: ?>
                             <div class="entity-thumbnail placeholder" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($room['name'], 0, 1))) ?></div>
                         <?php endif; ?>

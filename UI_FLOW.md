@@ -56,7 +56,7 @@ Mobile Karten:
 [Geräte: 48] -> globale Geräteübersicht
 [Fällige Wartungen: 3] -> gefilterte Wartungsliste
 [Demnächst fällig: 5] -> Wartungen der nächsten 30 Tage
-[Dateien: 50 Dateien / 123 MB]
+[Dateien: 50 Dateien / 123 MB] -> Upload-Speicheruebersicht
 
 [Zuletzt geändert]
 - Klimaanlage Schlafzimmer
@@ -64,7 +64,7 @@ Mobile Karten:
 - Router Büro
 ```
 
-Die navigierbaren Kennzahlen sind klickbare Einstiegspunkte. Die Drilldown-Seiten nutzen die normale Hauptnavigation und zeigen nur aktive, für den angemeldeten Benutzer berechtigte Daten. Die Dateienkarte zeigt Anzahl und belegten Speicher aktiver, berechtigter Upload-Dateien als reine Betriebsuebersicht, inklusive Dokumenten, Objekt-Thumbnails, Raumfotos und Geraetefotos.
+Die navigierbaren Kennzahlen sind klickbare Einstiegspunkte. Die Drilldown-Seiten nutzen die normale Hauptnavigation und zeigen nur aktive, für den angemeldeten Benutzer berechtigte Daten. Die Dateienkarte fuehrt zur Upload-Speicheruebersicht mit Anzahl, belegtem Speicher, freiem Storage-Volume-Speicher, Dateityp-Gruppierung und sicherer Dateiliste ohne interne Storage-Pfade. Beruecksichtigt werden Dokumente, Objekt-Thumbnails, Raumfotos und Geraetefotos.
 
 ## Schnell erfassen
 

@@ -844,6 +844,10 @@ button.is-loading:disabled {
     text-align: right;
 }
 
+.storage-status-grid {
+    margin-bottom: 18px;
+}
+
 .action-row {
     display: grid;
     gap: 12px;
@@ -1231,6 +1235,75 @@ button.is-loading:disabled {
     display: grid;
     gap: 14px;
     margin-top: 18px;
+}
+
+.storage-meter {
+    height: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+}
+
+.storage-meter span {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+}
+
+.storage-meter.is-small {
+    height: 10px;
+    grid-column: 1 / -1;
+}
+
+.storage-type-grid,
+.storage-file-list {
+    display: grid;
+    gap: 12px;
+}
+
+.storage-type-card,
+.storage-file-card {
+    display: grid;
+    gap: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    background: var(--bg);
+}
+
+.storage-type-card {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+}
+
+.storage-type-card h3,
+.storage-file-card h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.storage-type-card strong {
+    color: var(--text);
+    font-size: 1.05rem;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.storage-file-main {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: start;
+    min-width: 0;
+}
+
+.storage-file-main p {
+    overflow-wrap: anywhere;
 }
 
 .overview-group-heading {

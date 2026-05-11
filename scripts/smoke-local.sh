@@ -133,6 +133,7 @@ if [ -z "${CSRF_TOKEN}" ]; then
   echo "Smoke failed: login CSRF token missing" >&2
   exit 1
 fi
+expect_status "302" "$(curl -sS -o /dev/null -w '%{http_code}' -b "${COOKIE_JAR}" -c "${COOKIE_JAR}" "${BASE_URL}/storage/overview")" "GET /storage/overview without login"
 
 LOGIN_STATUS="$(post_form "${BASE_URL}/login" \
   --data-urlencode "_csrf_token=${CSRF_TOKEN}" \
@@ -140,12 +141,13 @@ LOGIN_STATUS="$(post_form "${BASE_URL}/login" \
   --data-urlencode "password=${ADMIN_PASSWORD_VALUE}")"
 expect_status "303" "${LOGIN_STATUS}" "POST /login"
 
-for path in /dashboard /objects /rooms/overview /assets/overview /maintenance /maintenance?filter=missing_rules /settings /search?q=smoke /objects/import /settings/push/public-key; do
+for path in /dashboard /storage/overview /objects /rooms/overview /assets/overview /maintenance /maintenance?filter=missing_rules /settings /search?q=smoke /objects/import /settings/push/public-key; do
   expect_status "200" "$(status_get "${BASE_URL}${path}")" "GET ${path}"
 done
 
 expect_status "403" "$(curl -sS -o /dev/null -w '%{http_code}' -b "${COOKIE_JAR}" -X POST "${BASE_URL}/objects/delete")" "POST /objects/delete without CSRF"
 expect_status "200" "$(status_head "${BASE_URL}/dashboard")" "HEAD /dashboard"
+expect_status "200" "$(status_head "${BASE_URL}/storage/overview")" "HEAD /storage/overview"
 
 expect_status "200" "$(curl -sS -o "${RESPONSE_FILE}" -w '%{http_code}' -b "${COOKIE_JAR}" -c "${COOKIE_JAR}" "${BASE_URL}/objects/new")" "GET /objects/new"
 CSRF_TOKEN="$(extract_csrf)"
@@ -244,6 +246,22 @@ if ! grep -q 'Dateien' "${RESPONSE_FILE}"; then
   echo "Smoke failed: dashboard upload storage card missing" >&2
   exit 1
 fi
+if ! grep -q '/storage/overview' "${RESPONSE_FILE}"; then
+  echo "Smoke failed: dashboard upload storage card is not linked" >&2
+  exit 1
+fi
+
+expect_status "200" "$(curl -sS -o "${RESPONSE_FILE}" -w '%{http_code}' -b "${COOKIE_JAR}" -c "${COOKIE_JAR}" "${BASE_URL}/storage/overview")" "GET /storage/overview details"
+if ! grep -q 'Dateitypen' "${RESPONSE_FILE}" || ! grep -q 'PDF' "${RESPONSE_FILE}" || grep -q 'uploads/' "${RESPONSE_FILE}"; then
+  echo "Smoke failed: storage overview content invalid" >&2
+  exit 1
+fi
+if ! grep -q "/assets/show?id=${ASSET_ID}" "${RESPONSE_FILE}" || ! grep -q "/documents/download?id=${DOCUMENT_ID}" "${RESPONSE_FILE}"; then
+  echo "Smoke failed: storage overview context/download links missing" >&2
+  exit 1
+fi
+expect_status "200" "$(status_get "${BASE_URL}/assets/show?id=${ASSET_ID}")" "GET storage context link target"
+expect_status "200" "$(status_head "${BASE_URL}/documents/download?id=${DOCUMENT_ID}")" "HEAD storage download link target"
 
 EXPECT_DOC_TYPE="$(curl -sS -I -b "${COOKIE_JAR}" "${BASE_URL}/documents/download?id=${DOCUMENT_ID}" | tr -d '\r' | awk -F': ' 'tolower($1) == "content-type" { print $2; exit }')"
 if [ "${EXPECT_DOC_TYPE}" != "application/pdf" ]; then

@@ -78,7 +78,7 @@ $isSearchActive = $currentPath === '/search';
                         <input id="header-search-q" type="search" name="q" value="<?= $e($searchQuery) ?>" placeholder="Suche">
                         <button class="secondary-button nav-search-button<?= $isSearchActive ? ' is-active' : '' ?>" type="submit"<?= $isSearchActive ? ' aria-current="page"' : '' ?>>Suchen</button>
                     </form>
-                    <?= $navLink('/dashboard', 'Dashboard', ['/dashboard']) ?>
+                    <?= $navLink('/dashboard', 'Dashboard', ['/dashboard', '/storage']) ?>
                     <?= $navLink('/objects', 'Objekte', ['/objects', '/rooms', '/assets', '/documents', '/asset-events', '/qr']) ?>
                     <?= $navLink('/maintenance', 'Wartung', ['/maintenance', '/maintenance-rules']) ?>
                     <?= $navLink('/settings', 'Einstellungen', ['/settings', '/account/password']) ?>

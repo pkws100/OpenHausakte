@@ -59,28 +59,7 @@ final class DashboardController extends Controller
         return [
             'file_count' => $fileCount,
             'file_label' => $fileCount === 1 ? '1 Datei' : $fileCount . ' Dateien',
-            'size_label' => $this->formatBytes((int) $stats['total_bytes']),
+            'size_label' => $this->storageUsage->formatBytes((int) $stats['total_bytes']),
         ];
-    }
-
-    private function formatBytes(int $bytes): string
-    {
-        $bytes = max(0, $bytes);
-        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-        $value = (float) $bytes;
-        $unitIndex = 0;
-
-        while ($value >= 1024.0 && $unitIndex < count($units) - 1) {
-            $value /= 1024.0;
-            $unitIndex++;
-        }
-
-        if ($unitIndex === 0) {
-            return (string) $bytes . ' B';
-        }
-
-        $precision = $value >= 10 ? 1 : 2;
-
-        return rtrim(rtrim(number_format($value, $precision, ',', '.'), '0'), ',') . ' ' . $units[$unitIndex];
     }
 }

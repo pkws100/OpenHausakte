@@ -82,6 +82,7 @@ openhausakte/
 │   │   │   ├── EventController.php
 │   │   │   ├── QrController.php
 │   │   │   ├── SearchController.php
+│   │   │   ├── StorageController.php
 │   │   │   └── UserController.php
 │   │   │
 │   │   ├── Repositories/
@@ -161,6 +162,9 @@ openhausakte/
 │   │   ├── search/
 │   │   │   └── results.php
 │   │   │
+│   │   ├── storage/
+│   │   │   └── overview.php
+│   │   │
 │   │   ├── qr/
 │   │   │   └── print.php
 │   │   │
@@ -225,7 +229,7 @@ openhausakte/
 - Die Objektliste nutzt native `details`/`summary`-Karten fuer eingeklappte Aktionen und sortiert per whitelisted `sort`-Query in `ObjectRepository`.
 - Dashboard-Kennzahlen verlinken auf berechtigungsgefilterte Drilldowns: `/objects`, `/rooms/overview`, `/assets/overview` und `/maintenance?filter=...`; die Uebersichten werden von `RoomController::overview()` und `AssetController::overview()` gerendert.
 - `DocumentScanService` erzeugt aus Raum- und Geraetedokument-Scan-Uploads ein farbig optimiertes, OCR-vorbereitetes JPEG mit 2000 px Maximal-Kante und JPEG-Qualitaet 78 beziehungsweise 70 als Fallback.
-- `StorageUsageService` berechnet die Dashboard-Speicheruebersicht fuer aktive, berechtigte Upload-Dateien aus Dokumenten, Objekt-Thumbnails, Raumfotos sowie Geraete-Haupt- und Typenschildfotos.
+- `StorageController`, `templates/storage/overview.php` und `StorageUsageService` berechnen die Dashboard-Speicheruebersicht und den Speicher-Drilldown fuer aktive, berechtigte Upload-Dateien aus Dokumenten, Objekt-Thumbnails, Raumfotos sowie Geraete-Haupt- und Typenschildfotos.
 - `SearchController`, `SearchService` und `templates/search/results.php` bilden die einfache globale Suche fuer Objekte, Raeume und Geraete.
 - `ExportService` erzeugt den geschuetzten ZIP-Export fuer Objektakten unter `app/storage/exports` und normalisiert ZIP-Pfade aus Nutzerdaten vor dem Schreiben.
 - `ObjectBundleService` erzeugt importfaehige Objekt-Bundles und importiert sie fuer Admins mit Manifest-/JSON-/Dateivalidierung, erlaubten ZIP-Eintraegen, temporaerem Entpacken, neuen IDs und neuen QR-Tokens.

@@ -9,6 +9,7 @@ use OpenHausakte\Controllers\AssetController;
 use OpenHausakte\Controllers\DashboardController;
 use OpenHausakte\Controllers\DocumentController;
 use OpenHausakte\Controllers\EventController;
+use OpenHausakte\Controllers\LegalController;
 use OpenHausakte\Controllers\MaintenanceController;
 use OpenHausakte\Controllers\ObjectController;
 use OpenHausakte\Controllers\QrController;
@@ -25,6 +26,7 @@ $assetController = new AssetController();
 $dashboardController = new DashboardController();
 $documentController = new DocumentController();
 $eventController = new EventController();
+$legalController = new LegalController();
 $maintenanceController = new MaintenanceController();
 $objectController = new ObjectController();
 $qrController = new QrController();
@@ -42,6 +44,8 @@ $router->get('/', static function (): void {
 });
 
 $router->get('/login', [$authController, 'showLogin']);
+$router->get('/impressum', [$legalController, 'imprint']);
+$router->get('/datenschutz', [$legalController, 'privacy']);
 $router->post('/login', [$authController, 'login']);
 $router->post('/logout', [$authController, 'logout']);
 $router->get('/account/password', [$authController, 'showPasswordForm']);

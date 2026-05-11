@@ -125,6 +125,19 @@ MAIL_FROM=openhausakte@example.local
 MAIL_FROM_NAME=OpenHausakte
 MAIL_ENCRYPTION=tls
 MAIL_TIMEOUT_SECONDS=10
+
+LEGAL_IMPRINT_ENABLED=true
+LEGAL_OPERATOR_NAME=
+LEGAL_OPERATOR_LEGAL_FORM=
+LEGAL_OPERATOR_ADDRESS=
+LEGAL_OPERATOR_EMAIL=
+LEGAL_OPERATOR_PHONE=
+LEGAL_OPERATOR_REPRESENTED_BY=
+LEGAL_OPERATOR_REGISTER=
+LEGAL_OPERATOR_VAT_ID=
+LEGAL_RESPONSIBLE_CONTENT=
+LEGAL_PRIVACY_CONTACT=
+LEGAL_PRIVACY_EMAIL=
 ```
 
 ## Startbefehle
@@ -203,6 +216,7 @@ MVP muss lokal laufen. Für Produktivbetrieb hinter Reverse Proxy dokumentieren:
 - HTTPS erforderlich
 - `APP_ENV=prod`, `APP_DEBUG=false` und bei HTTPS `SESSION_COOKIE_SECURE=true` setzen
 - `APP_URL` korrekt auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
+- Betreiberangaben fuer `/impressum` und `/datenschutz` ueber `LEGAL_*` in `.env` setzen und vor oeffentlichem Betrieb fachlich/rechtlich pruefen; die mitgelieferten Texte sind Vorlagen, keine Rechtsberatung.
 - QR-Codes verwenden `APP_URL` als kanonische Zielbasis; nach Domainwechsel muessen gedruckte QR-Etiketten neu erzeugt werden
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen, damit interne Fallbacks keine falschen Hostnamen verwenden
 - Uploadlimit im Reverse Proxy auf mindestens 50 MB setzen. Die App erlaubt Fotos bis 20 MB je Datei; Geraeteformulare koennen Hauptfoto und Typenschildfoto gemeinsam senden.

@@ -105,6 +105,31 @@ MAIL_TIMEOUT_SECONDS=10
 `APP_URL` ist die kanonische Adresse der Installation und wird fuer QR-Code-Ziele verwendet. Lokal passt z. B. `http://localhost:8080`; bei lokaler Entwicklung auf Port `8081` entsprechend `http://localhost:8081`.
 `MAIL_ENABLED=false` ist der sichere Standard. Zum SMTP-Test SMTP-Werte setzen, `MAIL_ENABLED=true` aktivieren und danach eine Test-E-Mail senden. Bei Fehlern kann `MAIL_ENABLED=false` wieder gesetzt werden.
 
+## Impressum und Datenschutz
+
+OpenHausakte stellt oeffentliche Seiten unter `/impressum` und `/datenschutz` bereit. Betreiber einer self-hosted Instanz muessen die eigenen Pflichtangaben und Datenschutzinformationen vor Produktivbetrieb in `.env` hinterlegen und rechtlich pruefen.
+
+Relevante optionale Werte:
+
+```env
+LEGAL_IMPRINT_ENABLED=true
+LEGAL_OPERATOR_NAME=
+LEGAL_OPERATOR_LEGAL_FORM=
+LEGAL_OPERATOR_ADDRESS=
+LEGAL_OPERATOR_EMAIL=
+LEGAL_OPERATOR_PHONE=
+LEGAL_OPERATOR_REPRESENTED_BY=
+LEGAL_OPERATOR_REGISTER=
+LEGAL_OPERATOR_VAT_ID=
+LEGAL_RESPONSIBLE_CONTENT=
+LEGAL_PRIVACY_CONTACT=
+LEGAL_PRIVACY_EMAIL=
+```
+
+Die mitgelieferten Texte sind technische Platzhalter und Vorlagen, keine Rechtsberatung. Details stehen in `LEGAL.md`.
+
+OpenHausakte fuehrt keine Tracking- oder Marketing-Cookies ein. Die App nutzt technisch notwendige Session- und Sicherheitsmechanismen fuer Login, CSRF-Schutz und geschuetzte Bereiche; deshalb wurde kein separater Cookie-Banner implementiert.
+
 ## Wartungserinnerungen per E-Mail
 
 Benutzer koennen unter `Einstellungen` E-Mail-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und die Vorlaufzeit in Tagen festlegen. Admins pflegen die E-Mail-Adresse in der Benutzerverwaltung. Nicht-Admins erhalten nur Erinnerungen fuer Objekte, die ihnen zugewiesen sind; deaktivierte Benutzer werden nicht benachrichtigt.
@@ -214,6 +239,7 @@ Fuer einen oeffentlichen Betrieb:
 - `APP_URL` auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
 - `APP_ENV=prod`, `APP_DEBUG=false` und bei HTTPS `SESSION_COOKIE_SECURE=true` setzen
 - starke Secrets in `.env` verwenden
+- Impressum und Datenschutz ueber die `LEGAL_*`-Werte in `.env` fuellen und vor oeffentlichem Betrieb pruefen
 - Datenbank nicht oeffentlich exponieren
 - Uploadlimit auch im Reverse Proxy auf mindestens 50 MB setzen, damit zwei erlaubte Foto-Uploads in einem Formular nicht vor der App abgebrochen werden
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; QR-Codes verwenden trotzdem vorrangig `APP_URL`

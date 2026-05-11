@@ -37,6 +37,7 @@ Status-Legende:
 - [x] POST-Redirects nach Formularaktionen auf 303 haerten
 - [x] sichtbare Versionsanzeige fuer lokale/VPS-Staende ergaenzen
 - [x] QR-Ziel-URLs fuer Deployment und Reverse Proxy haerten
+- [x] oeffentliche Impressum- und Datenschutz-Grundlagen mit Betreiberkonfiguration ergaenzen
 
 ## Phase 2 – Authentifizierung
 

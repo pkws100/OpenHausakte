@@ -16,6 +16,15 @@ cp .env.example .env
   - `DB_ROOT_PASSWORD`
   - `ADMIN_PASSWORD`
 - [ ] `APP_URL` auf die oeffentliche Zieladresse setzen, z. B. `https://hausakte.example.de`.
+- [ ] Betreiberangaben fuer Impressum und Datenschutz in `.env` setzen:
+  - `LEGAL_OPERATOR_NAME`
+  - `LEGAL_OPERATOR_ADDRESS`
+  - `LEGAL_OPERATOR_EMAIL`
+  - `LEGAL_PRIVACY_CONTACT`
+  - `LEGAL_PRIVACY_EMAIL`
+  - weitere `LEGAL_*`-Felder je nach Betreiberpflichten
+- [ ] `/impressum` fachlich/rechtlich pruefen und fehlende Pflichtangaben ergaenzen.
+- [ ] `/datenschutz` fachlich/rechtlich fuer die konkrete Installation pruefen und anpassen.
 - [ ] Produktivmodus setzen:
   - `APP_ENV=prod`
   - `APP_DEBUG=false`
@@ -141,15 +150,21 @@ Healthchecks:
 ```bash
 curl -I https://hausakte.example.de/
 curl -I https://hausakte.example.de/login
+curl -I https://hausakte.example.de/impressum
+curl -I https://hausakte.example.de/datenschutz
 curl -I https://hausakte.example.de/dashboard
 ```
 
 - [ ] `HEAD /login` liefert `200` und keinen Response-Body.
+- [ ] `HEAD /impressum` und `HEAD /datenschutz` liefern `200` und keinen Response-Body.
 - [ ] Geschuetzte Seiten leiten ohne Login nach `/login` oder liefern nach Login `200`.
 
 Smoke-Tests:
 
 - [ ] Loginseite ist erreichbar.
+- [ ] Loginseite verlinkt dauerhaft auf Impressum und Datenschutz.
+- [ ] `/impressum` ist ohne Login erreichbar und zeigt die konfigurierten Betreiberangaben oder einen neutralen Konfigurationshinweis.
+- [ ] `/datenschutz` ist ohne Login erreichbar und ist als Betreiber-Vorlage ohne Rechtsberatungsanspruch gekennzeichnet.
 - [ ] Login mit Admin- oder Testbenutzer funktioniert.
 - [ ] Dashboard ist nach Login erreichbar.
 - [ ] `/settings` ist erreichbar; Theme-Wechsel Hell/Dunkel wird gespeichert und bleibt nach Logout/Login erhalten.

@@ -100,11 +100,15 @@ $isSearchActive = $currentPath === '/search';
 
         <?= $content ?>
     </main>
-    <footer class="app-footer" aria-label="Versionsinformation">
+    <footer class="app-footer" aria-label="Footer">
         <span><?= $e($appName) ?> v<?= $e($appVersion) ?></span>
         <?php if ($user !== null): ?>
             <span>Build <?= $e($appBuild) ?></span>
         <?php endif; ?>
+        <nav class="footer-legal-links" aria-label="Rechtliche Hinweise">
+            <a href="/impressum">Impressum</a>
+            <a href="/datenschutz">Datenschutz</a>
+        </nav>
     </footer>
     <script src="/assets/js/app.js?v=<?= $e($jsVersion) ?>" defer></script>
 </body>

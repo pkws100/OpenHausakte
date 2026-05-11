@@ -141,6 +141,7 @@ Secrets nur in `.env`:
 - App-Key
 - Admin-Initialpasswort
 - SMTP-Zugangsdaten fuer Wartungserinnerungen
+- Betreiberangaben fuer Impressum und Datenschutz, sofern sie nicht im Repository stehen sollen
 
 `.env` darf nicht ins Git.
 
@@ -174,6 +175,8 @@ MVP sollte in README deutlich erklären:
 - Backups liegen in Verantwortung des Betreibers
 - Uploads können sensible Daten enthalten
 - System sollte nur über HTTPS öffentlich erreichbar sein
+- Betreiber muessen Impressum und Datenschutz fuer ihre konkrete Installation ueber `LEGAL_*`-Werte pflegen und pruefen
+- OpenHausakte fuehrt keine Tracking- oder Marketing-Cookies ein; ohne solche nicht notwendigen Cookies wird kein Cookie-Banner implementiert
 
 ## Sicherheits-Checkliste vor „fertig“
 

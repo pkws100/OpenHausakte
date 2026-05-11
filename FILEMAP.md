@@ -5,6 +5,7 @@ Codex soll diese Struktur als Orientierung verwenden.
 ```text
 openhausakte/
 ├── README.md
+├── LEGAL.md
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
@@ -61,12 +62,14 @@ openhausakte/
 │   │   │   ├── Authorization.php
 │   │   │   ├── AppVersion.php
 │   │   │   ├── Csrf.php
+│   │   │   ├── LegalContent.php
 │   │   │   ├── UploadManager.php
 │   │   │   └── QrCodeService.php
 │   │   │
 │   │   ├── Controllers/
 │   │   │   ├── AuthController.php
 │   │   │   ├── DashboardController.php
+│   │   │   ├── LegalController.php
 │   │   │   ├── ObjectController.php
 │   │   │   ├── RoomController.php
 │   │   │   ├── AssetController.php
@@ -112,6 +115,10 @@ openhausakte/
 │   │   │
 │   │   ├── dashboard/
 │   │   │   └── index.php
+│   │   │
+│   │   ├── legal/
+│   │   │   ├── imprint.php
+│   │   │   └── privacy.php
 │   │   │
 │   │   ├── objects/
 │   │   │   ├── index.php
@@ -208,3 +215,4 @@ openhausakte/
 - `ObjectBundleService` erzeugt importfaehige Objekt-Bundles und importiert sie fuer Admins mit Manifest-/JSON-/Dateivalidierung, erlaubten ZIP-Eintraegen, temporaerem Entpacken, neuen IDs und neuen QR-Tokens.
 - `Authorization`, `UserController`, `UserRepository` und `templates/users/*` bilden die kleine Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen.
 - `NotificationRepository`, `MailService`, `app/bin/send-maintenance-reminders.php` und `app/bin/send-test-email.php` bilden die serverseitige Wartungs-E-Mail-Erinnerungsbasis inklusive SMTP-Test ohne Web-Push und ohne projektinternen Cronjob.
+- `LegalController`, `LegalContent` und `templates/legal/*` bilden die oeffentlichen Impressum-/Datenschutz-Grundlagen aus `LEGAL_*`-Werten; `LEGAL.md` dokumentiert die Betreiberverantwortung und den Vorlagencharakter ohne Rechtsberatung.

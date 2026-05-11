@@ -17,4 +17,8 @@ use OpenHausakte\Core\Csrf;
         </label>
         <button class="primary-button" type="submit">Anmelden</button>
     </form>
+    <nav class="auth-legal-links" aria-label="Rechtliche Hinweise">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+    </nav>
 </section>

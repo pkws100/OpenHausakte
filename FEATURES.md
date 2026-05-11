@@ -21,7 +21,7 @@
 - Docker-Installation
 - installierbares PWA-Minimum ohne Offline-Datensynchronisierung
 - Light-/Dark-Theme pro Benutzer
-- serverseitige Wartungsbenachrichtigungen per E-Mail und optional Telegram ohne Web-Push
+- serverseitige Wartungsbenachrichtigungen per E-Mail, optional Telegram und optional Browser-Push
 
 ### Soll nach MVP 0.1
 
@@ -39,7 +39,7 @@
 - OCR
 - KI-Auswertung von Belegen
 - automatische Garantieermittlung
-- Push-Benachrichtigungen
+- weitergehende Push-Szenarien ausserhalb von Wartungserinnerungen
 - Mandantenfähigkeit
 - Handwerkerzugang
 - Hosted-Version

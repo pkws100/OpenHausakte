@@ -17,6 +17,20 @@ const markLoading = (control, disable = false) => {
     }
 };
 
+const unmarkLoading = (control) => {
+    if (!(control instanceof HTMLElement)) {
+        return;
+    }
+
+    control.classList.remove('is-loading');
+    control.removeAttribute('aria-busy');
+
+    if (control instanceof HTMLButtonElement) {
+        control.disabled = false;
+        control.removeAttribute('aria-disabled');
+    }
+};
+
 const isPlainLeftClick = (event) => (
     event.button === 0
     && !event.metaKey
@@ -115,10 +129,191 @@ window.addEventListener('pageshow', () => {
     });
 });
 
+let serviceWorkerRegistrationPromise = null;
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js').catch(() => {
+        serviceWorkerRegistrationPromise = navigator.serviceWorker.register('/service-worker.js').catch(() => {
             // Installation bleibt auch ohne Service Worker nutzbar.
+            return null;
         });
     });
 }
+
+const urlBase64ToUint8Array = (base64String) => {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+
+    for (let i = 0; i < rawData.length; i += 1) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+
+    return outputArray;
+};
+
+const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+const postJson = async (url, payload) => {
+    const response = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken(),
+        },
+        body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || data.ok === false) {
+        throw new Error(data.message || 'Aktion konnte nicht ausgefuehrt werden.');
+    }
+
+    return data;
+};
+
+const initPushSettings = async () => {
+    const panel = document.querySelector('[data-push-panel]');
+    if (!(panel instanceof HTMLElement)) {
+        return;
+    }
+
+    const status = panel.querySelector('[data-push-status]');
+    const enableButton = panel.querySelector('[data-push-enable]');
+    const disableButton = panel.querySelector('[data-push-disable]');
+    const serverEnabled = panel.dataset.serverEnabled === '1';
+    const setStatus = (message) => {
+        if (status instanceof HTMLElement) {
+            status.textContent = message;
+        }
+    };
+    const setDisableButton = (enabled) => {
+        if (!(disableButton instanceof HTMLButtonElement)) {
+            return;
+        }
+
+        disableButton.disabled = !enabled;
+        disableButton.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+    };
+
+    if (!(enableButton instanceof HTMLButtonElement) || !(disableButton instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    if (!serverEnabled) {
+        setStatus('Browser-Push ist serverseitig noch nicht aktiviert.');
+        return;
+    }
+
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        enableButton.disabled = true;
+        enableButton.setAttribute('aria-disabled', 'true');
+        setStatus('Dieser Browser unterstuetzt Browser-Push nicht.');
+        return;
+    }
+
+    const registration = await (serviceWorkerRegistrationPromise || navigator.serviceWorker.ready);
+    if (!registration) {
+        enableButton.disabled = true;
+        enableButton.setAttribute('aria-disabled', 'true');
+        setStatus('Service Worker konnte nicht registriert werden.');
+        return;
+    }
+
+    const serverConfig = await fetch('/settings/push/public-key', { credentials: 'same-origin' })
+        .then((response) => response.json());
+
+    if (!serverConfig.enabled || !serverConfig.publicKey) {
+        enableButton.disabled = true;
+        enableButton.setAttribute('aria-disabled', 'true');
+        setStatus('Browser-Push ist serverseitig noch nicht vollstaendig konfiguriert.');
+        return;
+    }
+
+    const refreshState = async () => {
+        const subscription = await registration.pushManager.getSubscription();
+        const permission = Notification.permission;
+
+        if (subscription) {
+            setStatus('Browser-Push ist auf diesem Geraet aktiv.');
+            enableButton.textContent = 'Push auf diesem Geraet erneuern';
+            setDisableButton(true);
+            return subscription;
+        }
+
+        setDisableButton(false);
+        enableButton.textContent = 'Push auf diesem Geraet aktivieren';
+        if (permission === 'denied') {
+            enableButton.disabled = true;
+            enableButton.setAttribute('aria-disabled', 'true');
+            setStatus('Browser-Push wurde im Browser blockiert. Bitte die Browser-Berechtigung pruefen.');
+            return null;
+        }
+
+        setStatus(permission === 'granted'
+            ? 'Browser-Push ist erlaubt, dieses Geraet ist aber noch nicht aktiviert.'
+            : 'Browser-Push wird erst nach Klick auf diesem Geraet angefragt.');
+        return null;
+    };
+
+    await refreshState();
+
+    enableButton.addEventListener('click', async () => {
+        markLoading(enableButton, true);
+        try {
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                setStatus('Browser-Push wurde nicht erlaubt.');
+                return;
+            }
+
+            const subscription = await registration.pushManager.getSubscription()
+                || await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(serverConfig.publicKey),
+                });
+            const payload = subscription.toJSON();
+            payload.contentEncoding = 'aes128gcm';
+            const result = await postJson('/settings/push/subscribe', payload);
+            setStatus(result.message || 'Browser-Push wurde aktiviert.');
+            await refreshState();
+        } catch (error) {
+            setStatus(error instanceof Error ? error.message : 'Browser-Push konnte nicht aktiviert werden.');
+        } finally {
+            unmarkLoading(enableButton);
+            await refreshState().catch(() => {});
+        }
+    });
+
+    disableButton.addEventListener('click', async () => {
+        markLoading(disableButton, true);
+        try {
+            const subscription = await registration.pushManager.getSubscription();
+            if (!subscription) {
+                await refreshState();
+                return;
+            }
+
+            await postJson('/settings/push/unsubscribe', { endpoint: subscription.endpoint });
+            await subscription.unsubscribe();
+            setStatus('Browser-Push wurde fuer dieses Geraet deaktiviert.');
+            await refreshState();
+        } catch (error) {
+            setStatus(error instanceof Error ? error.message : 'Browser-Push konnte nicht deaktiviert werden.');
+        } finally {
+            unmarkLoading(disableButton);
+            await refreshState().catch(() => {});
+        }
+    });
+};
+
+window.addEventListener('load', () => {
+    initPushSettings().catch(() => {
+        const status = document.querySelector('[data-push-status]');
+        if (status instanceof HTMLElement) {
+            status.textContent = 'Browser-Push-Status konnte nicht geladen werden.';
+        }
+    });
+});

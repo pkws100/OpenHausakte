@@ -1314,6 +1314,21 @@ button.is-loading:disabled {
     font-size: 1.05rem;
 }
 
+.push-device-panel {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    background: var(--panel-strong);
+}
+
+.button-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+}
+
 .choice-group {
     display: grid;
     gap: 10px;

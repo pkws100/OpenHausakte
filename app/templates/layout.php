@@ -59,6 +59,9 @@ $isSearchActive = $currentPath === '/search';
     <?php endif; ?>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="OpenHausakte">
+    <?php if ($user !== null): ?>
+        <meta name="csrf-token" content="<?= $e(Csrf::token()) ?>">
+    <?php endif; ?>
     <title><?= $e(($title ?? $appName) . ' - ' . $appName) ?></title>
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">

@@ -13,12 +13,16 @@ $maintenanceEmailDaysBefore = (int) ($user['maintenance_email_days_before'] ?? 7
 $maintenanceTelegramEnabled = (int) ($user['maintenance_telegram_enabled'] ?? 0) === 1;
 $maintenanceTelegramDaysBefore = (int) ($user['maintenance_telegram_days_before'] ?? 7);
 $telegramChatId = (string) ($user['telegram_chat_id'] ?? '');
+$maintenancePushEnabled = (int) ($user['maintenance_push_enabled'] ?? 0) === 1;
+$maintenancePushDaysBefore = (int) ($user['maintenance_push_days_before'] ?? 7);
 $notificationDaysMin = (int) ($notificationDaysMin ?? 0);
 $notificationDaysMax = (int) ($notificationDaysMax ?? 365);
 $mailEnabled = (bool) ($mailEnabled ?? false);
 $mailTestCooldownSeconds = (int) ($mailTestCooldownSeconds ?? 60);
 $telegramEnabled = (bool) ($telegramEnabled ?? false);
 $telegramTestCooldownSeconds = (int) ($telegramTestCooldownSeconds ?? 60);
+$webPushEnabled = (bool) ($webPushEnabled ?? false);
+$webPushActiveSubscriptionCount = (int) ($webPushActiveSubscriptionCount ?? 0);
 $isAdmin = (string) ($user['role'] ?? '') === 'admin';
 ?>
 <section class="auth-panel form-panel settings-panel" aria-labelledby="settings-title">
@@ -123,6 +127,43 @@ $isAdmin = (string) ($user['role'] ?? '') === 'admin';
                         <small>Telegram kann unabhaengig von der E-Mail-Vorlaufzeit gesteuert werden.</small>
                     </label>
                 </div>
+                <div class="notification-channel-group" data-push-settings>
+                    <div>
+                        <h3>Browser-Push</h3>
+                        <?php if (!$webPushEnabled): ?>
+                            <p class="meta-line">Browser-Push ist global deaktiviert oder noch ohne VAPID Public Key konfiguriert. Deine Einstellungen werden gespeichert, Benachrichtigungen werden aber erst nach Serverkonfiguration versendet.</p>
+                        <?php else: ?>
+                            <p class="meta-line">Aktive Push-Geraete fuer dein Konto: <?= $webPushActiveSubscriptionCount ?>. Produktiv ist HTTPS erforderlich; auf iOS funktioniert Web Push fuer installierte Home-Screen-Web-Apps.</p>
+                        <?php endif; ?>
+                    </div>
+                    <label class="choice-card">
+                        <input type="checkbox" name="maintenance_push_enabled" value="1" <?= $maintenancePushEnabled ? 'checked' : '' ?>>
+                        <span>
+                            <strong>Browser-Push-Erinnerungen aktivieren</strong>
+                            <small>OpenHausakte sendet Wartungserinnerungen an die Browser oder installierten Web-Apps, die du hier aktivierst.</small>
+                        </span>
+                    </label>
+                    <label>
+                        <span>Push-Vorlaufzeit in Tagen</span>
+                        <input
+                            type="number"
+                            name="maintenance_push_days_before"
+                            min="<?= $notificationDaysMin ?>"
+                            max="<?= $notificationDaysMax ?>"
+                            step="1"
+                            value="<?= max($notificationDaysMin, min($notificationDaysMax, $maintenancePushDaysBefore)) ?>"
+                            required
+                        >
+                        <small>Push kann unabhaengig von E-Mail und Telegram gesteuert werden.</small>
+                    </label>
+                    <div class="push-device-panel" data-push-panel data-server-enabled="<?= $webPushEnabled ? '1' : '0' ?>">
+                        <p class="meta-line" data-push-status>Browser-Push-Status wird geprueft.</p>
+                        <div class="button-row">
+                            <button class="secondary-button" type="button" data-push-enable <?= !$webPushEnabled ? 'disabled aria-disabled="true"' : '' ?>>Push auf diesem Geraet aktivieren</button>
+                            <button class="secondary-button" type="button" data-push-disable disabled aria-disabled="true">Push auf diesem Geraet deaktivieren</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="empty-state">
                     <strong>Geraete ohne Wartungsregel</strong>
                     <p>Diese Geraete erzeugen keine automatische Erinnerung, weil noch kein Termin existiert. Pruefe sie in der Wartungsuebersicht und lege bei Bedarf eine Regel an.</p>
@@ -147,6 +188,14 @@ $isAdmin = (string) ($user['role'] ?? '') === 'admin';
                     <p class="meta-line">TELEGRAM_ENABLED ist aktuell auf false gesetzt. Bot-Token eintragen, TELEGRAM_ENABLED=true setzen und danach den Test erneut ausfuehren.</p>
                 <?php endif; ?>
                 <button class="secondary-button" type="submit" <?= !$telegramEnabled || trim($telegramChatId) === '' ? 'disabled aria-disabled="true"' : '' ?>>Telegram-Test senden</button>
+            </form>
+            <form method="post" action="/settings/notifications/push-test" class="form-stack compact-form-stack">
+                <?= Csrf::field() ?>
+                <p class="meta-line">Push-Test: Sendet eine Testbenachrichtigung an aktive Browser-Push-Geraete deines Benutzerkontos. Es werden keine Wartungs-Logs geschrieben. Zwischen zwei Tests liegt eine kurze Sperre von 60 Sekunden.</p>
+                <?php if (!$webPushEnabled): ?>
+                    <p class="meta-line">WEB_PUSH_ENABLED ist aktuell aus oder VAPID ist nicht vollstaendig konfiguriert. Keys erzeugen, `.env` setzen und danach den Test erneut ausfuehren.</p>
+                <?php endif; ?>
+                <button class="secondary-button" type="submit" <?= !$webPushEnabled || $webPushActiveSubscriptionCount <= 0 ? 'disabled aria-disabled="true"' : '' ?>>Push-Test senden</button>
             </form>
         </div>
     <?php endif; ?>

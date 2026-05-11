@@ -12,6 +12,7 @@ use OpenHausakte\Core\Session;
 use OpenHausakte\Repositories\UserRepository;
 use OpenHausakte\Services\MailService;
 use OpenHausakte\Services\TelegramService;
+use OpenHausakte\Services\WebPushService;
 use Throwable;
 
 final class AuthController extends Controller
@@ -27,7 +28,8 @@ final class AuthController extends Controller
     public function __construct(
         private readonly UserRepository $users = new UserRepository(),
         private readonly MailService $mailer = new MailService(),
-        private readonly TelegramService $telegram = new TelegramService()
+        private readonly TelegramService $telegram = new TelegramService(),
+        private readonly WebPushService $webPush = new WebPushService()
     )
     {
     }
@@ -93,6 +95,8 @@ final class AuthController extends Controller
             'mailTestCooldownSeconds' => self::MAIL_TEST_COOLDOWN_SECONDS,
             'telegramEnabled' => $this->telegram->isEnabled(),
             'telegramTestCooldownSeconds' => self::TELEGRAM_TEST_COOLDOWN_SECONDS,
+            'webPushEnabled' => $this->webPush->isConfigured(),
+            'webPushActiveSubscriptionCount' => $this->webPush->activeSubscriptionCount((int) $user['id']),
         ]);
     }
 
@@ -145,8 +149,14 @@ final class AuthController extends Controller
             ['options' => ['min_range' => 0, 'max_range' => 365]]
         );
         $telegramChatId = $this->telegramChatId($_POST['telegram_chat_id'] ?? null);
+        $pushEnabled = isset($_POST['maintenance_push_enabled']);
+        $pushDaysBefore = filter_var(
+            $_POST['maintenance_push_days_before'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 0, 'max_range' => 365]]
+        );
 
-        if ($emailDaysBefore === false || $telegramDaysBefore === false) {
+        if ($emailDaysBefore === false || $telegramDaysBefore === false || $pushDaysBefore === false) {
             Session::flash('danger', 'Die Vorlaufzeit muss zwischen 0 und 365 Tagen liegen.');
             $this->redirect('/settings');
             return;
@@ -170,7 +180,9 @@ final class AuthController extends Controller
             (int) $emailDaysBefore,
             $telegramEnabled,
             (int) $telegramDaysBefore,
-            $telegramChatId
+            $telegramChatId,
+            $pushEnabled,
+            (int) $pushDaysBefore
         )) {
             Session::flash('danger', 'Benachrichtigungseinstellungen konnten nicht gespeichert werden.');
             $this->redirect('/settings');

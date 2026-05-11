@@ -75,6 +75,7 @@ openhausakte/
 │   │   │   ├── AssetController.php
 │   │   │   ├── DocumentController.php
 │   │   │   ├── MaintenanceController.php
+│   │   │   ├── PushController.php
 │   │   │   ├── EventController.php
 │   │   │   ├── QrController.php
 │   │   │   ├── SearchController.php
@@ -88,6 +89,7 @@ openhausakte/
 │   │   │   ├── MaintenanceRepository.php
 │   │   │   ├── EventRepository.php
 │   │   │   ├── NotificationRepository.php
+│   │   │   ├── WebPushSubscriptionRepository.php
 │   │   │   └── UserRepository.php
 │   │   │
 │   │   └── Services/
@@ -97,6 +99,7 @@ openhausakte/
 │   │       ├── ObjectBundleService.php
 │   │       ├── MailService.php
 │   │       ├── TelegramService.php
+│   │       ├── WebPushService.php
 │   │       └── SearchService.php
 │   │
 │   ├── templates/
@@ -179,7 +182,8 @@ openhausakte/
 │   │   │   ├── 013_set_user_role_default.sql
 │   │   │   ├── 014_add_user_theme_preference.sql
 │   │   │   ├── 015_add_maintenance_notifications.sql
-│   │   │   └── 016_add_telegram_notifications.sql
+│   │   │   ├── 016_add_telegram_notifications.sql
+│   │   │   └── 017_add_web_push_notifications.sql
 │   │   └── seeds/
 │   │
 │   ├── storage/
@@ -192,6 +196,7 @@ openhausakte/
 │       ├── migrate.php
 │       ├── seed.php
 │       ├── healthcheck.php
+│       ├── generate-vapid-keys.php
 │       ├── send-maintenance-reminders.php
 │       └── send-test-email.php
 │
@@ -221,5 +226,5 @@ openhausakte/
 - `ExportService` erzeugt den geschuetzten ZIP-Export fuer Objektakten unter `app/storage/exports` und normalisiert ZIP-Pfade aus Nutzerdaten vor dem Schreiben.
 - `ObjectBundleService` erzeugt importfaehige Objekt-Bundles und importiert sie fuer Admins mit Manifest-/JSON-/Dateivalidierung, erlaubten ZIP-Eintraegen, temporaerem Entpacken, neuen IDs und neuen QR-Tokens.
 - `Authorization`, `UserController`, `UserRepository` und `templates/users/*` bilden die kleine Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen.
-- `NotificationRepository`, `MailService`, `TelegramService`, `app/bin/send-maintenance-reminders.php` und `app/bin/send-test-email.php` bilden die serverseitige Wartungsbenachrichtigungsbasis fuer E-Mail und Telegram inklusive Tests ohne Web-Push. Der optionale Docker-Scheduler wird nur ueber das Compose-Profil `scheduler` gestartet.
+- `NotificationRepository`, `MailService`, `TelegramService`, `WebPushService`, `WebPushSubscriptionRepository`, `PushController`, `app/bin/send-maintenance-reminders.php`, `app/bin/send-test-email.php` und `app/bin/generate-vapid-keys.php` bilden die serverseitige Wartungsbenachrichtigungsbasis fuer E-Mail, Telegram und Browser-Push. Der optionale Docker-Scheduler wird nur ueber das Compose-Profil `scheduler` gestartet.
 - `LegalController`, `LegalContent` und `templates/legal/*` bilden die oeffentlichen Impressum-/Datenschutz-Grundlagen aus `LEGAL_*`-Werten; `LEGAL.md` dokumentiert die Betreiberverantwortung und den Vorlagencharakter ohne Rechtsberatung.

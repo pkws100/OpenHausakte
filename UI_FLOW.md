@@ -32,15 +32,17 @@ Die Einstellungen enthalten im MVP:
 - Theme-Auswahl Hell/Dunkel pro Benutzer
 - Wartungs-E-Mail-Erinnerungen aktivieren/deaktivieren
 - Telegram-Erinnerungen mit Chat-ID aktivieren/deaktivieren
+- Browser-Push-Erinnerungen fuer dieses Benutzerkonto aktivieren/deaktivieren und das aktuelle Geraet registrieren
 - Vorlaufzeit fuer Wartungserinnerungen je Kanal in Tagen
 - Admin-Test-E-Mail an eigene Benutzeradresse senden
 - Telegram-Testnachricht an die eigene Chat-ID senden
+- Push-Testnachricht an aktive Browser-Push-Geraete senden
 - Link zu Geraeten ohne aktive Wartungsregel
 - Passwort aendern
 
 Vor dem Login folgt die Login-Seite dem Systemtheme des Browsers. Nach dem Login gilt die gespeicherte Benutzerpraeferenz.
 Die E-Mail-Adresse fuer Erinnerungen wird durch Admins in der Benutzerverwaltung gepflegt. Der SMTP-Test ist eine Admin-Funktion und prueft nur die eigene Admin-Adresse.
-Der Telegram-Bot-Token wird nicht in der UI gespeichert, sondern durch den Betreiber in `.env`; die Einstellungen speichern nur die persoenliche Chat-ID. Browser-Push wird nicht als Schalter angezeigt, solange kein echter Web-Push-Flow implementiert ist.
+Der Telegram-Bot-Token wird nicht in der UI gespeichert, sondern durch den Betreiber in `.env`; die Einstellungen speichern nur die persoenliche Chat-ID. Browser-Push nutzt VAPID-Werte aus `.env` und speichert pro Benutzer nur Browser-/Geraete-Subscriptions. Die Browser-Berechtigung wird erst nach Klick auf "Push auf diesem Geraet aktivieren" angefragt. Produktiv braucht Browser-Push HTTPS; auf iOS ist Web Push fuer installierte Home-Screen-Web-Apps vorgesehen.
 
 ## Dashboard
 

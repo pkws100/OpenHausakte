@@ -29,7 +29,7 @@ MVP-Anforderungen:
 - deaktivierte Benutzer duerfen sich nicht anmelden
 - Admin-gesetzte Passwoerter koennen eine Passwortaenderung beim naechsten Login erzwingen
 - Benutzer koennen ihre Theme-Praeferenz nur fuer das eigene Konto speichern
-- Benutzer koennen E-Mail- und Telegram-Erinnerungen fuer Wartungen nur fuer das eigene Konto aktivieren
+- Benutzer koennen E-Mail-, Telegram- und Browser-Push-Erinnerungen fuer Wartungen nur fuer das eigene Konto aktivieren
 - Admins koennen eine SMTP-Test-E-Mail nur an die eigene hinterlegte E-Mail-Adresse senden
 
 ## Session-Sicherheit
@@ -49,8 +49,9 @@ Alle schreibenden Formulare brauchen CSRF-Schutz:
 - DELETE
 - Uploads
 - Einstellungen wie Theme-Praeferenz
-- Einstellungen wie Wartungs-E-Mail-/Telegram-Erinnerungen
+- Einstellungen wie Wartungs-E-Mail-/Telegram-/Push-Erinnerungen
 - SMTP-Test-E-Mail aus den Einstellungen
+- Browser-Push-Subscribe/Unsubscribe-JSON-Endpunkte
 
 CSRF-Token muss serverseitig validiert werden.
 
@@ -142,6 +143,7 @@ Secrets nur in `.env`:
 - Admin-Initialpasswort
 - SMTP-Zugangsdaten fuer Wartungserinnerungen
 - Telegram-Bot-Token fuer Wartungserinnerungen
+- VAPID-Schluessel fuer Browser-Push
 - Betreiberangaben fuer Impressum und Datenschutz, sofern sie nicht im Repository stehen sollen
 
 `.env` darf nicht ins Git.
@@ -150,19 +152,23 @@ Secrets nur in `.env`:
 
 - `MAIL_ENABLED=false` ist der sichere Standard und darf nicht abstuerzen
 - `TELEGRAM_ENABLED=false` ist der sichere Standard und darf nicht abstuerzen
+- `WEB_PUSH_ENABLED=false` ist der sichere Standard und darf nicht abstuerzen
 - SMTP-Konfiguration liegt ausschliesslich in `.env`
 - Telegram-Bot-Token liegt ausschliesslich in `.env`; pro Benutzer wird nur die Chat-ID gespeichert
+- Browser-Push-VAPID-Schluessel liegen ausschliesslich in `.env`; pro Benutzer werden nur aktive Browser-/Geraete-Subscriptions gespeichert
 - deaktivierte Benutzer werden nie benachrichtigt
-- Benutzer ohne aktivierte Reminder oder ohne gueltige Zieladresse/Chat-ID werden uebersprungen
+- Benutzer ohne aktivierte Reminder oder ohne gueltige Zieladresse/Chat-ID/Push-Subscription werden uebersprungen
 - Reminder werden pro Benutzer anhand der Objektberechtigungen ermittelt
 - erfolgreiche Einzel-Erinnerungen werden per `dedupe_key` und Kanal in `notification_log` gegen doppelte Sendungen geschuetzt
 - fehlgeschlagene Sendungen werden mit Fehlertext protokolliert, blockieren aber keinen spaeteren erneuten Versand
 - SMTP-Test-E-Mails schreiben keine `notification_log`-Eintraege und senden keine Wartungsdaten
 - SMTP-Test-E-Mails sind auf Admins beschraenkt, werden im App-Log protokolliert und haben einen kurzen Cooldown
 - Telegram-Testnachrichten schreiben keine `notification_log`-Eintraege, senden keine Wartungsdaten und haben einen kurzen Cooldown
+- Browser-Push-Testnachrichten schreiben keine `notification_log`-Eintraege, senden keine Wartungsdaten und haben einen kurzen Cooldown
 - Web-Fehlermeldungen fuer SMTP-Tests bleiben generisch; technische Details stehen nur im App-Log
 - Web-Fehlermeldungen fuer Telegram-Tests bleiben generisch; technische Details stehen nur im App-Log
-- kein Web-Push; Telegram ist eine optionale, bewusst konfigurierte externe Bot-API
+- Web-Fehlermeldungen fuer Push-Tests bleiben generisch; technische Details stehen nur im App-Log
+- Browser-Push nutzt die Push-Dienste der jeweiligen Browseranbieter und muss vom Betreiber bewusst per VAPID/HTTPS aktiviert werden
 - der Docker-Scheduler ist optional per Compose-Profil und wird nicht ungefragt gestartet
 
 ## Docker

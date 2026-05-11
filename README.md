@@ -10,7 +10,7 @@ Der aktuelle MVP-Stand umfasst:
 
 - Login/Logout, Passwortaenderung, geschuetzte Routen und CSRF-Schutz
 - einfache Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen
-- Einstellungen mit Passwortaenderung, Light-/Dark-Theme und Wartungsbenachrichtigungen per E-Mail oder Telegram pro Benutzer
+- Einstellungen mit Passwortaenderung, Light-/Dark-Theme und Wartungsbenachrichtigungen per E-Mail, Telegram oder Browser-Push pro Benutzer
 - Objekt-, Raum- und Geraeteverwaltung mit Archivierung
 - Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
 - Raumfotos, Geraete-Hauptfotos und Typenschildfotos mit geschuetzter Auslieferung und Bildnormalisierung
@@ -18,7 +18,7 @@ Der aktuelle MVP-Stand umfasst:
 - zusaetzliche Scan-Option fuer Belege/Fotos als OCR-vorbereitetes, farbig optimiertes JPEG ohne OCR-Auswertung
 - Bild-Uploads aus JPG/JPEG, PNG, WEBP und AVIF; Bilder werden intern als JPEG normalisiert
 - Geraete-Timeline, Wartungsregeln, Wartung-erledigen-Workflow, Wartungsuebersicht und Dashboard-Faelligkeiten
-- serverseitige Benachrichtigungsbasis fuer faellige und bald faellige Wartungen per E-Mail oder Telegram, ohne Web-Push
+- serverseitige Benachrichtigungsbasis fuer faellige und bald faellige Wartungen per E-Mail, Telegram oder Browser-Push
 - automatische Timeline-Ereignisse fuer Geraeteanlage, Geraeteaenderungen, Dokumentuploads und Wartungen
 - geschuetzte QR-Codes fuer Raeume und Geraete mit Druckansicht
 - einfache globale Suche fuer aktive Objekte, Raeume und Geraete
@@ -28,7 +28,7 @@ Der aktuelle MVP-Stand umfasst:
 - PWA-Minimum mit Manifest, Icons, Service Worker und Offline-Hinweisseite ohne Offline-Datensynchronisierung
 - manuelles Backup/Restore, isolierter Restore-Test und Deployment-Checkliste
 
-Noch nicht umgesetzt sind unter anderem ein optionaler serverseitiger PDF-Export, echte Offline-Erfassung mit spaeterer Synchronisierung und Web-Push-Benachrichtigungen. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Der separate Objekt-Bundle-Transfer ist fuer strukturierte Re-Imports gedacht und ersetzt nicht Backup/Restore. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
+Noch nicht umgesetzt sind unter anderem ein optionaler serverseitiger PDF-Export, echte Offline-Erfassung mit spaeterer Synchronisierung und Push-Szenarien ausserhalb von Wartungserinnerungen. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Der separate Objekt-Bundle-Transfer ist fuer strukturierte Re-Imports gedacht und ersetzt nicht Backup/Restore. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
 
 ## Stack
 
@@ -102,6 +102,11 @@ MAIL_TIMEOUT_SECONDS=10
 TELEGRAM_ENABLED=false
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_TIMEOUT_SECONDS=10
+WEB_PUSH_ENABLED=false
+WEB_PUSH_VAPID_PUBLIC_KEY=
+WEB_PUSH_VAPID_PRIVATE_KEY=
+WEB_PUSH_SUBJECT=
+WEB_PUSH_TIMEOUT_SECONDS=10
 REMINDER_SCHEDULER_INTERVAL_SECONDS=86400
 ```
 
@@ -110,6 +115,7 @@ REMINDER_SCHEDULER_INTERVAL_SECONDS=86400
 `APP_URL` ist die kanonische Adresse der Installation und wird fuer QR-Code-Ziele verwendet. Lokal passt z. B. `http://localhost:8080`; bei lokaler Entwicklung auf Port `8081` entsprechend `http://localhost:8081`.
 `MAIL_ENABLED=false` ist der sichere Standard. Zum SMTP-Test SMTP-Werte setzen, `MAIL_ENABLED=true` aktivieren und danach eine Test-E-Mail senden. Bei Fehlern kann `MAIL_ENABLED=false` wieder gesetzt werden.
 `TELEGRAM_ENABLED=false` ist ebenfalls sicherer Standard. Fuer Telegram-Erinnerungen wird ein Bot-Token in `.env` gesetzt; Benutzer speichern nur ihre numerische Chat-ID in den Einstellungen.
+`WEB_PUSH_ENABLED=false` ist der sichere Standard. Fuer Browser-Push VAPID-Keys mit `docker compose exec app php app/bin/generate-vapid-keys.php` erzeugen, Public/Private Key sowie `WEB_PUSH_SUBJECT` in `.env` setzen und erst danach aktivieren. Produktiv braucht Browser-Push HTTPS und eine korrekte `APP_URL`.
 
 ## Impressum und Datenschutz
 
@@ -138,7 +144,15 @@ OpenHausakte fuehrt keine Tracking- oder Marketing-Cookies ein. Die App nutzt te
 
 ## Wartungserinnerungen
 
-Benutzer koennen unter `Einstellungen` E-Mail- und Telegram-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und je Kanal eine Vorlaufzeit in Tagen festlegen. Admins pflegen die E-Mail-Adresse in der Benutzerverwaltung. Fuer Telegram bleibt der Bot-Token in `.env`; pro Benutzer wird nur die numerische Chat-ID gespeichert. Nicht-Admins erhalten nur Erinnerungen fuer Objekte, die ihnen zugewiesen sind; deaktivierte Benutzer werden nicht benachrichtigt.
+Benutzer koennen unter `Einstellungen` E-Mail-, Telegram- und Browser-Push-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und je Kanal eine Vorlaufzeit in Tagen festlegen. Admins pflegen die E-Mail-Adresse in der Benutzerverwaltung. Fuer Telegram bleibt der Bot-Token in `.env`; pro Benutzer wird nur die numerische Chat-ID gespeichert. Fuer Browser-Push bleiben die VAPID-Schluessel in `.env`; pro Benutzer werden aktive Browser-/Geraete-Subscriptions gespeichert. Nicht-Admins erhalten nur Erinnerungen fuer Objekte, die ihnen zugewiesen sind; deaktivierte Benutzer werden nicht benachrichtigt.
+
+Browser-Push auf einem Geraet aktivieren:
+
+1. VAPID-Werte erzeugen und in `.env` setzen.
+2. `WEB_PUSH_ENABLED=true` setzen und Container neu laden.
+3. Unter `Einstellungen` Browser-Push aktivieren und `Push auf diesem Geraet aktivieren` klicken.
+
+Auf Android funktioniert der PWA-/Browser-Flow in unterstuetzten Browsern. Auf iOS ist Web Push fuer installierte Home-Screen-Web-Apps vorgesehen. Ohne HTTPS im Produktivbetrieb blockieren Browser Push-Berechtigungen.
 
 Geraete ohne aktive Wartungsregel erzeugen keine automatische Erinnerung, weil noch kein Termin existiert. Die Wartungsuebersicht bietet dafuer die Ansicht:
 
@@ -172,7 +186,7 @@ Weitere Optionen:
 docker compose exec -T app php app/bin/send-maintenance-reminders.php --date=2026-05-10 --user-id=1 --limit=50 --channel=all
 ```
 
-Mit `--channel=email` oder `--channel=telegram` kann ein einzelner Kanal geprueft werden. Erfolgreiche Einzel-Erinnerungen werden in `notification_log` pro Kanal dedupliziert; Dry-Run, `MAIL_ENABLED=false` und `TELEGRAM_ENABLED=false` blockieren spaetere echte Sendungen nicht.
+Mit `--channel=email`, `--channel=telegram` oder `--channel=push` kann ein einzelner Kanal geprueft werden. Erfolgreiche Einzel-Erinnerungen werden in `notification_log` pro Kanal dedupliziert; Dry-Run, `MAIL_ENABLED=false`, `TELEGRAM_ENABLED=false` und `WEB_PUSH_ENABLED=false` blockieren spaetere echte Sendungen nicht.
 
 Optional kann der Compose-Scheduler aktiviert werden:
 

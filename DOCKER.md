@@ -26,6 +26,8 @@ Empfohlen:
 - Composer
 - benötigte Extensions:
   - pdo_mysql
+  - bcmath
+  - curl
   - mbstring
   - intl optional
   - gd
@@ -140,6 +142,12 @@ TELEGRAM_ENABLED=false
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_TIMEOUT_SECONDS=10
 
+WEB_PUSH_ENABLED=false
+WEB_PUSH_VAPID_PUBLIC_KEY=
+WEB_PUSH_VAPID_PRIVATE_KEY=
+WEB_PUSH_SUBJECT=
+WEB_PUSH_TIMEOUT_SECONDS=10
+
 REMINDER_SCHEDULER_INTERVAL_SECONDS=86400
 
 LEGAL_IMPRINT_ENABLED=true
@@ -214,6 +222,16 @@ Restore-Test in isolierter Umgebung:
 ```bash
 bash scripts/test-restore.sh backups/openhausakte-YYYYmmdd-HHMMSS.tar.gz
 ```
+
+## Browser-Push
+
+Browser-Push fuer Wartungserinnerungen ist optional und standardmaessig deaktiviert. Vor Aktivierung:
+
+```bash
+docker compose exec app php app/bin/generate-vapid-keys.php
+```
+
+Die ausgegebenen VAPID-Werte in `.env` uebernehmen, `WEB_PUSH_SUBJECT` als `mailto:admin@example.de` oder HTTPS-URL setzen und danach `WEB_PUSH_ENABLED=true` aktivieren. Im Produktivbetrieb muss `APP_URL` auf die oeffentliche HTTPS-Adresse zeigen; lokale `localhost`-Tests sind fuer Browser-Smokes erlaubt. Der optionale Scheduler kann danach wie bisher per Compose-Profil `scheduler` die Kanaele E-Mail, Telegram und Browser-Push verarbeiten.
 
 Der Test startet ein separates Compose-Projekt `openhausakte_restore_test` mit eigenen Volumes und standardmaessig `APP_PORT=18081`, spielt das Backup dort ein und prueft Datenbank, Storage, Login und zentrale Detailseiten. Bei belegtem Port:
 

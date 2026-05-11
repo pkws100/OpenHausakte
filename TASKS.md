@@ -141,6 +141,7 @@ Status-Legende:
 - [x] dedupliziertes `notification_log` fuer Wartungserinnerungen ergaenzen
 - [x] SMTP-Test-E-Mail per Einstellungen und CLI ergaenzen
 - [x] Telegram-Wartungserinnerungen pro Benutzer mit Chat-ID und Testnachricht ergaenzen
+- [x] Browser-Push-Wartungserinnerungen pro Benutzer und Geraet mit VAPID und Testnachricht ergaenzen
 - [x] Wartungsuebersicht fuer Geraete ohne aktive Wartungsregel ergaenzen
 - [x] optionalen Docker-Scheduler fuer Wartungserinnerungen per Compose-Profil ergaenzen
 
@@ -194,6 +195,7 @@ Status-Legende:
 - [x] Geraeteuebersicht mit verlinktem Kontextpfad, einklappbaren Karten und Wartungs-Badge vereinheitlichen
 - [x] Geraetekarten um Wartungsdistanz, Datenvollstaendigkeit und stabile geschuetzte Thumbnail-Varianten ergaenzen
 - [x] Geraete-Detailseite mit verlinktem Kontextpfad zu Objekt, Raumuebersicht und Geraeteliste ausstatten
+- [x] Browser-Push als optionalen PWA-Benachrichtigungskanal fuer Wartungen ergaenzen
 
 ## Phase 12 – Tests und Qualität
 
@@ -218,6 +220,7 @@ Status-Legende:
 - [x] Wartungsberechnung testen
 - [x] Wartungs-E-Mail-Erinnerungen per Dry-Run, MAIL_ENABLED=false, CSRF und Dedupe-Smoke testen
 - [x] Wartungsbenachrichtigungen fuer E-Mail/Telegram per Dry-Run, deaktivierten Kanaelen, CSRF und Missing-Rules-Smoke testen
+- [x] Wartungsbenachrichtigungen fuer Browser-Push per deaktiviertem Kanal, CSRF, CLI-Dry-Run und Settings-Smoke testen
 - [x] SMTP-Test-E-Mail Failure-Mode und CSRF-Smoke testen
 - [x] Druckakten und Objekt-ZIP-Export testen
 - [x] Theme-Speicherung, CSRF-Schutz und Kontrast-Smoke testen

@@ -11,6 +11,7 @@ final class NotificationRepository
 {
     public const CHANNEL_EMAIL = 'email';
     public const CHANNEL_TELEGRAM = 'telegram';
+    public const CHANNEL_PUSH = 'push';
 
     public function maintenanceEmailUsers(?int $userId = null): array
     {
@@ -20,6 +21,11 @@ final class NotificationRepository
     public function maintenanceTelegramUsers(?int $userId = null): array
     {
         return $this->maintenanceUsersForChannel(self::CHANNEL_TELEGRAM, $userId);
+    }
+
+    public function maintenancePushUsers(?int $userId = null): array
+    {
+        return $this->maintenanceUsersForChannel(self::CHANNEL_PUSH, $userId);
     }
 
     public function maintenanceUsersForChannel(string $channel, ?int $userId = null): array
@@ -37,6 +43,19 @@ final class NotificationRepository
                     AND maintenance_telegram_enabled = 1
                     AND telegram_chat_id IS NOT NULL
                     AND telegram_chat_id <> ""';
+        }
+
+        if ($channel === self::CHANNEL_PUSH) {
+            $sql = 'SELECT id, email, display_name, role, maintenance_push_days_before
+                FROM users
+                WHERE is_active = 1
+                    AND maintenance_push_enabled = 1
+                    AND EXISTS (
+                        SELECT 1
+                        FROM web_push_subscriptions wps
+                        WHERE wps.user_id = users.id
+                            AND wps.is_active = 1
+                    )';
         }
 
         $params = [];
@@ -234,16 +253,18 @@ final class NotificationRepository
 
     private function daysBeforeForChannel(array $user, string $channel): int
     {
-        $value = $channel === self::CHANNEL_TELEGRAM
-            ? ($user['maintenance_telegram_days_before'] ?? 7)
-            : ($user['maintenance_email_days_before'] ?? 7);
+        $value = match ($channel) {
+            self::CHANNEL_TELEGRAM => $user['maintenance_telegram_days_before'] ?? 7,
+            self::CHANNEL_PUSH => $user['maintenance_push_days_before'] ?? 7,
+            default => $user['maintenance_email_days_before'] ?? 7,
+        };
 
         return max(0, min(365, (int) $value));
     }
 
     private function assertChannel(string $channel): void
     {
-        if (!in_array($channel, [self::CHANNEL_EMAIL, self::CHANNEL_TELEGRAM], true)) {
+        if (!in_array($channel, [self::CHANNEL_EMAIL, self::CHANNEL_TELEGRAM, self::CHANNEL_PUSH], true)) {
             throw new \InvalidArgumentException('Ungueltiger Benachrichtigungskanal.');
         }
     }

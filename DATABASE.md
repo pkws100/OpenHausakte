@@ -32,6 +32,8 @@ Felder:
 - maintenance_telegram_enabled
 - maintenance_telegram_days_before
 - telegram_chat_id
+- maintenance_push_enabled
+- maintenance_push_days_before
 - last_login_at
 - created_at
 - updated_at
@@ -46,7 +48,7 @@ Globale Rollen:
 `admin` darf alle aktiven Daten sehen und verwalten. Nicht-Admins erhalten Zugriff auf Objekte ueber `user_object_permissions`; ihre globale Rolle ist die maximale Berechtigung.
 Der Datenbank-Default fuer neue technische Inserts ist `editor`; App-Formulare validieren Rollen serverseitig gegen die erlaubte Liste.
 `theme_preference` speichert die Benutzerpraeferenz fuer die Oberflaeche. Erlaubt sind `light` und `dark`; bestehende Benutzer starten mit `light`.
-`maintenance_email_enabled` und `maintenance_email_days_before` speichern die persoenliche E-Mail-Wartungserinnerungs-Praeferenz. `maintenance_telegram_enabled`, `maintenance_telegram_days_before` und `telegram_chat_id` speichern die persoenliche Telegram-Praeferenz; der Bot-Token liegt ausschliesslich in `.env`. Bestehende Benutzer starten mit deaktivierten Erinnerungen und 7 Tagen Vorlauf.
+`maintenance_email_enabled` und `maintenance_email_days_before` speichern die persoenliche E-Mail-Wartungserinnerungs-Praeferenz. `maintenance_telegram_enabled`, `maintenance_telegram_days_before` und `telegram_chat_id` speichern die persoenliche Telegram-Praeferenz; der Bot-Token liegt ausschliesslich in `.env`. `maintenance_push_enabled` und `maintenance_push_days_before` speichern die Browser-Push-Praeferenz; die eigentlichen Geraete-Subscriptions liegen in `web_push_subscriptions`, VAPID-Schluessel ausschliesslich in `.env`. Bestehende Benutzer starten mit deaktivierten Erinnerungen und 7 Tagen Vorlauf.
 
 ### user_object_permissions
 
@@ -314,7 +316,31 @@ Felder:
 - created_at
 - updated_at
 
-`channel` ist `email` oder `telegram`. `notification_type` unterscheidet `due` und `upcoming`. `dedupe_key` ist eindeutig und verhindert, dass dieselbe Wartungsregel fuer denselben Benutzer, dasselbe Faelligkeitsdatum und denselben Kanal mehrfach als erfolgreich versendet protokolliert wird. Fehlgeschlagene Versuche werden ohne Dedupe-Key gespeichert, damit ein spaeterer Versand erneut moeglich bleibt.
+`channel` ist `email`, `telegram` oder `push`. `notification_type` unterscheidet `due` und `upcoming`. `dedupe_key` ist eindeutig und verhindert, dass dieselbe Wartungsregel fuer denselben Benutzer, dasselbe Faelligkeitsdatum und denselben Kanal mehrfach als erfolgreich versendet protokolliert wird. Fehlgeschlagene Versuche werden ohne Dedupe-Key gespeichert, damit ein spaeterer Versand erneut moeglich bleibt.
+
+### web_push_subscriptions
+
+Browser-Push-Subscriptions pro Benutzer und Geraet/Browser.
+
+Felder:
+
+- id
+- user_id
+- endpoint_hash
+- endpoint
+- public_key
+- auth_token
+- content_encoding
+- user_agent
+- is_active
+- failure_count
+- last_seen_at
+- last_success_at
+- last_failure_at
+- created_at
+- updated_at
+
+`endpoint_hash` ist eindeutig und vermeidet einen direkten UNIQUE-Index auf das lange Endpoint-Textfeld. Abgelaufene Subscriptions werden deaktiviert, sobald der Browser-Push-Dienst `404` oder `410` meldet.
 
 ### asset_events
 
@@ -402,6 +428,7 @@ Mögliche Werte:
 - assets 1:n maintenance_events
 - assets 1:n asset_events
 - users 1:n notification_log
+- users 1:n web_push_subscriptions
 - maintenance_rules 1:n notification_log
 - documents polymorph zu object/room/asset/maintenance_event/asset_event
 - assets n:m tags

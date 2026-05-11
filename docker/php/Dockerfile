@@ -2,6 +2,7 @@ FROM php:8.3-fpm-alpine
 
 RUN apk add --no-cache \
         bash \
+        curl-dev \
         icu-dev \
         libzip-dev \
         libavif-dev \
@@ -12,7 +13,9 @@ RUN apk add --no-cache \
         oniguruma-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp --with-avif \
     && docker-php-ext-install -j"$(nproc)" \
+        bcmath \
         exif \
+        curl \
         gd \
         intl \
         mbstring \

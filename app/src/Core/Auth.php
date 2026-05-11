@@ -18,7 +18,8 @@ final class Auth
             'SELECT id, email, display_name, role, must_change_password, theme_preference,
                 maintenance_email_enabled, maintenance_email_days_before,
                 maintenance_telegram_enabled, maintenance_telegram_days_before,
-                telegram_chat_id
+                telegram_chat_id,
+                maintenance_push_enabled, maintenance_push_days_before
             FROM users
             WHERE id = :id AND is_active = 1
             LIMIT 1'

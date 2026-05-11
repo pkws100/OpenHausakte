@@ -10,6 +10,7 @@ use OpenHausakte\Core\Logger;
 use OpenHausakte\Repositories\NotificationRepository;
 use OpenHausakte\Services\MailService;
 use OpenHausakte\Services\TelegramService;
+use OpenHausakte\Services\WebPushService;
 
 $configuredTimezone = (string) Env::get('APP_TIMEZONE', 'UTC');
 if (!@date_default_timezone_set($configuredTimezone)) {
@@ -32,6 +33,7 @@ if (!isValidDate($today)) {
 $notifications = new NotificationRepository();
 $mailer = new MailService();
 $telegram = new TelegramService();
+$webPush = new WebPushService();
 $dryRun = (bool) $options['dry_run'];
 $limit = $options['limit'];
 $remaining = $limit;
@@ -50,7 +52,7 @@ try {
             break;
         }
 
-        $enabled = channelEnabled($channel, $mailer, $telegram);
+        $enabled = channelEnabled($channel, $mailer, $telegram, $webPush);
         echo PHP_EOL . 'Kanal: ' . $channel . ' (' . ($enabled ? 'aktiv' : 'global deaktiviert') . ')' . PHP_EOL;
 
         if (!$dryRun && !$enabled) {
@@ -74,7 +76,7 @@ try {
 
         try {
             if (!$dryRun && $enabled) {
-                ensureChannelConfigured($channel, $mailer, $telegram);
+                ensureChannelConfigured($channel, $mailer, $telegram, $webPush);
             }
 
             $users = $notifications->maintenanceUsersForChannel($channel, $options['user_id']);
@@ -135,7 +137,7 @@ try {
                 }
 
                 try {
-                    sendChannelReminder($channel, $user, $candidates, $today, $mailer, $telegram);
+                    sendChannelReminder($channel, $user, $candidates, $today, $mailer, $telegram, $webPush);
                     $logged = $notifications->logSent((int) $user['id'], $candidates);
                     $totalSent += $logged;
                     echo sprintf("  Versand ok, Logeintraege: %d\n", $logged);
@@ -216,8 +218,8 @@ function parseOptions(array $argv): array
 
         if (str_starts_with($argument, '--channel=')) {
             $channel = strtolower(substr($argument, 10));
-            if (!in_array($channel, ['all', NotificationRepository::CHANNEL_EMAIL, NotificationRepository::CHANNEL_TELEGRAM], true)) {
-                fwrite(STDERR, "Ungueltiger Kanal. Erlaubt sind all, email oder telegram.\n");
+            if (!in_array($channel, ['all', NotificationRepository::CHANNEL_EMAIL, NotificationRepository::CHANNEL_TELEGRAM, NotificationRepository::CHANNEL_PUSH], true)) {
+                fwrite(STDERR, "Ungueltiger Kanal. Erlaubt sind all, email, telegram oder push.\n");
                 exit(1);
             }
             $options['channel'] = $channel;
@@ -234,23 +236,30 @@ function parseOptions(array $argv): array
 function channelsForOption(string $channel): array
 {
     if ($channel === 'all') {
-        return [NotificationRepository::CHANNEL_EMAIL, NotificationRepository::CHANNEL_TELEGRAM];
+        return [NotificationRepository::CHANNEL_EMAIL, NotificationRepository::CHANNEL_TELEGRAM, NotificationRepository::CHANNEL_PUSH];
     }
 
     return [$channel];
 }
 
-function channelEnabled(string $channel, MailService $mailer, TelegramService $telegram): bool
+function channelEnabled(string $channel, MailService $mailer, TelegramService $telegram, WebPushService $webPush): bool
 {
-    return $channel === NotificationRepository::CHANNEL_TELEGRAM
-        ? $telegram->isEnabled()
-        : $mailer->isEnabled();
+    return match ($channel) {
+        NotificationRepository::CHANNEL_TELEGRAM => $telegram->isEnabled(),
+        NotificationRepository::CHANNEL_PUSH => $webPush->isEnabled(),
+        default => $mailer->isEnabled(),
+    };
 }
 
-function ensureChannelConfigured(string $channel, MailService $mailer, TelegramService $telegram): void
+function ensureChannelConfigured(string $channel, MailService $mailer, TelegramService $telegram, WebPushService $webPush): void
 {
     if ($channel === NotificationRepository::CHANNEL_TELEGRAM) {
         $telegram->ensureConfigured();
+        return;
+    }
+
+    if ($channel === NotificationRepository::CHANNEL_PUSH) {
+        $webPush->ensureConfigured();
         return;
     }
 
@@ -263,10 +272,16 @@ function sendChannelReminder(
     array $candidates,
     string $today,
     MailService $mailer,
-    TelegramService $telegram
+    TelegramService $telegram,
+    WebPushService $webPush
 ): void {
     if ($channel === NotificationRepository::CHANNEL_TELEGRAM) {
         $telegram->sendMaintenanceReminder($user, $candidates, $today);
+        return;
+    }
+
+    if ($channel === NotificationRepository::CHANNEL_PUSH) {
+        $webPush->sendMaintenanceReminder($user, $candidates, $today);
         return;
     }
 
@@ -279,12 +294,20 @@ function validTargetForChannel(string $channel, array $user): bool
         return preg_match('/^-?\d{5,20}$/', trim((string) ($user['telegram_chat_id'] ?? ''))) === 1;
     }
 
+    if ($channel === NotificationRepository::CHANNEL_PUSH) {
+        return true;
+    }
+
     return filter_var((string) ($user['email'] ?? ''), FILTER_VALIDATE_EMAIL) !== false;
 }
 
 function channelLabel(string $channel): string
 {
-    return $channel === NotificationRepository::CHANNEL_TELEGRAM ? 'Telegram' : 'E-Mail';
+    return match ($channel) {
+        NotificationRepository::CHANNEL_TELEGRAM => 'Telegram',
+        NotificationRepository::CHANNEL_PUSH => 'Browser-Push',
+        default => 'E-Mail',
+    };
 }
 
 function acquireChannelLock(string $lockName): bool
@@ -330,14 +353,14 @@ function usage(): string
 OpenHausakte Wartungserinnerungen
 
 Usage:
-  php app/bin/send-maintenance-reminders.php [--dry-run] [--date=YYYY-MM-DD] [--user-id=ID] [--limit=N] [--channel=all|email|telegram]
+  php app/bin/send-maintenance-reminders.php [--dry-run] [--date=YYYY-MM-DD] [--user-id=ID] [--limit=N] [--channel=all|email|telegram|push]
 
 Optionen:
   --dry-run        Zeigt Kandidaten ohne Versand und ohne notification_log-Writes.
   --date=...      Pruefdatum, Standard ist heute.
   --user-id=...   Optional nur einen Benutzer pruefen.
   --limit=...     Optional maximale Anzahl neuer Einzel-Erinnerungen ueber alle Kanaele.
-  --channel=...   all, email oder telegram. Standard ist all.
+  --channel=...   all, email, telegram oder push. Standard ist all.
 
 TXT;
 }

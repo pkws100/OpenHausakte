@@ -133,8 +133,9 @@ $isAdmin = (string) ($user['role'] ?? '') === 'admin';
                         <?php if (!$webPushEnabled): ?>
                             <p class="meta-line">Browser-Push ist global deaktiviert oder noch ohne VAPID Public Key konfiguriert. Deine Einstellungen werden gespeichert, Benachrichtigungen werden aber erst nach Serverkonfiguration versendet.</p>
                         <?php else: ?>
-                            <p class="meta-line">Aktive Push-Geraete fuer dein Konto: <?= $webPushActiveSubscriptionCount ?>. Produktiv ist HTTPS erforderlich; auf iOS funktioniert Web Push fuer installierte Home-Screen-Web-Apps.</p>
+                            <p class="meta-line">Aktive Push-Geraete fuer dein Konto: <?= $webPushActiveSubscriptionCount ?>. Produktiv ist HTTPS erforderlich.</p>
                         <?php endif; ?>
+                        <p class="meta-line"><strong>Hinweis fuer iPhone/iPad:</strong> Browser-Push funktioniert dort nicht im normalen Safari-Tab. Fuege OpenHausakte ueber das Teilen-Menue zum Home-Bildschirm hinzu, starte die App ueber das neue Icon und tippe dann hier auf „Push auf diesem Geraet aktivieren“.</p>
                     </div>
                     <label class="choice-card">
                         <input type="checkbox" name="maintenance_push_enabled" value="1" <?= $maintenancePushEnabled ? 'checked' : '' ?>>

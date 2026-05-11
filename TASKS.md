@@ -196,6 +196,7 @@ Status-Legende:
 - [x] Geraetekarten um Wartungsdistanz, Datenvollstaendigkeit und stabile geschuetzte Thumbnail-Varianten ergaenzen
 - [x] Geraete-Detailseite mit verlinktem Kontextpfad zu Objekt, Raumuebersicht und Geraeteliste ausstatten
 - [x] Browser-Push als optionalen PWA-Benachrichtigungskanal fuer Wartungen ergaenzen
+- [x] iOS-/iPadOS-Hinweis fuer Browser-Push-Aktivierung ueber Home-Screen-Web-App klar formulieren
 
 ## Phase 12 – Tests und Qualität
 

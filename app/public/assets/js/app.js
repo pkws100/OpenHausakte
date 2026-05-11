@@ -210,7 +210,7 @@ const initPushSettings = async () => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
         enableButton.disabled = true;
         enableButton.setAttribute('aria-disabled', 'true');
-        setStatus('Dieser Browser unterstuetzt Browser-Push nicht.');
+        setStatus('Dieser Browser-Modus unterstuetzt Browser-Push nicht. Auf iPhone/iPad OpenHausakte zuerst zum Home-Bildschirm hinzufuegen und von dort starten.');
         return;
     }
 

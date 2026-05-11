@@ -152,7 +152,7 @@ Browser-Push auf einem Geraet aktivieren:
 2. `WEB_PUSH_ENABLED=true` setzen und Container neu laden.
 3. Unter `Einstellungen` Browser-Push aktivieren und `Push auf diesem Geraet aktivieren` klicken.
 
-Auf Android funktioniert der PWA-/Browser-Flow in unterstuetzten Browsern. Auf iOS ist Web Push fuer installierte Home-Screen-Web-Apps vorgesehen. Ohne HTTPS im Produktivbetrieb blockieren Browser Push-Berechtigungen.
+Auf Android funktioniert der PWA-/Browser-Flow in unterstuetzten Browsern. Auf iPhone und iPad funktioniert Web Push nicht im normalen Safari-Tab: OpenHausakte muss zuerst ueber das Safari-Teilen-Menue zum Home-Bildschirm hinzugefuegt und anschliessend ueber das neue Home-Screen-Icon gestartet werden. Erst dort erscheint nach Klick auf `Push auf diesem Geraet aktivieren` die iOS-Berechtigungsabfrage. Ohne HTTPS im Produktivbetrieb blockieren Browser Push-Berechtigungen.
 
 Geraete ohne aktive Wartungsregel erzeugen keine automatische Erinnerung, weil noch kein Termin existiert. Die Wartungsuebersicht bietet dafuer die Ansicht:
 

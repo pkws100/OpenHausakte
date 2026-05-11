@@ -42,7 +42,7 @@ Die Einstellungen enthalten im MVP:
 
 Vor dem Login folgt die Login-Seite dem Systemtheme des Browsers. Nach dem Login gilt die gespeicherte Benutzerpraeferenz.
 Die E-Mail-Adresse fuer Erinnerungen wird durch Admins in der Benutzerverwaltung gepflegt. Der SMTP-Test ist eine Admin-Funktion und prueft nur die eigene Admin-Adresse.
-Der Telegram-Bot-Token wird nicht in der UI gespeichert, sondern durch den Betreiber in `.env`; die Einstellungen speichern nur die persoenliche Chat-ID. Browser-Push nutzt VAPID-Werte aus `.env` und speichert pro Benutzer nur Browser-/Geraete-Subscriptions. Die Browser-Berechtigung wird erst nach Klick auf "Push auf diesem Geraet aktivieren" angefragt. Produktiv braucht Browser-Push HTTPS; auf iOS ist Web Push fuer installierte Home-Screen-Web-Apps vorgesehen.
+Der Telegram-Bot-Token wird nicht in der UI gespeichert, sondern durch den Betreiber in `.env`; die Einstellungen speichern nur die persoenliche Chat-ID. Browser-Push nutzt VAPID-Werte aus `.env` und speichert pro Benutzer nur Browser-/Geraete-Subscriptions. Die Browser-Berechtigung wird erst nach Klick auf "Push auf diesem Geraet aktivieren" angefragt. Produktiv braucht Browser-Push HTTPS. Auf iPhone und iPad funktioniert Web Push nicht im normalen Safari-Tab; die UI weist darauf hin, OpenHausakte zuerst ueber das Teilen-Menue zum Home-Bildschirm hinzuzufuegen und danach aus der installierten Web-App heraus zu aktivieren.
 
 ## Dashboard
 

@@ -8,7 +8,15 @@ $display = static fn (?string $value): string => $value === null || $value === '
 <section class="page-section page-section-wide" aria-labelledby="asset-title">
     <div class="page-heading">
         <div>
-            <p class="eyebrow"><?= $e($asset['object_name']) ?> / <?= $e($asset['room_name']) ?></p>
+            <nav class="context-breadcrumb" aria-label="Aktueller Pfad">
+                <a href="/objects/show?id=<?= (int) $asset['object_id'] ?>"><?= $e($asset['object_name']) ?></a>
+                <span aria-hidden="true">/</span>
+                <a href="/rooms?object_id=<?= (int) $asset['object_id'] ?>">Raeume</a>
+                <span aria-hidden="true">/</span>
+                <a href="/assets?room_id=<?= (int) $asset['room_id'] ?>"><?= $e($asset['room_name']) ?></a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page"><?= $e($asset['name']) ?></span>
+            </nav>
             <h1 id="asset-title"><?= $e($asset['name']) ?></h1>
             <p class="lead"><?= $e($statusLabels[$asset['status']] ?? $asset['status']) ?></p>
         </div>

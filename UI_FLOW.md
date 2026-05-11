@@ -133,9 +133,9 @@ Wichtigste Seite.
 Abschnitte:
 
 1. Kopfbereich
+   - verlinkter Kontextpfad zu Objekt, Raumuebersicht und Geraeteliste des Raums
    - Name
    - Status
-   - Raum/Objekt
    - Hauptfoto
 
 2. Schnellaktionen

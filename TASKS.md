@@ -190,6 +190,7 @@ Status-Legende:
 - [x] Dashboard-Kennzahlen als Links mit Raum-, Geraete- und Wartungs-Drilldowns umsetzen
 - [x] Geraeteuebersicht mit verlinktem Kontextpfad, einklappbaren Karten und Wartungs-Badge vereinheitlichen
 - [x] Geraetekarten um Wartungsdistanz, Datenvollstaendigkeit und stabile geschuetzte Thumbnail-Varianten ergaenzen
+- [x] Geraete-Detailseite mit verlinktem Kontextpfad zu Objekt, Raumuebersicht und Geraeteliste ausstatten
 
 ## Phase 12 – Tests und Qualität
 

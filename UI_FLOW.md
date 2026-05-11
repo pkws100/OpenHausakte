@@ -99,6 +99,7 @@ Zeigt:
 - Adresse optional
 - Räume als sortierbare und einklappbare Karten mit Raumfoto oder Platzhalter, sichtbarer Geräteanzahl-Badge und Sortiernummer
 - Button „Raum hinzufügen“
+- Button „Geraeteliste“ fuer alle aktiven Geraete des Objekts ohne Umweg ueber einzelne Raeume
 - Button „Gerät suchen“
 - Button „Export vorbereiten“ optional später
 

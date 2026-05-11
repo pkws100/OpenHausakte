@@ -1,7 +1,9 @@
 <?php
 
 $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-$currentObjectId = null;
+$overviewObject = $overviewObject ?? null;
+$isObjectFiltered = is_array($overviewObject);
+$currentGroupId = null;
 $relativeDueText = static function (?string $date): string {
     if ($date === null || $date === '') {
         return '';
@@ -50,29 +52,50 @@ $assetCompleteness = static function (array $asset): int {
 <section class="page-section page-section-wide" aria-labelledby="assets-overview-title">
     <div class="page-heading">
         <div>
-            <p class="eyebrow">Inventar</p>
-            <h1 id="assets-overview-title">Alle Geraete</h1>
-            <p class="lead">Kompakte Geraeteuebersicht ueber alle aktiven, fuer dich freigegebenen Objekte und Raeume.</p>
+            <?php if ($isObjectFiltered): ?>
+                <nav class="context-breadcrumb" aria-label="Aktueller Pfad">
+                    <a href="/objects/show?id=<?= (int) $overviewObject['id'] ?>"><?= $e($overviewObject['name']) ?></a>
+                    <span aria-hidden="true">/</span>
+                    <span aria-current="page">Geraeteliste</span>
+                </nav>
+                <h1 id="assets-overview-title">Geraeteliste</h1>
+                <p class="lead">Alle aktiven Geraete in diesem Objekt, gruppiert nach Raum.</p>
+            <?php else: ?>
+                <p class="eyebrow">Inventar</p>
+                <h1 id="assets-overview-title">Alle Geraete</h1>
+                <p class="lead">Kompakte Geraeteuebersicht ueber alle aktiven, fuer dich freigegebenen Objekte und Raeume.</p>
+            <?php endif; ?>
         </div>
         <div class="action-row compact-actions">
-            <a class="secondary-button" href="/dashboard">Zum Dashboard</a>
-            <a class="secondary-button" href="/objects">Objekte</a>
+            <?php if ($isObjectFiltered): ?>
+                <a class="secondary-button" href="/objects/show?id=<?= (int) $overviewObject['id'] ?>">Zum Objekt</a>
+                <a class="secondary-button" href="/objects">Objekte</a>
+                <a class="secondary-button" href="/dashboard">Zum Dashboard</a>
+            <?php else: ?>
+                <a class="secondary-button" href="/dashboard">Zum Dashboard</a>
+                <a class="secondary-button" href="/objects">Objekte</a>
+            <?php endif; ?>
         </div>
     </div>
 
     <?php if ($assets === []): ?>
         <div class="empty-state">
             <strong>Noch keine Geraete</strong>
-            <p>In deinen aktiven Raeumen sind aktuell keine aktiven Geraete erfasst.</p>
+            <p><?= $isObjectFiltered ? 'In diesem Objekt sind aktuell keine aktiven Geraete erfasst.' : 'In deinen aktiven Raeumen sind aktuell keine aktiven Geraete erfasst.' ?></p>
         </div>
     <?php else: ?>
         <div class="card-list">
             <?php foreach ($assets as $asset): ?>
-                <?php if ($currentObjectId !== (int) $asset['object_id']): ?>
-                    <?php $currentObjectId = (int) $asset['object_id']; ?>
+                <?php $groupId = $isObjectFiltered ? (int) $asset['room_id'] : (int) $asset['object_id']; ?>
+                <?php if ($currentGroupId !== $groupId): ?>
+                    <?php $currentGroupId = $groupId; ?>
                     <div class="overview-group-heading">
-                        <h2><?= $e($asset['object_name'] ?? '') ?></h2>
-                        <a class="secondary-link" href="/objects/show?id=<?= (int) $asset['object_id'] ?>">Objekt oeffnen</a>
+                        <h2><?= $e($isObjectFiltered ? ($asset['room_name'] ?? '') : ($asset['object_name'] ?? '')) ?></h2>
+                        <?php if ($isObjectFiltered): ?>
+                            <a class="secondary-button compact-button" href="/assets?room_id=<?= (int) $asset['room_id'] ?>">Raum-Geraete oeffnen</a>
+                        <?php else: ?>
+                            <a class="secondary-link" href="/objects/show?id=<?= (int) $asset['object_id'] ?>">Objekt oeffnen</a>
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
                 <article class="entity-card">

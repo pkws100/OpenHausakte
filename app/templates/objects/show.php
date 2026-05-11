@@ -27,6 +27,7 @@ $address = array_filter([
                 <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
                 <a class="edit-button" href="/objects/edit?id=<?= (int) $object['id'] ?>">Bearbeiten</a>
             <?php endif; ?>
+            <a class="secondary-button" href="/assets/overview?object_id=<?= (int) $object['id'] ?>">Geraeteliste</a>
             <a class="print-button" href="/objects/print?id=<?= (int) $object['id'] ?>">Objektakte drucken</a>
             <a class="export-button" href="/objects/export?id=<?= (int) $object['id'] ?>">Archiv-ZIP exportieren</a>
             <a class="export-button" href="/objects/export-bundle?id=<?= (int) $object['id'] ?>">Import-Bundle exportieren</a>

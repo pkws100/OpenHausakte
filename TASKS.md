@@ -197,6 +197,7 @@ Status-Legende:
 - [x] Geraeteuebersicht mit verlinktem Kontextpfad, einklappbaren Karten und Wartungs-Badge vereinheitlichen
 - [x] Geraetekarten um Wartungsdistanz, Datenvollstaendigkeit und stabile geschuetzte Thumbnail-Varianten ergaenzen
 - [x] Geraete-Detailseite mit verlinktem Kontextpfad zu Objekt, Raumuebersicht und Geraeteliste ausstatten
+- [x] Objekt-Detailseite mit direkter objektweiter Geraeteliste ergaenzen
 - [x] Browser-Push als optionalen PWA-Benachrichtigungskanal fuer Wartungen ergaenzen
 - [x] iOS-/iPadOS-Hinweis fuer Browser-Push-Aktivierung ueber Home-Screen-Web-App klar formulieren
 

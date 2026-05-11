@@ -15,6 +15,7 @@ use OpenHausakte\Repositories\AssetRepository;
 use OpenHausakte\Repositories\DocumentRepository;
 use OpenHausakte\Repositories\EventRepository;
 use OpenHausakte\Repositories\MaintenanceRepository;
+use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
 use OpenHausakte\Services\ImageThumbnailService;
 use RuntimeException;
@@ -43,6 +44,7 @@ final class AssetController extends Controller
         private readonly DocumentRepository $documents = new DocumentRepository(),
         private readonly EventRepository $events = new EventRepository(),
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
+        private readonly ObjectRepository $objects = new ObjectRepository(),
         private readonly RoomRepository $rooms = new RoomRepository(),
         private readonly QrCodeService $qrCodes = new QrCodeService(),
         private readonly UploadManager $uploadManager = new UploadManager(),
@@ -75,10 +77,33 @@ final class AssetController extends Controller
     public function overview(): void
     {
         $user = Auth::requireLogin();
+        $hasObjectFilter = array_key_exists('object_id', $_GET);
+        $objectId = $hasObjectFilter ? $this->positiveInt($_GET['object_id'] ?? null) : 0;
+        $object = null;
+        $assets = [];
+
+        if ($hasObjectFilter && $objectId === 0) {
+            $this->notFound();
+            return;
+        }
+
+        if ($hasObjectFilter) {
+            $object = $this->objects->findForUser($objectId, $user);
+
+            if ($object === null) {
+                $this->notFound();
+                return;
+            }
+
+            $assets = $this->assets->allForObjectWithNextMaintenance($objectId, $user);
+        } else {
+            $assets = $this->assets->allForUserWithNextMaintenance($user);
+        }
 
         $this->render('assets/overview', [
-            'title' => 'Alle Geraete',
-            'assets' => $this->assets->allForUserWithNextMaintenance($user),
+            'title' => $object === null ? 'Alle Geraete' : 'Geraeteliste - ' . $object['name'],
+            'overviewObject' => $object,
+            'assets' => $assets,
             'statusLabels' => self::STATUS_LABELS,
         ]);
     }

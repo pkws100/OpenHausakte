@@ -29,6 +29,9 @@ Felder:
 - theme_preference
 - maintenance_email_enabled
 - maintenance_email_days_before
+- maintenance_telegram_enabled
+- maintenance_telegram_days_before
+- telegram_chat_id
 - last_login_at
 - created_at
 - updated_at
@@ -43,7 +46,7 @@ Globale Rollen:
 `admin` darf alle aktiven Daten sehen und verwalten. Nicht-Admins erhalten Zugriff auf Objekte ueber `user_object_permissions`; ihre globale Rolle ist die maximale Berechtigung.
 Der Datenbank-Default fuer neue technische Inserts ist `editor`; App-Formulare validieren Rollen serverseitig gegen die erlaubte Liste.
 `theme_preference` speichert die Benutzerpraeferenz fuer die Oberflaeche. Erlaubt sind `light` und `dark`; bestehende Benutzer starten mit `light`.
-`maintenance_email_enabled` und `maintenance_email_days_before` speichern die persoenliche Wartungserinnerungs-Praeferenz. Bestehende Benutzer starten mit deaktivierten E-Mail-Erinnerungen und 7 Tagen Vorlauf.
+`maintenance_email_enabled` und `maintenance_email_days_before` speichern die persoenliche E-Mail-Wartungserinnerungs-Praeferenz. `maintenance_telegram_enabled`, `maintenance_telegram_days_before` und `telegram_chat_id` speichern die persoenliche Telegram-Praeferenz; der Bot-Token liegt ausschliesslich in `.env`. Bestehende Benutzer starten mit deaktivierten Erinnerungen und 7 Tagen Vorlauf.
 
 ### user_object_permissions
 
@@ -311,7 +314,7 @@ Felder:
 - created_at
 - updated_at
 
-`channel` ist im aktuellen MVP `email`. `notification_type` unterscheidet `due` und `upcoming`. `dedupe_key` ist eindeutig und verhindert, dass dieselbe Wartungsregel fuer denselben Benutzer, dasselbe Faelligkeitsdatum und denselben Kanal mehrfach als erfolgreich versendet protokolliert wird. Fehlgeschlagene Versuche werden ohne Dedupe-Key gespeichert, damit ein spaeterer Versand erneut moeglich bleibt.
+`channel` ist `email` oder `telegram`. `notification_type` unterscheidet `due` und `upcoming`. `dedupe_key` ist eindeutig und verhindert, dass dieselbe Wartungsregel fuer denselben Benutzer, dasselbe Faelligkeitsdatum und denselben Kanal mehrfach als erfolgreich versendet protokolliert wird. Fehlgeschlagene Versuche werden ohne Dedupe-Key gespeichert, damit ein spaeterer Versand erneut moeglich bleibt.
 
 ### asset_events
 

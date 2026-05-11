@@ -31,12 +31,16 @@ Die Einstellungen enthalten im MVP:
 
 - Theme-Auswahl Hell/Dunkel pro Benutzer
 - Wartungs-E-Mail-Erinnerungen aktivieren/deaktivieren
-- Vorlaufzeit fuer Wartungserinnerungen in Tagen
+- Telegram-Erinnerungen mit Chat-ID aktivieren/deaktivieren
+- Vorlaufzeit fuer Wartungserinnerungen je Kanal in Tagen
 - Admin-Test-E-Mail an eigene Benutzeradresse senden
+- Telegram-Testnachricht an die eigene Chat-ID senden
+- Link zu Geraeten ohne aktive Wartungsregel
 - Passwort aendern
 
 Vor dem Login folgt die Login-Seite dem Systemtheme des Browsers. Nach dem Login gilt die gespeicherte Benutzerpraeferenz.
 Die E-Mail-Adresse fuer Erinnerungen wird durch Admins in der Benutzerverwaltung gepflegt. Der SMTP-Test ist eine Admin-Funktion und prueft nur die eigene Admin-Adresse.
+Der Telegram-Bot-Token wird nicht in der UI gespeichert, sondern durch den Betreiber in `.env`; die Einstellungen speichern nur die persoenliche Chat-ID. Browser-Push wird nicht als Schalter angezeigt, solange kein echter Web-Push-Flow implementiert ist.
 
 ## Dashboard
 
@@ -179,6 +183,7 @@ Zeigt:
 - nächste 30 Tage
 - später geplante aktive Wartungen in der Ansicht „Alle“
 - Filter „Alle“, „Fällig“ und „Nächste 30 Tage“ für Dashboard-Drilldowns
+- Filter „Ohne Wartung“ fuer aktive Geraete ohne aktive Wartungsregel
 - erledigt zuletzt
 
 Aktion:

@@ -11,11 +11,13 @@ use OpenHausakte\Core\Logger;
 use OpenHausakte\Core\Session;
 use OpenHausakte\Repositories\UserRepository;
 use OpenHausakte\Services\MailService;
+use OpenHausakte\Services\TelegramService;
 use Throwable;
 
 final class AuthController extends Controller
 {
     private const MAIL_TEST_COOLDOWN_SECONDS = 60;
+    private const TELEGRAM_TEST_COOLDOWN_SECONDS = 60;
 
     public const THEME_LABELS = [
         'light' => 'Hell',
@@ -24,7 +26,8 @@ final class AuthController extends Controller
 
     public function __construct(
         private readonly UserRepository $users = new UserRepository(),
-        private readonly MailService $mailer = new MailService()
+        private readonly MailService $mailer = new MailService(),
+        private readonly TelegramService $telegram = new TelegramService()
     )
     {
     }
@@ -88,6 +91,8 @@ final class AuthController extends Controller
             'notificationDaysMax' => 365,
             'mailEnabled' => $this->mailer->isEnabled(),
             'mailTestCooldownSeconds' => self::MAIL_TEST_COOLDOWN_SECONDS,
+            'telegramEnabled' => $this->telegram->isEnabled(),
+            'telegramTestCooldownSeconds' => self::TELEGRAM_TEST_COOLDOWN_SECONDS,
         ]);
     }
 
@@ -127,32 +132,114 @@ final class AuthController extends Controller
             return;
         }
 
-        $enabled = isset($_POST['maintenance_email_enabled']);
-        $daysBefore = filter_var(
+        $emailEnabled = isset($_POST['maintenance_email_enabled']);
+        $emailDaysBefore = filter_var(
             $_POST['maintenance_email_days_before'] ?? null,
             FILTER_VALIDATE_INT,
             ['options' => ['min_range' => 0, 'max_range' => 365]]
         );
+        $telegramEnabled = isset($_POST['maintenance_telegram_enabled']);
+        $telegramDaysBefore = filter_var(
+            $_POST['maintenance_telegram_days_before'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 0, 'max_range' => 365]]
+        );
+        $telegramChatId = $this->telegramChatId($_POST['telegram_chat_id'] ?? null);
 
-        if ($daysBefore === false) {
+        if ($emailDaysBefore === false || $telegramDaysBefore === false) {
             Session::flash('danger', 'Die Vorlaufzeit muss zwischen 0 und 365 Tagen liegen.');
             $this->redirect('/settings');
             return;
         }
 
-        if ($enabled && !filter_var((string) ($user['email'] ?? ''), FILTER_VALIDATE_EMAIL)) {
+        if ($emailEnabled && !filter_var((string) ($user['email'] ?? ''), FILTER_VALIDATE_EMAIL)) {
             Session::flash('danger', 'Fuer E-Mail-Erinnerungen muss im Benutzerkonto eine gueltige E-Mail-Adresse hinterlegt sein.');
             $this->redirect('/settings');
             return;
         }
 
-        if (!$this->users->updateMaintenanceEmailSettings((int) $user['id'], $enabled, (int) $daysBefore)) {
+        if ($telegramEnabled && !$this->validTelegramChatId($telegramChatId)) {
+            Session::flash('danger', 'Fuer Telegram-Erinnerungen muss eine numerische Telegram Chat-ID hinterlegt sein.');
+            $this->redirect('/settings');
+            return;
+        }
+
+        if (!$this->users->updateMaintenanceNotificationSettings(
+            (int) $user['id'],
+            $emailEnabled,
+            (int) $emailDaysBefore,
+            $telegramEnabled,
+            (int) $telegramDaysBefore,
+            $telegramChatId
+        )) {
             Session::flash('danger', 'Benachrichtigungseinstellungen konnten nicht gespeichert werden.');
             $this->redirect('/settings');
             return;
         }
 
         Session::flash('success', 'Benachrichtigungseinstellungen wurden gespeichert.');
+        $this->redirect('/settings');
+    }
+
+    public function sendNotificationTestTelegram(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            $this->forbidden();
+            return;
+        }
+
+        $chatId = $this->telegramChatId($user['telegram_chat_id'] ?? null);
+        if (!$this->validTelegramChatId($chatId)) {
+            Session::flash('danger', 'Fuer eine Telegram-Testnachricht muss eine numerische Chat-ID gespeichert sein.');
+            $this->redirect('/settings');
+            return;
+        }
+
+        $lastAttemptAt = (int) ($_SESSION['telegram_test_attempted_at'] ?? 0);
+        $secondsSinceLastAttempt = time() - $lastAttemptAt;
+        if ($lastAttemptAt > 0 && $secondsSinceLastAttempt < self::TELEGRAM_TEST_COOLDOWN_SECONDS) {
+            $remainingSeconds = self::TELEGRAM_TEST_COOLDOWN_SECONDS - $secondsSinceLastAttempt;
+            Logger::info('telegram test throttled', [
+                'user_id' => (int) $user['id'],
+                'remaining_seconds' => $remainingSeconds,
+            ]);
+            Session::flash('danger', 'Bitte vor dem naechsten Telegram-Test noch ' . $remainingSeconds . ' Sekunden warten.');
+            $this->redirect('/settings');
+            return;
+        }
+
+        if (!$this->telegram->isEnabled()) {
+            Logger::info('telegram test blocked because telegram is disabled', [
+                'user_id' => (int) $user['id'],
+            ]);
+            Session::flash('danger', 'Telegram-Test nicht gesendet: TELEGRAM_ENABLED ist aktuell auf false gesetzt.');
+            $this->redirect('/settings');
+            return;
+        }
+
+        $_SESSION['telegram_test_attempted_at'] = time();
+        Logger::info('telegram test requested', [
+            'user_id' => (int) $user['id'],
+        ]);
+
+        try {
+            $this->telegram->sendTestMessage($user);
+        } catch (Throwable $throwable) {
+            Logger::exception($throwable);
+            Logger::error('telegram test failed', [
+                'user_id' => (int) $user['id'],
+            ]);
+            Session::flash('danger', 'Telegram-Test fehlgeschlagen. Details stehen im App-Log.');
+            $this->redirect('/settings');
+            return;
+        }
+
+        Logger::info('telegram test sent', [
+            'user_id' => (int) $user['id'],
+        ]);
+        Session::flash('success', 'Telegram-Testnachricht wurde gesendet.');
         $this->redirect('/settings');
     }
 
@@ -268,5 +355,17 @@ final class AuthController extends Controller
 
         Session::flash('success', 'Passwort wurde geaendert.');
         $this->redirect(Auth::consumeIntendedUrl() ?? '/dashboard');
+    }
+
+    private function telegramChatId(mixed $value): ?string
+    {
+        $chatId = trim((string) $value);
+
+        return $chatId === '' ? null : $chatId;
+    }
+
+    private function validTelegramChatId(?string $chatId): bool
+    {
+        return $chatId !== null && preg_match('/^-?\d{5,20}$/', $chatId) === 1;
     }
 }

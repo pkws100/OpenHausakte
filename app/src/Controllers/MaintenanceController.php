@@ -37,17 +37,24 @@ final class MaintenanceController extends Controller
         $currentFilter = $this->overviewFilter($_GET['filter'] ?? null);
 
         $this->render('maintenance/index', [
-            'title' => $currentFilter === 'due' ? 'Faellige Wartungen' : ($currentFilter === 'upcoming' ? 'Wartungen der naechsten 30 Tage' : 'Wartung'),
+            'title' => match ($currentFilter) {
+                'due' => 'Faellige Wartungen',
+                'upcoming' => 'Wartungen der naechsten 30 Tage',
+                'missing_rules' => 'Geraete ohne Wartungsregel',
+                default => 'Wartung',
+            },
             'currentFilter' => $currentFilter,
             'filterOptions' => [
                 'all' => 'Alle',
                 'due' => 'Faellig',
                 'upcoming' => 'Naechste 30 Tage',
+                'missing_rules' => 'Ohne Wartung',
             ],
-            'dueMaintenance' => $currentFilter === 'upcoming' ? [] : $this->withCompletionPermission($this->maintenance->dueForUser($user, $today, null), $user),
-            'upcomingMaintenance' => $currentFilter === 'due' ? [] : $this->withCompletionPermission($this->maintenance->upcomingForUser($user, $today, $upcomingUntil, null), $user),
+            'dueMaintenance' => in_array($currentFilter, ['upcoming', 'missing_rules'], true) ? [] : $this->withCompletionPermission($this->maintenance->dueForUser($user, $today, null), $user),
+            'upcomingMaintenance' => in_array($currentFilter, ['due', 'missing_rules'], true) ? [] : $this->withCompletionPermission($this->maintenance->upcomingForUser($user, $today, $upcomingUntil, null), $user),
             'laterMaintenance' => $currentFilter === 'all' ? $this->withCompletionPermission($this->maintenance->laterForUser($user, $upcomingUntil, null), $user) : [],
             'recentMaintenanceEvents' => $currentFilter === 'all' ? $this->maintenance->recentEventsForUser($user) : [],
+            'assetsWithoutMaintenance' => $currentFilter === 'missing_rules' ? $this->withRuleCreationPermission($this->maintenance->assetsWithoutActiveRuleForUser($user), $user) : [],
         ]);
     }
 
@@ -299,7 +306,18 @@ final class MaintenanceController extends Controller
     {
         $filter = is_string($value) ? strtolower($value) : 'all';
 
-        return in_array($filter, ['all', 'due', 'upcoming'], true) ? $filter : 'all';
+        return in_array($filter, ['all', 'due', 'upcoming', 'missing_rules'], true) ? $filter : 'all';
+    }
+
+    private function withRuleCreationPermission(array $assets, array $user): array
+    {
+        return array_map(
+            static fn (array $asset): array => [
+                ...$asset,
+                'can_create_rule' => Authorization::canWriteObject($asset, $user),
+            ],
+            $assets
+        );
     }
 
     private function ruleFromQuery(array $user): ?array

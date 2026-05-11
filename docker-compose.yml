@@ -25,6 +25,26 @@ services:
     depends_on:
       - db
 
+  scheduler:
+    profiles:
+      - scheduler
+    build:
+      context: ./docker/php
+    working_dir: /var/www/html
+    command: >
+      sh -lc "mkdir -p app/storage/logs
+      && interval=\"$${REMINDER_SCHEDULER_INTERVAL_SECONDS:-86400}\"
+      && case \"$$interval\" in ''|*[!0-9]*) interval=86400;; esac
+      && if [ \"$$interval\" -lt 60 ]; then interval=60; fi
+      && while true; do php app/bin/send-maintenance-reminders.php; status=$$?; if [ \"$$status\" -eq 0 ]; then sleep \"$$interval\"; else sleep 300; fi; done"
+    env_file:
+      - .env
+    volumes:
+      - ./:/var/www/html
+      - app_storage:/var/www/html/app/storage
+    depends_on:
+      - db
+
   db:
     image: mariadb:10.11
     environment:

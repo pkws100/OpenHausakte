@@ -54,6 +54,7 @@ $router->get('/settings', [$authController, 'showPasswordForm']);
 $router->post('/settings/theme', [$authController, 'updateTheme']);
 $router->post('/settings/notifications', [$authController, 'updateNotifications']);
 $router->post('/settings/notifications/test', [$authController, 'sendNotificationTestEmail']);
+$router->post('/settings/notifications/telegram-test', [$authController, 'sendNotificationTestTelegram']);
 $router->get('/dashboard', [$dashboardController, 'index']);
 $router->get('/search', [$searchController, 'index']);
 $router->get('/users', [$userController, 'index']);

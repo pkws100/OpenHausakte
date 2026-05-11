@@ -96,6 +96,7 @@ openhausakte/
 │   │       ├── ImageThumbnailService.php
 │   │       ├── ObjectBundleService.php
 │   │       ├── MailService.php
+│   │       ├── TelegramService.php
 │   │       └── SearchService.php
 │   │
 │   ├── templates/
@@ -177,7 +178,8 @@ openhausakte/
 │   │   │   ├── 012_add_user_management.sql
 │   │   │   ├── 013_set_user_role_default.sql
 │   │   │   ├── 014_add_user_theme_preference.sql
-│   │   │   └── 015_add_maintenance_notifications.sql
+│   │   │   ├── 015_add_maintenance_notifications.sql
+│   │   │   └── 016_add_telegram_notifications.sql
 │   │   └── seeds/
 │   │
 │   ├── storage/
@@ -219,5 +221,5 @@ openhausakte/
 - `ExportService` erzeugt den geschuetzten ZIP-Export fuer Objektakten unter `app/storage/exports` und normalisiert ZIP-Pfade aus Nutzerdaten vor dem Schreiben.
 - `ObjectBundleService` erzeugt importfaehige Objekt-Bundles und importiert sie fuer Admins mit Manifest-/JSON-/Dateivalidierung, erlaubten ZIP-Eintraegen, temporaerem Entpacken, neuen IDs und neuen QR-Tokens.
 - `Authorization`, `UserController`, `UserRepository` und `templates/users/*` bilden die kleine Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen.
-- `NotificationRepository`, `MailService`, `app/bin/send-maintenance-reminders.php` und `app/bin/send-test-email.php` bilden die serverseitige Wartungs-E-Mail-Erinnerungsbasis inklusive SMTP-Test ohne Web-Push und ohne projektinternen Cronjob.
+- `NotificationRepository`, `MailService`, `TelegramService`, `app/bin/send-maintenance-reminders.php` und `app/bin/send-test-email.php` bilden die serverseitige Wartungsbenachrichtigungsbasis fuer E-Mail und Telegram inklusive Tests ohne Web-Push. Der optionale Docker-Scheduler wird nur ueber das Compose-Profil `scheduler` gestartet.
 - `LegalController`, `LegalContent` und `templates/legal/*` bilden die oeffentlichen Impressum-/Datenschutz-Grundlagen aus `LEGAL_*`-Werten; `LEGAL.md` dokumentiert die Betreiberverantwortung und den Vorlagencharakter ohne Rechtsberatung.

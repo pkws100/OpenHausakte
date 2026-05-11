@@ -140,6 +140,9 @@ Status-Legende:
 - [x] Benachrichtigungseinstellungen pro Benutzer unter Einstellungen ergaenzen
 - [x] dedupliziertes `notification_log` fuer Wartungserinnerungen ergaenzen
 - [x] SMTP-Test-E-Mail per Einstellungen und CLI ergaenzen
+- [x] Telegram-Wartungserinnerungen pro Benutzer mit Chat-ID und Testnachricht ergaenzen
+- [x] Wartungsuebersicht fuer Geraete ohne aktive Wartungsregel ergaenzen
+- [x] optionalen Docker-Scheduler fuer Wartungserinnerungen per Compose-Profil ergaenzen
 
 ## Phase 9 – Timeline / Ereignisse
 
@@ -214,6 +217,7 @@ Status-Legende:
 - [x] Uploads manuell testen
 - [x] Wartungsberechnung testen
 - [x] Wartungs-E-Mail-Erinnerungen per Dry-Run, MAIL_ENABLED=false, CSRF und Dedupe-Smoke testen
+- [x] Wartungsbenachrichtigungen fuer E-Mail/Telegram per Dry-Run, deaktivierten Kanaelen, CSRF und Missing-Rules-Smoke testen
 - [x] SMTP-Test-E-Mail Failure-Mode und CSRF-Smoke testen
 - [x] Druckakten und Objekt-ZIP-Export testen
 - [x] Theme-Speicherung, CSRF-Schutz und Kontrast-Smoke testen

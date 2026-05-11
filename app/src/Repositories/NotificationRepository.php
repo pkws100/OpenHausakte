@@ -10,13 +10,35 @@ use PDO;
 final class NotificationRepository
 {
     public const CHANNEL_EMAIL = 'email';
+    public const CHANNEL_TELEGRAM = 'telegram';
 
     public function maintenanceEmailUsers(?int $userId = null): array
+    {
+        return $this->maintenanceUsersForChannel(self::CHANNEL_EMAIL, $userId);
+    }
+
+    public function maintenanceTelegramUsers(?int $userId = null): array
+    {
+        return $this->maintenanceUsersForChannel(self::CHANNEL_TELEGRAM, $userId);
+    }
+
+    public function maintenanceUsersForChannel(string $channel, ?int $userId = null): array
     {
         $sql = 'SELECT id, email, display_name, role, maintenance_email_days_before
             FROM users
             WHERE is_active = 1
                 AND maintenance_email_enabled = 1';
+        $this->assertChannel($channel);
+
+        if ($channel === self::CHANNEL_TELEGRAM) {
+            $sql = 'SELECT id, email, display_name, role, maintenance_telegram_days_before, telegram_chat_id
+                FROM users
+                WHERE is_active = 1
+                    AND maintenance_telegram_enabled = 1
+                    AND telegram_chat_id IS NOT NULL
+                    AND telegram_chat_id <> ""';
+        }
+
         $params = [];
 
         if ($userId !== null) {
@@ -32,9 +54,10 @@ final class NotificationRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function reminderCandidatesForUser(array $user, string $today, ?int $limit = null): array
+    public function reminderCandidatesForUser(array $user, string $today, ?int $limit = null, string $channel = self::CHANNEL_EMAIL): array
     {
-        $until = $this->untilDate($today, (int) ($user['maintenance_email_days_before'] ?? 7));
+        $this->assertChannel($channel);
+        $until = $this->untilDate($today, $this->daysBeforeForChannel($user, $channel));
         $isAdmin = ($user['role'] ?? '') === 'admin';
         $permissionJoin = $isAdmin
             ? ''
@@ -42,6 +65,7 @@ final class NotificationRepository
         $params = [
             'until' => $until,
             'dedupe_prefix' => (int) $user['id'] . ':',
+            'channel' => $channel,
         ];
 
         if (!$isAdmin) {
@@ -72,7 +96,7 @@ final class NotificationRepository
                 AND NOT EXISTS (
                     SELECT 1
                     FROM notification_log nl
-                    WHERE nl.dedupe_key = CONCAT(:dedupe_prefix, m.id, ":", DATE_FORMAT(m.next_due_at, "%Y-%m-%d"), ":", "' . self::CHANNEL_EMAIL . '")
+                    WHERE nl.dedupe_key = CONCAT(:dedupe_prefix, m.id, ":", DATE_FORMAT(m.next_due_at, "%Y-%m-%d"), ":", :channel)
                         AND nl.status = "sent"
                 )
             ORDER BY m.next_due_at ASC, o.name ASC, r.name ASC, a.name ASC, m.title ASC';
@@ -87,21 +111,22 @@ final class NotificationRepository
 
         foreach ($rows as &$row) {
             $row['notification_type'] = ((string) $row['next_due_at']) <= $today ? 'due' : 'upcoming';
-            $row['channel'] = self::CHANNEL_EMAIL;
+            $row['channel'] = $channel;
             $row['dedupe_key'] = self::dedupeKey(
                 (int) $user['id'],
                 (int) $row['maintenance_rule_id'],
                 (string) $row['next_due_at'],
-                self::CHANNEL_EMAIL
+                $channel
             );
         }
 
         return $rows;
     }
 
-    public function sentCountForUserWindow(array $user, string $today): int
+    public function sentCountForUserWindow(array $user, string $today, string $channel = self::CHANNEL_EMAIL): int
     {
-        $until = $this->untilDate($today, (int) ($user['maintenance_email_days_before'] ?? 7));
+        $this->assertChannel($channel);
+        $until = $this->untilDate($today, $this->daysBeforeForChannel($user, $channel));
         $isAdmin = ($user['role'] ?? '') === 'admin';
         $permissionJoin = $isAdmin
             ? ''
@@ -109,6 +134,7 @@ final class NotificationRepository
         $params = [
             'until' => $until,
             'dedupe_prefix' => (int) $user['id'] . ':',
+            'channel' => $channel,
         ];
 
         if (!$isAdmin) {
@@ -131,7 +157,7 @@ final class NotificationRepository
                 AND EXISTS (
                     SELECT 1
                     FROM notification_log nl
-                    WHERE nl.dedupe_key = CONCAT(:dedupe_prefix, m.id, ":", DATE_FORMAT(m.next_due_at, "%Y-%m-%d"), ":", "' . self::CHANNEL_EMAIL . '")
+                    WHERE nl.dedupe_key = CONCAT(:dedupe_prefix, m.id, ":", DATE_FORMAT(m.next_due_at, "%Y-%m-%d"), ":", :channel)
                         AND nl.status = "sent"
                 )'
         );
@@ -204,5 +230,21 @@ final class NotificationRepository
         $daysBefore = max(0, min(365, $daysBefore));
 
         return (new \DateTimeImmutable($today))->modify('+' . $daysBefore . ' days')->format('Y-m-d');
+    }
+
+    private function daysBeforeForChannel(array $user, string $channel): int
+    {
+        $value = $channel === self::CHANNEL_TELEGRAM
+            ? ($user['maintenance_telegram_days_before'] ?? 7)
+            : ($user['maintenance_email_days_before'] ?? 7);
+
+        return max(0, min(365, (int) $value));
+    }
+
+    private function assertChannel(string $channel): void
+    {
+        if (!in_array($channel, [self::CHANNEL_EMAIL, self::CHANNEL_TELEGRAM], true)) {
+            throw new \InvalidArgumentException('Ungueltiger Benachrichtigungskanal.');
+        }
     }
 }

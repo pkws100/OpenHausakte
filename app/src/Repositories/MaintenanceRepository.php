@@ -152,6 +152,39 @@ final class MaintenanceRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function assetsWithoutActiveRuleForUser(array $user, int $limit = 200): array
+    {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
+        $sql = 'SELECT a.id AS asset_id, a.name AS asset_name, a.manufacturer, a.model, a.status,
+                r.id AS room_id, r.name AS room_name,
+                o.id AS object_id, o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
+            FROM assets a
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
+            WHERE a.is_active = 1
+                AND r.is_active = 1
+                AND o.is_active = 1
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM maintenance_rules m
+                    WHERE m.asset_id = a.id
+                        AND m.is_active = 1
+                )
+            ORDER BY o.name ASC, r.sort_order ASC, r.name ASC, a.name ASC
+            LIMIT ' . max(1, min(500, $limit));
+        $params = [];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $params['permission_user_id'] = (int) $user['id'];
+        }
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function dueForRoom(int $roomId, string $today): array
     {
         return $this->roomRules(

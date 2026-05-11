@@ -210,20 +210,39 @@ final class UserRepository
 
     public function updateMaintenanceEmailSettings(int $id, bool $enabled, int $daysBefore): bool
     {
-        $daysBefore = max(0, min(365, $daysBefore));
+        return $this->updateMaintenanceNotificationSettings($id, $enabled, $daysBefore, false, 7, null);
+    }
+
+    public function updateMaintenanceNotificationSettings(
+        int $id,
+        bool $emailEnabled,
+        int $emailDaysBefore,
+        bool $telegramEnabled,
+        int $telegramDaysBefore,
+        ?string $telegramChatId
+    ): bool {
+        $emailDaysBefore = max(0, min(365, $emailDaysBefore));
+        $telegramDaysBefore = max(0, min(365, $telegramDaysBefore));
+        $telegramChatId = $telegramChatId === null || trim($telegramChatId) === '' ? null : trim($telegramChatId);
 
         $statement = Database::connection()->prepare(
             'UPDATE users
             SET maintenance_email_enabled = :maintenance_email_enabled,
                 maintenance_email_days_before = :maintenance_email_days_before,
+                maintenance_telegram_enabled = :maintenance_telegram_enabled,
+                maintenance_telegram_days_before = :maintenance_telegram_days_before,
+                telegram_chat_id = :telegram_chat_id,
                 updated_at = NOW()
             WHERE id = :id AND is_active = 1'
         );
 
         return $statement->execute([
             'id' => $id,
-            'maintenance_email_enabled' => $enabled ? 1 : 0,
-            'maintenance_email_days_before' => $daysBefore,
+            'maintenance_email_enabled' => $emailEnabled ? 1 : 0,
+            'maintenance_email_days_before' => $emailDaysBefore,
+            'maintenance_telegram_enabled' => $telegramEnabled ? 1 : 0,
+            'maintenance_telegram_days_before' => $telegramDaysBefore,
+            'telegram_chat_id' => $telegramChatId,
         ]);
     }
 

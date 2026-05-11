@@ -10,7 +10,7 @@ Der aktuelle MVP-Stand umfasst:
 
 - Login/Logout, Passwortaenderung, geschuetzte Routen und CSRF-Schutz
 - einfache Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen
-- Einstellungen mit Passwortaenderung, Light-/Dark-Theme und Wartungs-E-Mail-Erinnerungen pro Benutzer
+- Einstellungen mit Passwortaenderung, Light-/Dark-Theme und Wartungsbenachrichtigungen per E-Mail oder Telegram pro Benutzer
 - Objekt-, Raum- und Geraeteverwaltung mit Archivierung
 - Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
 - Raumfotos, Geraete-Hauptfotos und Typenschildfotos mit geschuetzter Auslieferung und Bildnormalisierung
@@ -18,7 +18,7 @@ Der aktuelle MVP-Stand umfasst:
 - zusaetzliche Scan-Option fuer Belege/Fotos als OCR-vorbereitetes, farbig optimiertes JPEG ohne OCR-Auswertung
 - Bild-Uploads aus JPG/JPEG, PNG, WEBP und AVIF; Bilder werden intern als JPEG normalisiert
 - Geraete-Timeline, Wartungsregeln, Wartung-erledigen-Workflow, Wartungsuebersicht und Dashboard-Faelligkeiten
-- serverseitige E-Mail-Benachrichtigungsbasis fuer faellige und bald faellige Wartungen per CLI-Script, ohne Web-Push
+- serverseitige Benachrichtigungsbasis fuer faellige und bald faellige Wartungen per E-Mail oder Telegram, ohne Web-Push
 - automatische Timeline-Ereignisse fuer Geraeteanlage, Geraeteaenderungen, Dokumentuploads und Wartungen
 - geschuetzte QR-Codes fuer Raeume und Geraete mit Druckansicht
 - einfache globale Suche fuer aktive Objekte, Raeume und Geraete
@@ -28,7 +28,7 @@ Der aktuelle MVP-Stand umfasst:
 - PWA-Minimum mit Manifest, Icons, Service Worker und Offline-Hinweisseite ohne Offline-Datensynchronisierung
 - manuelles Backup/Restore, isolierter Restore-Test und Deployment-Checkliste
 
-Noch nicht umgesetzt sind unter anderem ein optionaler serverseitiger PDF-Export, echte Offline-Erfassung mit spaeterer Synchronisierung, Web-Push-Benachrichtigungen und externe Integrationen. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Der separate Objekt-Bundle-Transfer ist fuer strukturierte Re-Imports gedacht und ersetzt nicht Backup/Restore. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
+Noch nicht umgesetzt sind unter anderem ein optionaler serverseitiger PDF-Export, echte Offline-Erfassung mit spaeterer Synchronisierung und Web-Push-Benachrichtigungen. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Der separate Objekt-Bundle-Transfer ist fuer strukturierte Re-Imports gedacht und ersetzt nicht Backup/Restore. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
 
 ## Stack
 
@@ -99,12 +99,17 @@ MAIL_FROM=openhausakte@example.local
 MAIL_FROM_NAME=OpenHausakte
 MAIL_ENCRYPTION=tls
 MAIL_TIMEOUT_SECONDS=10
+TELEGRAM_ENABLED=false
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_TIMEOUT_SECONDS=10
+REMINDER_SCHEDULER_INTERVAL_SECONDS=86400
 ```
 
 `.env` darf nicht versioniert werden. Als Vorlage dient `.env.example`.
 `APP_VERSION` und `APP_BUILD` koennen pro Deployment gesetzt werden, damit lokale und VPS-Staende in der Fusszeile unterscheidbar sind.
 `APP_URL` ist die kanonische Adresse der Installation und wird fuer QR-Code-Ziele verwendet. Lokal passt z. B. `http://localhost:8080`; bei lokaler Entwicklung auf Port `8081` entsprechend `http://localhost:8081`.
 `MAIL_ENABLED=false` ist der sichere Standard. Zum SMTP-Test SMTP-Werte setzen, `MAIL_ENABLED=true` aktivieren und danach eine Test-E-Mail senden. Bei Fehlern kann `MAIL_ENABLED=false` wieder gesetzt werden.
+`TELEGRAM_ENABLED=false` ist ebenfalls sicherer Standard. Fuer Telegram-Erinnerungen wird ein Bot-Token in `.env` gesetzt; Benutzer speichern nur ihre numerische Chat-ID in den Einstellungen.
 
 ## Impressum und Datenschutz
 
@@ -131,9 +136,15 @@ Die mitgelieferten Texte sind technische Platzhalter und Vorlagen, keine Rechtsb
 
 OpenHausakte fuehrt keine Tracking- oder Marketing-Cookies ein. Die App nutzt technisch notwendige Session- und Sicherheitsmechanismen fuer Login, CSRF-Schutz und geschuetzte Bereiche; deshalb wurde kein separater Cookie-Banner implementiert.
 
-## Wartungserinnerungen per E-Mail
+## Wartungserinnerungen
 
-Benutzer koennen unter `Einstellungen` E-Mail-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und die Vorlaufzeit in Tagen festlegen. Admins pflegen die E-Mail-Adresse in der Benutzerverwaltung. Nicht-Admins erhalten nur Erinnerungen fuer Objekte, die ihnen zugewiesen sind; deaktivierte Benutzer werden nicht benachrichtigt.
+Benutzer koennen unter `Einstellungen` E-Mail- und Telegram-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und je Kanal eine Vorlaufzeit in Tagen festlegen. Admins pflegen die E-Mail-Adresse in der Benutzerverwaltung. Fuer Telegram bleibt der Bot-Token in `.env`; pro Benutzer wird nur die numerische Chat-ID gespeichert. Nicht-Admins erhalten nur Erinnerungen fuer Objekte, die ihnen zugewiesen sind; deaktivierte Benutzer werden nicht benachrichtigt.
+
+Geraete ohne aktive Wartungsregel erzeugen keine automatische Erinnerung, weil noch kein Termin existiert. Die Wartungsuebersicht bietet dafuer die Ansicht:
+
+```text
+/maintenance?filter=missing_rules
+```
 
 Manueller Dry-Run ohne Versand und ohne Logeintraege:
 
@@ -158,10 +169,20 @@ docker compose exec -T app php app/bin/send-maintenance-reminders.php
 Weitere Optionen:
 
 ```bash
-docker compose exec -T app php app/bin/send-maintenance-reminders.php --date=2026-05-10 --user-id=1 --limit=50
+docker compose exec -T app php app/bin/send-maintenance-reminders.php --date=2026-05-10 --user-id=1 --limit=50 --channel=all
 ```
 
-Der Betreiber kann diesen Befehl ausserhalb des Projekts per Host-Cron, systemd timer oder Docker-Scheduler taeglich ausfuehren lassen. OpenHausakte legt bewusst keinen Cronjob selbst an. Erfolgreiche Einzel-Erinnerungen werden in `notification_log` dedupliziert; Dry-Run und `MAIL_ENABLED=false` blockieren spaetere echte Sendungen nicht.
+Mit `--channel=email` oder `--channel=telegram` kann ein einzelner Kanal geprueft werden. Erfolgreiche Einzel-Erinnerungen werden in `notification_log` pro Kanal dedupliziert; Dry-Run, `MAIL_ENABLED=false` und `TELEGRAM_ENABLED=false` blockieren spaetere echte Sendungen nicht.
+
+Optional kann der Compose-Scheduler aktiviert werden:
+
+```env
+COMPOSE_PROFILES=scheduler
+REMINDER_SCHEDULER_INTERVAL_SECONDS=86400
+```
+
+Danach startet `docker compose up -d` einen zusaetzlichen Scheduler-Container, der den Reminder-Lauf regelmaessig ausfuehrt. Ohne Compose-Profil wird kein automatischer Reminder-Container gestartet.
+Das Intervall wird auf mindestens 60 Sekunden gehaertet; schlaegt ein Lauf beim Start fehl, versucht der Scheduler nach 5 Minuten erneut statt erst am naechsten Tagesintervall.
 
 ## Persistenz
 

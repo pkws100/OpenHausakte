@@ -68,11 +68,43 @@ $renderEvents = static function (array $events) use ($e): void {
     </div>
     <?php
 };
+
+$renderAssetsWithoutRules = static function (array $assets) use ($e): void {
+    if ($assets === []) {
+        ?>
+        <div class="empty-state">
+            <strong>Alle sichtbaren Geraete haben eine Wartungsregel</strong>
+            <p>Aktuell gibt es keine aktiven Geraete ohne aktive Wartungsregel in deinen berechtigten Objekten.</p>
+        </div>
+        <?php
+        return;
+    }
+    ?>
+    <div class="card-list">
+        <?php foreach ($assets as $asset): ?>
+            <article class="entity-card">
+                <div>
+                    <p class="eyebrow"><?= $e($asset['object_name'] ?? '') ?> / <?= $e($asset['room_name'] ?? '') ?></p>
+                    <h3><?= $e($asset['asset_name'] ?? '') ?></h3>
+                    <p><?= $e(trim((string) ($asset['manufacturer'] ?? '') . ' / ' . (string) ($asset['model'] ?? ''), ' /')) ?: 'Keine Hersteller-/Modelldaten hinterlegt' ?></p>
+                    <p class="meta-line">Noch keine aktive Wartungsregel hinterlegt.</p>
+                </div>
+                <div class="inline-actions">
+                    <a class="secondary-button" href="/assets/show?id=<?= (int) $asset['asset_id'] ?>">Zum Geraet</a>
+                    <?php if (!empty($asset['can_create_rule'])): ?>
+                        <a class="primary-button" href="/maintenance-rules/new?asset_id=<?= (int) $asset['asset_id'] ?>">Wartungsregel anlegen</a>
+                    <?php endif; ?>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+    <?php
+};
 ?>
 <section class="page-section" aria-labelledby="maintenance-title">
     <p class="eyebrow">Wartung</p>
     <h1 id="maintenance-title">Wartung</h1>
-    <p class="lead">Faellige und demnaechst faellige Wartungsregeln der naechsten 30 Tage.</p>
+    <p class="lead"><?= $currentFilter === 'missing_rules' ? 'Aktive Geraete ohne aktive Wartungsregel.' : 'Faellige und demnaechst faellige Wartungsregeln der naechsten 30 Tage.' ?></p>
 
     <div class="entity-list-tools" aria-label="Wartungen filtern">
         <span>Ansicht</span>
@@ -87,7 +119,16 @@ $renderEvents = static function (array $events) use ($e): void {
         </div>
     </div>
 
-    <?php if ($currentFilter !== 'upcoming'): ?>
+    <?php if ($currentFilter === 'missing_rules'): ?>
+    <div class="content-block">
+        <div class="section-heading">
+            <h2>Ohne Wartungsregel</h2>
+        </div>
+        <?php $renderAssetsWithoutRules($assetsWithoutMaintenance ?? []); ?>
+    </div>
+    <?php endif; ?>
+
+    <?php if (!in_array($currentFilter, ['upcoming', 'missing_rules'], true)): ?>
     <div class="content-block">
         <div class="section-heading">
             <h2>Faellig</h2>
@@ -96,7 +137,7 @@ $renderEvents = static function (array $events) use ($e): void {
     </div>
     <?php endif; ?>
 
-    <?php if ($currentFilter !== 'due'): ?>
+    <?php if (!in_array($currentFilter, ['due', 'missing_rules'], true)): ?>
     <div class="content-block">
         <div class="section-heading">
             <h2>Naechste 30 Tage</h2>

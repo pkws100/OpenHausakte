@@ -45,6 +45,16 @@ Empfohlen:
 - eigenes Volume für Daten
 - nicht öffentlich exponieren
 
+### scheduler
+
+Optionaler Reminder-Container fuer Wartungsbenachrichtigungen.
+
+- nutzt dasselbe PHP-Image wie `app`
+- wird nur ueber das Compose-Profil `scheduler` gestartet
+- fuehrt regelmaessig `php app/bin/send-maintenance-reminders.php` aus
+- Intervall ueber `REMINDER_SCHEDULER_INTERVAL_SECONDS` steuerbar
+- validiert das Intervall auf mindestens 60 Sekunden und versucht nach fehlgeschlagenen Laeufen nach 300 Sekunden erneut
+
 ## Docker Compose Zielstruktur
 
 Beispiel-Ziel:
@@ -125,6 +135,12 @@ MAIL_FROM=openhausakte@example.local
 MAIL_FROM_NAME=OpenHausakte
 MAIL_ENCRYPTION=tls
 MAIL_TIMEOUT_SECONDS=10
+
+TELEGRAM_ENABLED=false
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_TIMEOUT_SECONDS=10
+
+REMINDER_SCHEDULER_INTERVAL_SECONDS=86400
 
 LEGAL_IMPRINT_ENABLED=true
 LEGAL_OPERATOR_NAME=
@@ -217,6 +233,8 @@ MVP muss lokal laufen. Für Produktivbetrieb hinter Reverse Proxy dokumentieren:
 - `APP_ENV=prod`, `APP_DEBUG=false` und bei HTTPS `SESSION_COOKIE_SECURE=true` setzen
 - `APP_URL` korrekt auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
 - Betreiberangaben fuer `/impressum` und `/datenschutz` ueber `LEGAL_*` in `.env` setzen und vor oeffentlichem Betrieb fachlich/rechtlich pruefen; die mitgelieferten Texte sind Vorlagen, keine Rechtsberatung.
+- Fuer Telegram-Erinnerungen `TELEGRAM_BOT_TOKEN` nur in `.env` speichern, `TELEGRAM_ENABLED=true` setzen und in den Benutzer-Einstellungen Chat-IDs pflegen.
+- Fuer automatische Wartungserinnerungen optional `COMPOSE_PROFILES=scheduler` setzen; ohne Profil startet kein Reminder-Container und der CLI-Lauf bleibt manuell.
 - QR-Codes verwenden `APP_URL` als kanonische Zielbasis; nach Domainwechsel muessen gedruckte QR-Etiketten neu erzeugt werden
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen, damit interne Fallbacks keine falschen Hostnamen verwenden
 - Uploadlimit im Reverse Proxy auf mindestens 50 MB setzen. Die App erlaubt Fotos bis 20 MB je Datei; Geraeteformulare koennen Hauptfoto und Typenschildfoto gemeinsam senden.

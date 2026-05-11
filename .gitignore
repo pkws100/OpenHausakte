@@ -3,6 +3,7 @@
 /.idea/
 /.vscode/
 /test-results/
+/.phpunit.cache/
 /vendor/
 /app/vendor/
 /app/storage/uploads/*

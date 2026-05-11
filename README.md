@@ -273,6 +273,26 @@ Wichtig:
 - Waehrend Backup und Restore keine Uploads oder schreibenden Aktionen in der App ausfuehren.
 - Restore ist destruktiv: Datenbank und `app/storage` werden durch den Stand aus dem Backup ersetzt.
 
+## Qualitaet und Regressionstests
+
+Vor lokalen Commits und vor IONOS-/Juno-Deployments sollte das lokale Qualitaets-Gate laufen:
+
+```bash
+bash scripts/test-local-quality.sh
+```
+
+Das Script baut und startet den Docker-Stack, installiert Composer-Abhaengigkeiten, fuehrt Migrationen idempotent aus, prueft PHP-Lint, PHPUnit, JavaScript-Syntax, Backup-/Restore-Script-Syntax, zentrale HTTP-/CSRF-Flows und `git diff --check`.
+
+Fuer schnelle Teilpruefungen stehen zusaetzlich zur Verfuegung:
+
+```bash
+docker compose exec -T app composer test
+docker compose exec -T app composer test:unit
+bash scripts/smoke-local.sh
+```
+
+Die PHPUnit-Tests decken reine Kernlogik ohne externe Dienste ab. Der lokale Smoke legt eigene Testdaten mit eindeutigem Praefix an, prueft Login, Objekt/Raum/Geraet/Wartung/Dokument, Download, QR, Druck, Import-/Export-Grundrouten und den Reminder-Dry-Run und archiviert seine Testdaten danach wieder. Echte SMTP-, Telegram- und Browser-Push-Zustellung bleiben Zielhost-Smokes mit Betreiberkonfiguration; mobile Kamera-/Upload-Abnahmen bleiben ergaenzende Tests auf realen iOS-/Android-Geraeten.
+
 ## Produktivbetrieb
 
 Fuer einen oeffentlichen Betrieb:

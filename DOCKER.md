@@ -272,6 +272,16 @@ Release-Notizen fuer den aktuellen Kandidatenstand liegen unter:
 docs/RELEASE_NOTES.md
 ```
 
+## Lokales Qualitaets-Gate
+
+Vor einem Rollout auf einen VPS oder firmeneigenen Docker-Host sollte lokal ausgefuehrt werden:
+
+```bash
+bash scripts/test-local-quality.sh
+```
+
+Das Gate nutzt den lokalen Docker-Stack, fuehrt Migrationen zweimal aus, prueft `composer lint`, `composer test`, JavaScript-Syntax, Backup-/Restore-Script-Syntax, einen HTTP-/CSRF-Smoke mit temporaeren Testdaten und `git diff --check`. Externe Zustellung fuer SMTP, Telegram und Browser-Push wird dabei nicht erzwungen; sie bleibt ein separater Zielhost-Smoke mit echten Betreiber-Secrets.
+
 ## Healthcheck optional
 
 Später sinnvoll:

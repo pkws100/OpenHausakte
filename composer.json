@@ -23,9 +23,15 @@
     }
   },
   "scripts": {
-    "lint": "find app -name '*.php' -print0 | xargs -0 -n1 php -l"
+    "lint": "find app -name '*.php' -print0 | xargs -0 -n1 php -l",
+    "test": "phpunit --configuration phpunit.xml.dist",
+    "test:unit": "phpunit --configuration phpunit.xml.dist --testsuite unit",
+    "test:smoke": "bash scripts/smoke-local.sh"
   },
   "config": {
     "sort-packages": true
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.5"
   }
 }

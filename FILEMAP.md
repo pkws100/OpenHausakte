@@ -10,6 +10,7 @@ openhausakte/
 ├── .env.example
 ├── .gitignore
 ├── composer.json
+├── phpunit.xml.dist
 ├── PROJECT.md
 ├── AGENTS.md
 ├── TASKS.md
@@ -33,7 +34,9 @@ openhausakte/
 ├── scripts/
 │   ├── backup.sh
 │   ├── restore.sh
-│   └── test-restore.sh
+│   ├── test-restore.sh
+│   ├── smoke-local.sh
+│   └── test-local-quality.sh
 │
 ├── app/
 │   ├── public/
@@ -207,8 +210,7 @@ openhausakte/
 │       └── Dockerfile
 │
 └── tests/
-    ├── Unit/
-    └── Feature/
+    └── Unit/
 ```
 
 ## Hinweise
@@ -228,3 +230,4 @@ openhausakte/
 - `Authorization`, `UserController`, `UserRepository` und `templates/users/*` bilden die kleine Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen.
 - `NotificationRepository`, `MailService`, `TelegramService`, `WebPushService`, `WebPushSubscriptionRepository`, `PushController`, `app/bin/send-maintenance-reminders.php`, `app/bin/send-test-email.php` und `app/bin/generate-vapid-keys.php` bilden die serverseitige Wartungsbenachrichtigungsbasis fuer E-Mail, Telegram und Browser-Push. Der optionale Docker-Scheduler wird nur ueber das Compose-Profil `scheduler` gestartet.
 - `LegalController`, `LegalContent` und `templates/legal/*` bilden die oeffentlichen Impressum-/Datenschutz-Grundlagen aus `LEGAL_*`-Werten; `LEGAL.md` dokumentiert die Betreiberverantwortung und den Vorlagencharakter ohne Rechtsberatung.
+- `phpunit.xml.dist` und `tests/Unit/*` bilden die erste automatisierte Unit-Test-Schicht fuer externe-Dienst-freie Kernlogik; `scripts/smoke-local.sh` prueft zentrale HTTP-/CSRF-Flows mit temporaeren Testdaten und `scripts/test-local-quality.sh` buendelt das lokale Qualitaets-Gate vor Commit oder Deployment.

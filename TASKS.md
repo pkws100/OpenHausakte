@@ -212,7 +212,8 @@ Status-Legende:
 - [x] Benutzerverwaltung und Objektberechtigungen testen
 - [x] UI-/Workflow-/Code-Review der Benutzerverwaltung nachziehen und Findings beheben
 - [x] `php -l` über alle PHP-Dateien ausführen
-- [ ] einfache PHPUnit-Tests für Kernlogik ergänzen
+- [x] einfache PHPUnit-Tests für Kernlogik ergänzen
+- [x] lokales Qualitaets-Gate mit Unit-Tests, HTTP-Smoke, Script-Syntax und `git diff --check` ergaenzen
 - [x] Migrationen auf leerer DB testen
 - [x] Docker-Neustart testen
 - [x] Login/Logout manuell testen

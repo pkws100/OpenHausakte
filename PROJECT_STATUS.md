@@ -10,6 +10,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 ## Letzte Änderung
 
+2026-05-11 Europe/Berlin: Impressum-/Datenschutz-Stand auf den IONOS-VPS nachgezogen. Der lokale Legal-Stand wurde als Commit `832d627` gesichert und per `rsync` nach `/srv/docker/sites/openhausakte/app/` uebertragen. Auf dem Zielhost wurden Code und `.env` vorher gesichert, die produktive Compose-`.env` um PoW24.org-Betreiberangaben und `APP_BUILD=832d627` ergaenzt, Container per `compose.yml` neu gebaut, Migrationen idempotent ausgefuehrt und Lint/HTTPS-Smokes fuer `/impressum`, `/datenschutz`, Login, Settings, Suche, QR und CSRF durchgefuehrt. Auf dem VPS gibt es aktuell keine aktive Dokumentdatei, deshalb war ein positiver Dokumentdownload-Smoke dort nicht moeglich.
+
 2026-05-11 Europe/Berlin: Oeffentliche Impressum- und Datenschutz-Grundlagen umgesetzt. Neu sind `/impressum` und `/datenschutz` ohne Login, gespeist aus optionalen `LEGAL_*`-Werten in `.env`; fehlende Betreiberangaben zeigen einen neutralen Konfigurationshinweis. `LEGAL.md`, README, DOCKER, SECURITY, FILEMAP und Deployment-Checkliste dokumentieren Betreiberverantwortung, Vorlagencharakter ohne Rechtsberatung, HTTPS/APP_URL/SMTP/Backup-Hinweise und dass kein Cookie-Banner eingebaut wurde, weil keine Tracking- oder Marketing-Cookies eingefuehrt wurden. HEAD funktioniert ueber den bestehenden zentralen GET/HEAD-Mechanismus. Es wurden keine Migration und kein fachfremdes Feature eingefuehrt.
 
 2026-05-11 Europe/Berlin: Raumlisten auf das ruhige Kartenmuster der Objektliste umgestellt. Die Raumsektion in der Objekt-Detailseite und die separate Raumliste nutzen nun native `details`/`summary`-Karten: sichtbar bleiben Raumfoto oder Platzhalter, Raumname, Geraete-Badge, Beschreibung und Sortiernummer; Geraete-, Anlegen-, Bearbeiten- und Archivieren-Aktionen erscheinen erst beim Aufklappen. Zusaetzlich unterstuetzen beide Ansichten `rooms_sort=asc|desc` fuer die vorhandene Raum-Sortiernummer. Der Default bleibt aufsteigend; ungueltige Werte fallen auf `asc` zurueck. Es wurden keine Migration, keine neue Route und keine neue Fachfunktion eingefuehrt.
@@ -456,6 +458,12 @@ Lokale, nicht zu versionierende Datei:
 - Die Dashboard-Kennzahlen bleiben bewusst einfache aktive Counts fuer Objekte, Raeume und Geraete im aktuellen Zugriffskontext; sie ersetzen keine Auswertungs- oder Reporting-Funktion.
 
 ## Testprotokoll
+
+- 2026-05-11 Europe/Berlin
+  - Bereich: IONOS-VPS-Nachzug fuer Impressum/Datenschutz
+  - Befehle/Tools: lokaler Commit `832d627 Add legal pages and operator configuration`, SSH-Ziel `ionos-vps`, Server-Backup `deploy-backups/20260511-110154`, zusaetzliches `.env`-Backup vor Legal-Werten, `rsync` nach `/srv/docker/sites/openhausakte/app/`, `docker compose -f compose.yml up -d --build`, `composer install --no-interaction`, `php app/bin/migrate.php`, `composer lint`, externe HTTPS-Smokes fuer GET/HEAD `/impressum` und `/datenschutz`, Loginseiten-Linkpruefung, Admin-Login-Smoke, `/settings`, Suche, Raum-QR-Link, `POST /objects/delete` ohne CSRF, `docker compose -f compose.yml ps`, App-Log-Grep auf Fehler
+  - Ergebnis: VPS-Container laufen; Migrationen bis `015` wurden idempotent uebersprungen; Lint ist gruen; `/impressum` und `/datenschutz` liefern GET 200 und HEAD 200 ohne Body und zeigen PoW24.org; Loginseite verlinkt Impressum und Datenschutz; Login, Settings, Suche und Raum-QR-Redirect funktionieren; POST ohne CSRF liefert 403; App-Log zeigte keine neuen Fatal-/Parse-/Uncaught-Fehler
+  - Offene Fehler: positiver Dokumentdownload-Smoke auf dem VPS konnte nicht ausgefuehrt werden, weil aktuell keine aktive, zugreifbare Dokumentdatei vorhanden ist (`active_document_count=0`)
 
 - 2026-05-11 Europe/Berlin
   - Bereich: Impressum- und Datenschutz-Grundlagen

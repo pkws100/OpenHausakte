@@ -272,6 +272,26 @@ Release-Notizen fuer den aktuellen Kandidatenstand liegen unter:
 docs/RELEASE_NOTES.md
 ```
 
+## IONOS-Deployment per Script
+
+Fuer den aktuellen IONOS-/Juno-Zielhost ersetzt `scripts/deploy-ionos.sh` den frueheren langen `rsync && ssh`-Einzeiler:
+
+```bash
+bash scripts/deploy-ionos.sh
+```
+
+Das Script erwartet standardmaessig den SSH-Host `ionos-vps` und den Zielpfad `/srv/docker/sites/openhausakte`. Abweichungen koennen vor dem Aufruf gesetzt werden:
+
+```bash
+OPENHAUSAKTE_DEPLOY_HOST=ionos-vps \
+OPENHAUSAKTE_DEPLOY_ROOT=/srv/docker/sites/openhausakte \
+bash scripts/deploy-ionos.sh
+```
+
+Der Ablauf sichert vor dem Transfer `.env`, `compose.yml` und den Server-Code, synchronisiert den lokalen Stand ohne `.env`, `vendor`, `node_modules` und `app/storage`, setzt `APP_BUILD` auf den lokalen Git-Hash, baut die Container, fuehrt Composer/Migration/Lint/Healthcheck aus und prueft zentrale HTTPS-Routen. Der `web`-Container wird nach dem Build gezielt mit `--force-recreate` neu erstellt, damit Nginx-Routen wie die exakte `/storage/overview`-Ausnahme nicht mit alter Container-Konfiguration weiterlaufen.
+
+Das Script bricht bei einem schmutzigen lokalen Git-Stand ab. Nur fuer bewusste Notfaelle kann `OPENHAUSAKTE_DEPLOY_ALLOW_DIRTY=1` gesetzt werden.
+
 ## Lokales Qualitaets-Gate
 
 Vor einem Rollout auf einen VPS oder firmeneigenen Docker-Host sollte lokal ausgefuehrt werden:

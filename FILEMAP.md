@@ -33,6 +33,7 @@ openhausakte/
 │
 ├── scripts/
 │   ├── backup.sh
+│   ├── deploy-ionos.sh
 │   ├── restore.sh
 │   ├── test-restore.sh
 │   ├── smoke-local.sh

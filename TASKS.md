@@ -216,6 +216,7 @@ Status-Legende:
 - [x] `php -l` über alle PHP-Dateien ausführen
 - [x] einfache PHPUnit-Tests für Kernlogik ergänzen
 - [x] lokales Qualitaets-Gate mit Unit-Tests, HTTP-Smoke, Script-Syntax und `git diff --check` ergaenzen
+- [x] IONOS-Deploy-Script mit Backup, rsync, Container-Recreate und Smoke-Checks ergaenzen
 - [x] Migrationen auf leerer DB testen
 - [x] Docker-Neustart testen
 - [x] Login/Logout manuell testen

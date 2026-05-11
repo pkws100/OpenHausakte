@@ -120,6 +120,25 @@ docker compose exec -T app php app/bin/migrate.php
 - [ ] Smoke-Tests aus Abschnitt 6 ausfuehren.
 - [ ] Bei Problemen: Backup pruefen und Restore nur bewusst mit `--yes` ausfuehren.
 
+### 4.1 IONOS-/Juno-Update per lokalem Script
+
+Fuer den aktuell genutzten Zielhost kann der Update-Ablauf ueber das lokale Deploy-Script ausgefuehrt werden:
+
+```bash
+bash scripts/deploy-ionos.sh
+```
+
+Das Script:
+
+- sichert auf dem Zielhost `.env`, `compose.yml` und den aktuellen App-Code unter `/srv/docker/sites/openhausakte-backups`
+- uebertraegt den lokalen Git-Stand per `rsync`, aber nie `.env`, `vendor`, `node_modules` oder `app/storage`
+- setzt `APP_BUILD` auf den lokalen Git-Hash
+- baut Container neu, fuehrt `composer install --no-dev`, Migration, Lint und Healthcheck aus
+- erstellt den `web`-Container gezielt neu, damit Nginx-Konfigurationsaenderungen sofort aktiv sind
+- prueft `/login`, den geschuetzten Redirect von `/storage/overview` und die Sperre auf direkte Storage-Dateien
+
+Vor dem Script muss der lokale Arbeitsstand sauber eingecheckt sein. Ein bewusstes Dirty-Deployment ist nur mit `OPENHAUSAKTE_DEPLOY_ALLOW_DIRTY=1` moeglich.
+
 ## 5. Backup und Restore
 
 - [ ] Backup erzeugen:

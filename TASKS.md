@@ -201,6 +201,7 @@ Status-Legende:
 - [x] Browser-Push als optionalen PWA-Benachrichtigungskanal fuer Wartungen ergaenzen
 - [x] iOS-/iPadOS-Hinweis fuer Browser-Push-Aktivierung ueber Home-Screen-Web-App klar formulieren
 - [x] Login-Installbutton fuer Browser mit nativem PWA-Installprompt ergaenzen
+- [x] Page-Header-Layout fuer breite Split-View-/DevTools-Fenster stabilisieren
 
 ## Phase 12 – Tests und Qualität
 

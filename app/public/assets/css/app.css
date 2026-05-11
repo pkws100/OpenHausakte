@@ -924,6 +924,20 @@ button.is-loading:disabled {
     margin-bottom: 24px;
 }
 
+.page-heading > .action-row {
+    margin-top: 0;
+}
+
+.page-heading > *,
+.section-heading > * {
+    min-width: 0;
+}
+
+.context-breadcrumb > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .compact-section-heading {
     margin-bottom: 12px;
 }
@@ -1728,9 +1742,8 @@ dd {
         font-size: 2.25rem;
     }
 
-    .page-heading,
     .section-heading {
-        grid-template-columns: 1fr auto;
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto);
         align-items: start;
     }
 
@@ -1739,6 +1752,8 @@ dd {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
+        min-width: 0;
+        max-width: 100%;
     }
 
     .inline-actions form {

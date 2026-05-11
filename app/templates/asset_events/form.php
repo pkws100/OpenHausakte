@@ -47,7 +47,7 @@ $event = $event ?? null;
             <input type="text" inputmode="decimal" name="cost_amount" value="<?= $e($event['cost_amount'] ?? '') ?>" placeholder="0,00">
         </label>
 
-        <button class="primary-button" type="submit"><?= $e($submitLabel) ?></button>
+        <button class="success-button" type="submit"><?= $e($submitLabel) ?></button>
         <a class="secondary-link" href="/assets/show?id=<?= (int) $asset['id'] ?>">Abbrechen</a>
     </form>
 </section>

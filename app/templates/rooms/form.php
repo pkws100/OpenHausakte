@@ -29,7 +29,7 @@ $room = $room ?? null;
         </label>
         <label>
             <span>Raumfoto optional</span>
-            <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif">
         </label>
         <p class="meta-line">Fotos bis 20 MB werden automatisch ausgerichtet, verkleinert und als JPG gespeichert.</p>
         <?php if ($room !== null && !empty($room['photo_path'])): ?>
@@ -41,7 +41,7 @@ $room = $room ?? null;
             </div>
         <?php endif; ?>
 
-        <button class="primary-button" type="submit"><?= $e($submitLabel) ?></button>
+        <button class="success-button" type="submit"><?= $e($submitLabel) ?></button>
         <a class="secondary-link" href="/rooms?object_id=<?= (int) $object['id'] ?>">Abbrechen</a>
     </form>
 </section>

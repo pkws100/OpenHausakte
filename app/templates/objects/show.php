@@ -20,10 +20,11 @@ $address = array_filter([
         <div class="action-row compact-actions">
             <?php if ($canWrite): ?>
                 <a class="primary-button" href="/rooms/new?object_id=<?= (int) $object['id'] ?>">Raum anlegen</a>
-                <a class="secondary-button" href="/objects/edit?id=<?= (int) $object['id'] ?>">Bearbeiten</a>
+                <a class="edit-button" href="/objects/edit?id=<?= (int) $object['id'] ?>">Bearbeiten</a>
             <?php endif; ?>
-            <a class="secondary-button" href="/objects/print?id=<?= (int) $object['id'] ?>">Objektakte drucken</a>
-            <a class="secondary-button" href="/objects/export?id=<?= (int) $object['id'] ?>">ZIP exportieren</a>
+            <a class="print-button" href="/objects/print?id=<?= (int) $object['id'] ?>">Objektakte drucken</a>
+            <a class="export-button" href="/objects/export?id=<?= (int) $object['id'] ?>">Archiv-ZIP exportieren</a>
+            <a class="export-button" href="/objects/export-bundle?id=<?= (int) $object['id'] ?>">Import-Bundle exportieren</a>
         </div>
     </div>
 
@@ -48,16 +49,31 @@ $address = array_filter([
         <?php else: ?>
             <div class="card-list">
                 <?php foreach ($rooms as $room): ?>
+                    <?php
+                    $assetCount = (int) ($room['asset_count'] ?? 0);
+                    $assetLabel = $assetCount === 1 ? 'Geraet' : 'Geraete';
+                    $assetAriaLabel = $assetCount === 1 ? '1 aktives Geraet' : $assetCount . ' aktive Geraete';
+                    ?>
                     <article class="entity-card">
-                        <div>
-                            <h3><?= $e($room['name']) ?></h3>
-                            <p><?= $e($room['description'] ?? '') ?: 'Keine Beschreibung hinterlegt' ?></p>
+                        <div class="entity-card-main">
+                            <?php if (!empty($room['photo_path'])): ?>
+                                <img class="entity-thumbnail" src="/rooms/photo?id=<?= (int) $room['id'] ?>" alt="">
+                            <?php else: ?>
+                                <div class="entity-thumbnail placeholder" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($room['name'], 0, 1))) ?></div>
+                            <?php endif; ?>
+                            <div>
+                                <div class="entity-title-row">
+                                    <h3><?= $e($room['name']) ?></h3>
+                                    <span class="entity-count-badge" aria-label="<?= $e($assetAriaLabel) ?>"><?= $assetCount ?> <?= $e($assetLabel) ?></span>
+                                </div>
+                                <p><?= $e($room['description'] ?? '') ?: 'Keine Beschreibung hinterlegt' ?></p>
+                            </div>
                         </div>
                         <div class="inline-actions">
                             <a class="secondary-button" href="/assets?room_id=<?= (int) $room['id'] ?>">Geraete</a>
                             <?php if ($canWrite): ?>
                                 <a class="secondary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
-                                <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
+                                <a class="edit-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
                                 <form method="post" action="/rooms/delete">
                                     <?= Csrf::field() ?>
                                     <input type="hidden" name="id" value="<?= (int) $room['id'] ?>">

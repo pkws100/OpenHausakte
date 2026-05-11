@@ -84,10 +84,13 @@ openhausakte/
 │   │   │   ├── DocumentRepository.php
 │   │   │   ├── MaintenanceRepository.php
 │   │   │   ├── EventRepository.php
+│   │   │   ├── NotificationRepository.php
 │   │   │   └── UserRepository.php
 │   │   │
 │   │   └── Services/
 │   │       ├── ExportService.php
+│   │       ├── ObjectBundleService.php
+│   │       ├── MailService.php
 │   │       └── SearchService.php
 │   │
 │   ├── templates/
@@ -114,6 +117,7 @@ openhausakte/
 │   │   │   ├── index.php
 │   │   │   ├── show.php
 │   │   │   ├── print.php
+│   │   │   ├── import.php
 │   │   │   └── form.php
 │   │   │
 │   │   ├── rooms/
@@ -162,7 +166,9 @@ openhausakte/
 │   │   │   ├── 010_add_maintenance_events_title.sql
 │   │   │   ├── 011_add_object_thumbnail_fields.sql
 │   │   │   ├── 012_add_user_management.sql
-│   │   │   └── 013_set_user_role_default.sql
+│   │   │   ├── 013_set_user_role_default.sql
+│   │   │   ├── 014_add_user_theme_preference.sql
+│   │   │   └── 015_add_maintenance_notifications.sql
 │   │   └── seeds/
 │   │
 │   ├── storage/
@@ -174,7 +180,9 @@ openhausakte/
 │   └── bin/
 │       ├── migrate.php
 │       ├── seed.php
-│       └── healthcheck.php
+│       ├── healthcheck.php
+│       ├── send-maintenance-reminders.php
+│       └── send-test-email.php
 │
 ├── docker/
 │   ├── nginx/
@@ -193,6 +201,10 @@ openhausakte/
 - Keine zentralen Dateien mit mehreren tausend Zeilen erzeugen.
 - Wiederverwendbare Logik gehört in Services/Core/Repositories.
 - Templates sollen einfach bleiben.
+- Karten fuer Objekte, Raeume und Geraete nutzen die gemeinsamen CSS-Klassen `entity-card-main` und `entity-thumbnail`; fehlende Fotos werden als HTML/CSS-Platzhalter mit Initiale dargestellt.
+- Die Objektliste nutzt native `details`/`summary`-Karten fuer eingeklappte Aktionen und sortiert per whitelisted `sort`-Query in `ObjectRepository`.
 - `SearchController`, `SearchService` und `templates/search/results.php` bilden die einfache globale Suche fuer Objekte, Raeume und Geraete.
 - `ExportService` erzeugt den geschuetzten ZIP-Export fuer Objektakten unter `app/storage/exports` und normalisiert ZIP-Pfade aus Nutzerdaten vor dem Schreiben.
+- `ObjectBundleService` erzeugt importfaehige Objekt-Bundles und importiert sie fuer Admins mit Manifest-/JSON-/Dateivalidierung, erlaubten ZIP-Eintraegen, temporaerem Entpacken, neuen IDs und neuen QR-Tokens.
 - `Authorization`, `UserController`, `UserRepository` und `templates/users/*` bilden die kleine Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen.
+- `NotificationRepository`, `MailService`, `app/bin/send-maintenance-reminders.php` und `app/bin/send-test-email.php` bilden die serverseitige Wartungs-E-Mail-Erinnerungsbasis inklusive SMTP-Test ohne Web-Push und ohne projektinternen Cronjob.

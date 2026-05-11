@@ -6,7 +6,7 @@ $date = static fn (?string $value): string => $value === null || $value === '' ?
 ?>
 <section class="page-section page-section-wide asset-print-page" aria-labelledby="asset-print-title">
     <div class="print-actions inline-actions">
-        <button class="primary-button" type="button" onclick="window.print()">Drucken</button>
+        <button class="print-button" type="button" onclick="window.print()">Drucken</button>
         <a class="secondary-button" href="/assets/show?id=<?= (int) $asset['id'] ?>">Zurueck zum Geraet</a>
     </div>
 

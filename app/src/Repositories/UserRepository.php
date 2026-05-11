@@ -190,6 +190,43 @@ final class UserRepository
         ]);
     }
 
+    public function updateThemePreference(int $id, string $themePreference): bool
+    {
+        if (!in_array($themePreference, ['light', 'dark'], true)) {
+            return false;
+        }
+
+        $statement = Database::connection()->prepare(
+            'UPDATE users
+            SET theme_preference = :theme_preference,
+                updated_at = NOW()
+            WHERE id = :id AND is_active = 1'
+        );
+        return $statement->execute([
+            'id' => $id,
+            'theme_preference' => $themePreference,
+        ]);
+    }
+
+    public function updateMaintenanceEmailSettings(int $id, bool $enabled, int $daysBefore): bool
+    {
+        $daysBefore = max(0, min(365, $daysBefore));
+
+        $statement = Database::connection()->prepare(
+            'UPDATE users
+            SET maintenance_email_enabled = :maintenance_email_enabled,
+                maintenance_email_days_before = :maintenance_email_days_before,
+                updated_at = NOW()
+            WHERE id = :id AND is_active = 1'
+        );
+
+        return $statement->execute([
+            'id' => $id,
+            'maintenance_email_enabled' => $enabled ? 1 : 0,
+            'maintenance_email_days_before' => $daysBefore,
+        ]);
+    }
+
     public function activeAdminCount(): int
     {
         $statement = Database::connection()->query(

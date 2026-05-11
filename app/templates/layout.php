@@ -11,38 +11,77 @@ $appName = Env::get('APP_NAME', 'OpenHausakte');
 $appVersion = AppVersion::version();
 $appBuild = AppVersion::build();
 $user = Auth::user();
+$mustChangePassword = $user !== null && (int) ($user['must_change_password'] ?? 0) === 1;
+$themePreference = 'system';
+
+if ($user !== null && in_array((string) ($user['theme_preference'] ?? ''), ['light', 'dark'], true)) {
+    $themePreference = (string) $user['theme_preference'];
+}
+
+$themeColorLight = '#26735b';
+$themeColorDark = '#10221c';
+$cssPath = __DIR__ . '/../public/assets/css/app.css';
+$jsPath = __DIR__ . '/../public/assets/js/app.js';
+$cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : $appVersion;
+$jsVersion = is_file($jsPath) ? (string) filemtime($jsPath) : $appVersion;
 $searchQuery = ($_SERVER['REQUEST_URI'] ?? '') !== '' && str_starts_with(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '', '/search')
     ? (string) ($_GET['q'] ?? '')
     : '';
+$currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$isActivePath = static function (array $prefixes) use ($currentPath): bool {
+    foreach ($prefixes as $prefix) {
+        if ($currentPath === $prefix || str_starts_with($currentPath, $prefix . '/')) {
+            return true;
+        }
+    }
+
+    return false;
+};
+$navLink = static function (string $href, string $label, array $prefixes) use ($e, $isActivePath): string {
+    $isActive = $isActivePath($prefixes);
+    $class = 'nav-link' . ($isActive ? ' is-active' : '');
+    $current = $isActive ? ' aria-current="page"' : '';
+
+    return '<a class="' . $e($class) . '" href="' . $e($href) . '"' . $current . '>' . $e($label) . '</a>';
+};
+$isSearchActive = $currentPath === '/search';
 ?>
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="<?= $e($themePreference) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#26735b">
+    <?php if ($themePreference === 'system'): ?>
+        <meta name="theme-color" content="<?= $e($themeColorLight) ?>" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="<?= $e($themeColorDark) ?>" media="(prefers-color-scheme: dark)">
+    <?php else: ?>
+        <meta name="theme-color" content="<?= $e($themePreference === 'dark' ? $themeColorDark : $themeColorLight) ?>">
+    <?php endif; ?>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="OpenHausakte">
     <title><?= $e(($title ?? $appName) . ' - ' . $appName) ?></title>
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="/assets/css/app.css?v=<?= $e($cssVersion) ?>">
 </head>
 <body>
     <header class="app-header">
         <a class="brand" href="/">OpenHausakte</a>
         <?php if ($user !== null): ?>
             <nav class="app-nav" aria-label="Hauptnavigation">
-                <form class="header-search" method="get" action="/search">
-                    <label class="sr-only" for="header-search-q">Suche</label>
-                    <input id="header-search-q" type="search" name="q" value="<?= $e($searchQuery) ?>" placeholder="Suche">
-                    <button class="secondary-button" type="submit">Suchen</button>
-                </form>
-                <a href="/dashboard">Dashboard</a>
-                <a href="/objects">Objekte</a>
-                <a href="/account/password">Konto</a>
-                <?php if (($user['role'] ?? '') === 'admin'): ?>
-                    <a href="/users">Benutzer</a>
+                <?php if (!$mustChangePassword): ?>
+                    <form class="header-search" method="get" action="/search">
+                        <label class="sr-only" for="header-search-q">Suche</label>
+                        <input id="header-search-q" type="search" name="q" value="<?= $e($searchQuery) ?>" placeholder="Suche">
+                        <button class="secondary-button nav-search-button<?= $isSearchActive ? ' is-active' : '' ?>" type="submit"<?= $isSearchActive ? ' aria-current="page"' : '' ?>>Suchen</button>
+                    </form>
+                    <?= $navLink('/dashboard', 'Dashboard', ['/dashboard']) ?>
+                    <?= $navLink('/objects', 'Objekte', ['/objects', '/rooms', '/assets', '/documents', '/asset-events', '/qr']) ?>
+                    <?= $navLink('/maintenance', 'Wartung', ['/maintenance', '/maintenance-rules']) ?>
+                    <?= $navLink('/settings', 'Einstellungen', ['/settings', '/account/password']) ?>
+                    <?php if (($user['role'] ?? '') === 'admin'): ?>
+                        <?= $navLink('/users', 'Benutzer', ['/users']) ?>
+                    <?php endif; ?>
                 <?php endif; ?>
                 <form method="post" action="/logout">
                     <?= Csrf::field() ?>
@@ -67,6 +106,6 @@ $searchQuery = ($_SERVER['REQUEST_URI'] ?? '') !== '' && str_starts_with(parse_u
             <span>Build <?= $e($appBuild) ?></span>
         <?php endif; ?>
     </footer>
-    <script src="/assets/js/app.js" defer></script>
+    <script src="/assets/js/app.js?v=<?= $e($jsVersion) ?>" defer></script>
 </body>
 </html>

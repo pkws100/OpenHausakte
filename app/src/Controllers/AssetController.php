@@ -28,6 +28,14 @@ final class AssetController extends Controller
         'archived' => 'Archiviert',
     ];
 
+    private const EDITABLE_STATUS_LABELS = [
+        'active' => 'Aktiv',
+        'defective' => 'Defekt',
+        'repaired' => 'Repariert',
+        'replaced' => 'Ersetzt',
+        'disposed' => 'Entsorgt',
+    ];
+
     public function __construct(
         private readonly AssetRepository $assets = new AssetRepository(),
         private readonly DocumentRepository $documents = new DocumentRepository(),
@@ -135,7 +143,7 @@ final class AssetController extends Controller
             'asset' => null,
             'room' => $room,
             'categories' => $this->assets->categories(),
-            'statusLabels' => self::STATUS_LABELS,
+            'statusLabels' => self::EDITABLE_STATUS_LABELS,
             'action' => '/assets',
             'submitLabel' => 'Geraet speichern',
         ]);
@@ -212,7 +220,7 @@ final class AssetController extends Controller
             'asset' => $asset,
             'room' => ['id' => $asset['room_id'], 'name' => $asset['room_name']],
             'categories' => $this->assets->categories(),
-            'statusLabels' => self::STATUS_LABELS,
+            'statusLabels' => self::EDITABLE_STATUS_LABELS,
             'action' => '/assets/update',
             'submitLabel' => 'Aenderungen speichern',
         ]);
@@ -484,7 +492,7 @@ final class AssetController extends Controller
     {
         $value = (string) $value;
 
-        return array_key_exists($value, self::STATUS_LABELS) ? $value : 'active';
+        return array_key_exists($value, self::EDITABLE_STATUS_LABELS) ? $value : 'active';
     }
 
     private function optionalString(mixed $value): ?string

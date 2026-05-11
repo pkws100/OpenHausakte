@@ -262,9 +262,10 @@ final class MaintenanceRepository
 
     private function dashboardRules(array $user, string $dateCondition, array $dateParams): array
     {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
         $sql = 'SELECT m.*, a.name AS asset_name, a.room_id,
                 r.name AS room_name, r.object_id,
-                o.name AS object_name, o.owner_user_id
+                o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
             FROM maintenance_rules m
             INNER JOIN assets a ON a.id = m.asset_id
             INNER JOIN rooms r ON r.id = a.room_id

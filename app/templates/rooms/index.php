@@ -24,10 +24,25 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
     <?php else: ?>
         <div class="card-list">
             <?php foreach ($rooms as $room): ?>
+                <?php
+                $assetCount = (int) ($room['asset_count'] ?? 0);
+                $assetLabel = $assetCount === 1 ? 'Geraet' : 'Geraete';
+                $assetAriaLabel = $assetCount === 1 ? '1 aktives Geraet' : $assetCount . ' aktive Geraete';
+                ?>
                 <article class="entity-card">
-                    <div>
-                        <h2><?= $e($room['name']) ?></h2>
-                        <p><?= $e($room['description'] ?? '') ?: 'Keine Beschreibung hinterlegt' ?></p>
+                    <div class="entity-card-main">
+                        <?php if (!empty($room['photo_path'])): ?>
+                            <img class="entity-thumbnail" src="/rooms/photo?id=<?= (int) $room['id'] ?>" alt="">
+                        <?php else: ?>
+                            <div class="entity-thumbnail placeholder" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($room['name'], 0, 1))) ?></div>
+                        <?php endif; ?>
+                        <div>
+                            <div class="entity-title-row">
+                                <h2><?= $e($room['name']) ?></h2>
+                                <span class="entity-count-badge" aria-label="<?= $e($assetAriaLabel) ?>"><?= $assetCount ?> <?= $e($assetLabel) ?></span>
+                            </div>
+                            <p><?= $e($room['description'] ?? '') ?: 'Keine Beschreibung hinterlegt' ?></p>
+                        </div>
                     </div>
                     <dl class="compact-meta">
                         <div>
@@ -43,7 +58,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
                         <a class="secondary-button" href="/assets?room_id=<?= (int) $room['id'] ?>">Geraete</a>
                         <?php if ($canWrite): ?>
                             <a class="secondary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
-                            <a class="secondary-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
+                            <a class="edit-button" href="/rooms/edit?id=<?= (int) $room['id'] ?>">Bearbeiten</a>
                             <form method="post" action="/rooms/delete">
                                 <?= Csrf::field() ?>
                                 <input type="hidden" name="id" value="<?= (int) $room['id'] ?>">

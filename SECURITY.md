@@ -28,6 +28,9 @@ MVP-Anforderungen:
 - Standardadmin nur über `.env` oder Setup anlegen
 - deaktivierte Benutzer duerfen sich nicht anmelden
 - Admin-gesetzte Passwoerter koennen eine Passwortaenderung beim naechsten Login erzwingen
+- Benutzer koennen ihre Theme-Praeferenz nur fuer das eigene Konto speichern
+- Benutzer koennen E-Mail-Erinnerungen fuer Wartungen nur fuer das eigene Konto aktivieren
+- Admins koennen eine SMTP-Test-E-Mail nur an die eigene hinterlegte E-Mail-Adresse senden
 
 ## Session-Sicherheit
 
@@ -45,6 +48,9 @@ Alle schreibenden Formulare brauchen CSRF-Schutz:
 - PUT/PATCH-ähnliche Aktionen
 - DELETE
 - Uploads
+- Einstellungen wie Theme-Praeferenz
+- Einstellungen wie Wartungs-E-Mail-Erinnerungen
+- SMTP-Test-E-Mail aus den Einstellungen
 
 CSRF-Token muss serverseitig validiert werden.
 
@@ -69,6 +75,7 @@ Uploadregeln:
 - Download nur über geschützte Route
 - Verzeichnislisting verhindern
 - Prüfsumme speichern
+- Reverse Proxy und PHP erlauben groessere Gesamtrequests als die einzelne Dateigrenze, damit mehrere erlaubte Uploadfelder nicht vor der App mit 413 abbrechen
 
 Erlaubte Dateitypen MVP:
 
@@ -76,6 +83,9 @@ Erlaubte Dateitypen MVP:
 - JPG/JPEG
 - PNG
 - WEBP
+- AVIF
+
+Neue Bild-Uploads werden nach der Validierung als JPEG normalisiert gespeichert. AVIF ist nur Eingabeformat, kein internes Speicher- oder Exportformat.
 
 Optional TXT nur, wenn sauber behandelt.
 
@@ -90,7 +100,9 @@ Produktreife-MVP:
 - `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen
 - der letzte aktive Admin wird auch bei parallelen Aenderungen transaktional vor Deaktivierung oder Herabstufung geschuetzt
 - archivierte Objekte, Raeume, Geraete, Dokumente und Wartungen werden nicht normal ausgeliefert
-- Dokumentdownload, Druckakten, QR-Ziele, Suche und ZIP-Export pruefen ebenfalls die Objektberechtigung
+- Dokumentdownload, Druckakten, QR-Ziele, Suche, ZIP-Export und Bundle-Export pruefen ebenfalls die Objektberechtigung
+- Objekt-Bundle-Import ist auf Admins beschraenkt, validiert Manifest, JSON, ZIP-Pfade, erlaubte ZIP-Eintraege und referenzierte Dateien und importiert keine Benutzer, Rollen, Objektberechtigungen oder Passwortdaten
+- Wartungserinnerungen beruecksichtigen dieselben Objektberechtigungen; Admins sehen alle aktiven Objekte, Nicht-Admins nur zugewiesene aktive Objekte
 
 Später:
 
@@ -128,9 +140,23 @@ Secrets nur in `.env`:
 - DB-Passwort
 - App-Key
 - Admin-Initialpasswort
-- Maildaten später
+- SMTP-Zugangsdaten fuer Wartungserinnerungen
 
 `.env` darf nicht ins Git.
+
+## E-Mail-Erinnerungen
+
+- `MAIL_ENABLED=false` ist der sichere Standard und darf nicht abstuerzen
+- SMTP-Konfiguration liegt ausschliesslich in `.env`
+- deaktivierte Benutzer werden nie benachrichtigt
+- Benutzer ohne aktivierte Reminder oder ohne gueltige E-Mail-Adresse werden uebersprungen
+- Reminder werden pro Benutzer anhand der Objektberechtigungen ermittelt
+- erfolgreiche Einzel-Erinnerungen werden per `dedupe_key` in `notification_log` gegen doppelte Sendungen geschuetzt
+- fehlgeschlagene Sendungen werden mit Fehlertext protokolliert, blockieren aber keinen spaeteren erneuten Versand
+- SMTP-Test-E-Mails schreiben keine `notification_log`-Eintraege und senden keine Wartungsdaten
+- SMTP-Test-E-Mails sind auf Admins beschraenkt, werden im App-Log protokolliert und haben einen kurzen Cooldown
+- Web-Fehlermeldungen fuer SMTP-Tests bleiben generisch; technische Details stehen nur im App-Log
+- kein Web-Push, keine externen Cloud-Dienste und keine projektinterne Cronjob-Anlage in diesem Schritt
 
 ## Docker
 

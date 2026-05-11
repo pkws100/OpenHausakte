@@ -113,6 +113,8 @@ Die Version 0.1 muss diese Funktionen enthalten:
 15. geschützte HTML-Druckakten für Gerät/Raum/Objekt mit Browserfunktion „Als PDF speichern“
 16. einfache Datensicherung durch Docker-Volumes
 17. ZIP-Export für einzelne Objektakte inklusive Dokumenten
+18. installierbares PWA-Minimum mit Offline-Hinweisseite, aber ohne Offline-Synchronisierung
+19. Light-/Dark-Theme pro Benutzer fuer mobile Nutzung und Lesbarkeit
 
 ## Nicht-Ziele für Version 0.1
 

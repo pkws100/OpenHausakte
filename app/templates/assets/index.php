@@ -15,7 +15,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <?php if ($canWrite): ?>
                 <a class="primary-button" href="/assets/new?room_id=<?= (int) $room['id'] ?>">Geraet anlegen</a>
             <?php endif; ?>
-            <a class="secondary-button" href="/rooms/print?id=<?= (int) $room['id'] ?>">Raumakte drucken</a>
+            <a class="print-button" href="/rooms/print?id=<?= (int) $room['id'] ?>">Raumakte drucken</a>
         </div>
     </div>
 
@@ -36,9 +36,16 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <div class="card-list">
                 <?php foreach ($assets as $asset): ?>
                     <article class="entity-card">
-                        <div>
-                            <h2><?= $e($asset['name']) ?></h2>
-                            <p><?= $e(trim(implode(' / ', array_filter([$asset['manufacturer'] ?? null, $asset['model'] ?? null])))) ?: 'Keine Herstellerdaten hinterlegt' ?></p>
+                        <div class="entity-card-main">
+                            <?php if (!empty($asset['main_photo_path'])): ?>
+                                <img class="entity-thumbnail" src="/assets/photo?id=<?= (int) $asset['id'] ?>&type=main" alt="">
+                            <?php else: ?>
+                                <div class="entity-thumbnail placeholder" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($asset['name'], 0, 1))) ?></div>
+                            <?php endif; ?>
+                            <div>
+                                <h2><?= $e($asset['name']) ?></h2>
+                                <p><?= $e(trim(implode(' / ', array_filter([$asset['manufacturer'] ?? null, $asset['model'] ?? null])))) ?: 'Keine Herstellerdaten hinterlegt' ?></p>
+                            </div>
                         </div>
                         <dl class="compact-meta">
                             <div>
@@ -67,7 +74,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
                         <div class="inline-actions">
                             <a class="secondary-button" href="/assets/show?id=<?= (int) $asset['id'] ?>">Details</a>
                             <?php if ($canWrite): ?>
-                                <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
+                                <a class="edit-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
                                 <form method="post" action="/assets/delete">
                                     <?= Csrf::field() ?>
                                     <input type="hidden" name="id" value="<?= (int) $asset['id'] ?>">
@@ -96,7 +103,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
     <div class="content-block qr-section">
         <div class="section-heading">
             <h2>Raum-QR-Code</h2>
-            <a class="secondary-button" href="<?= $e($roomQr['printLink']) ?>">Druckansicht</a>
+            <a class="qr-button" href="<?= $e($roomQr['printLink']) ?>">QR-Code drucken</a>
         </div>
         <div class="qr-panel">
             <div class="qr-code-frame" aria-label="QR-Code fuer diesen Raum">
@@ -129,7 +136,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
                     <?php
                     $originalFilename = (string) $document['original_filename'];
                     $originalExtension = strtolower(pathinfo($originalFilename, PATHINFO_EXTENSION));
-                    $isOptimizedImage = ($document['mime_type'] ?? '') === 'image/jpeg' && in_array($originalExtension, ['jpg', 'jpeg', 'png', 'webp'], true);
+                    $isOptimizedImage = ($document['mime_type'] ?? '') === 'image/jpeg' && in_array($originalExtension, ['jpg', 'jpeg', 'png', 'webp', 'avif'], true);
                     $displayFilename = $isOptimizedImage
                         ? ((pathinfo($originalFilename, PATHINFO_FILENAME) ?: 'bild') . '.jpg')
                         : $originalFilename;
@@ -144,9 +151,12 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
                                     · als JPG optimiert
                                 <?php endif; ?>
                             </p>
+                            <?php if ($isOptimizedImage && $displayFilename !== $originalFilename): ?>
+                                <p class="document-meta">Original: <?= $e($originalFilename) ?></p>
+                            <?php endif; ?>
                         </div>
                         <div class="inline-actions">
-                            <a class="secondary-button" href="/documents/download?id=<?= (int) $document['id'] ?>">Anzeigen</a>
+                            <a class="download-button" href="/documents/download?id=<?= (int) $document['id'] ?>">Anzeigen</a>
                             <?php if ($canWrite): ?>
                                 <form method="post" action="/documents/delete">
                                     <?= Csrf::field() ?>

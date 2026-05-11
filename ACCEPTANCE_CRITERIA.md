@@ -80,8 +80,10 @@ Codex darf das MVP nur als fertig bezeichnen, wenn diese Kriterien erfüllt und 
 - [x] nächste Fälligkeit wird berechnet
 - [x] Wartung kann als erledigt markiert werden
 - [x] erledigte Wartung erscheint in Historie
+- [x] Wartungsuebersicht ist ueber Hauptnavigation erreichbar
 - [x] Dashboard zeigt fällige Wartungen
 - [x] Dashboard zeigt demnächst fällige Wartungen
+- [x] SMTP-Test-E-Mail ist fuer Wartungserinnerungen pruefbar, ohne Reminder-Logs zu schreiben
 
 ## Timeline
 
@@ -119,6 +121,14 @@ Codex darf das MVP nur als fertig bezeichnen, wenn diese Kriterien erfüllt und 
 - [x] Wartung erledigen ist auf Smartphone bedienbar
 - [x] keine zentrale Funktion hängt an breiten Tabellen
 
+## Darstellung
+
+- [x] Benutzer kann Light/Dark-Theme unter Einstellungen speichern
+- [x] gespeichertes Theme bleibt nach Logout/Login erhalten
+- [x] Login-Seite folgt vor Anmeldung dem Systemtheme
+- [x] zentrale Seiten sind in Light und Dark kontrastreich lesbar
+- [x] QR- und Druckansichten bleiben hell und scanbar
+
 ## Tests / Prüfungen
 
 - [x] `php -l` wurde über PHP-Dateien ausgeführt
@@ -128,6 +138,7 @@ Codex darf das MVP nur als fertig bezeichnen, wenn diese Kriterien erfüllt und 
 - [x] Upload manuell getestet
 - [x] Wartung manuell getestet
 - [x] Druckakten und ZIP-Export manuell getestet
+- [x] Theme-Umschaltung und Kontrast-Smoke getestet
 - [x] bekannte Fehler in `PROJECT_STATUS.md` dokumentiert
 
 ## Abschlussregel

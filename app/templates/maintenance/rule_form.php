@@ -54,7 +54,7 @@ $rule = $rule ?? null;
             </label>
         </div>
 
-        <button class="primary-button" type="submit"><?= $e($submitLabel) ?></button>
+        <button class="success-button" type="submit"><?= $e($submitLabel) ?></button>
         <a class="secondary-link" href="/assets/show?id=<?= (int) $asset['id'] ?>">Abbrechen</a>
     </form>
 </section>

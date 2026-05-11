@@ -1,5 +1,22 @@
 # OpenHausakte Release Notes
 
+## Nach `v0.1.0-pl1-rc1` - Release-Nachtrag fuer aktuellen Arbeitsstand
+
+Stand: 2026-05-10
+
+Hinweis: Der Git-Tag `v0.1.0-pl1-rc1` zeigt auf den vorbereiteten Produktiv-Pilot-Release-Kandidaten. Die folgenden Nachzuege liegen im aktuellen Arbeitsstand danach und muessen vor Auslieferung als neuer Commit/Tag festgehalten werden.
+
+- Einstellungen-Seite erweitert: `/settings` buendelt Passwortaenderung und Light-/Dark-Theme-Auswahl pro Benutzer; `/account/password` bleibt kompatibel.
+- Neue Migration `014_add_user_theme_preference.sql` ergaenzt `users.theme_preference` mit Default `light`.
+- Layout setzt serverseitig `data-theme` und passende `theme-color`-Metadaten; vor Login folgt die Login-Seite dem Systemtheme.
+- CSS-Farbwerte wurden auf kontrastreiche Light-/Dark-Tokens fuer Layout, Navigation, Formulare, Buttons, Hinweise, Status und Tabellen umgestellt.
+- Druckakten und QR-Druckseiten erzwingen auch im Dark-Mode-Sitzungskontext eine helle, scanbare Bildschirm- und Druckdarstellung.
+- Echte Wartungsuebersicht `/maintenance` ergaenzt und in der Hauptnavigation verlinkt.
+- Serverseitige Wartungs-E-Mail-Erinnerungsbasis ergaenzt: Benutzerpraeferenz, SMTP-Konfiguration ueber `MAIL_*`, dedupliziertes `notification_log` und CLI `app/bin/send-maintenance-reminders.php`.
+- SMTP-Testmoeglichkeiten ergaenzt: Admin-Test-Mail unter `/settings` sowie CLI `app/bin/send-test-email.php --to=...`; Test-Mails schreiben keine Reminder-Logs und nutzen einen kurzen SMTP-Timeout.
+- Forced-Password-Flow gehaertet: Beim erzwungenen Passwortwechsel werden irrefuehrende Hauptnavigation und Dashboard-Zuruecklink ausgeblendet, Logout bleibt sichtbar.
+- UI-/Workflow-/Code-Review fuer den Theme-Nachzug wurde nachgezogen; die gefundenen Punkte wurden behoben.
+
 ## 0.1.0-pl1-rc1 Produktiv-Pilot Release-Kandidat
 
 Stand: 2026-05-10

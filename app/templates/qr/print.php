@@ -12,7 +12,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
         <p class="lead"><?= $e($label) ?></p>
         <p class="qr-link-text"><?= $e($relativeLink) ?></p>
         <div class="inline-actions qr-print-actions">
-            <button class="primary-button" type="button" onclick="window.print()">Drucken</button>
+            <button class="print-button" type="button" onclick="window.print()">Drucken</button>
             <a class="secondary-button" href="<?= $e($backLink) ?>">Zurueck</a>
         </div>
     </div>

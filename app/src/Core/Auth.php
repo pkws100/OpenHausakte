@@ -15,7 +15,11 @@ final class Auth
         }
 
         $statement = Database::connection()->prepare(
-            'SELECT id, email, display_name, role, must_change_password FROM users WHERE id = :id AND is_active = 1 LIMIT 1'
+            'SELECT id, email, display_name, role, must_change_password, theme_preference,
+                maintenance_email_enabled, maintenance_email_days_before
+            FROM users
+            WHERE id = :id AND is_active = 1
+            LIMIT 1'
         );
         $statement->execute(['id' => $_SESSION['user_id']]);
         $user = $statement->fetch(PDO::FETCH_ASSOC);
@@ -88,12 +92,12 @@ final class Auth
 
         if ($user === null) {
             self::rememberIntendedUrl();
-            header('Location: /login');
+            header('Location: /login', true, self::redirectStatusCode());
             exit;
         }
 
         if ((int) ($user['must_change_password'] ?? 0) === 1 && !self::isPasswordChangePath()) {
-            header('Location: /account/password');
+            header('Location: /account/password', true, self::redirectStatusCode());
             exit;
         }
 
@@ -134,6 +138,11 @@ final class Auth
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
         return $path === '/account/password';
+    }
+
+    private static function redirectStatusCode(): int
+    {
+        return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? 303 : 302;
     }
 
     private static function isSafeRelativeUrl(string $url): bool

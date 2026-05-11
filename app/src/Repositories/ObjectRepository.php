@@ -9,12 +9,13 @@ use PDO;
 
 final class ObjectRepository
 {
-    public function allForUser(array $user): array
+    public function allForUser(array $user, string $sort = 'updated'): array
     {
         $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
+        $roomCountSql = '(SELECT COUNT(*) FROM rooms r WHERE r.object_id = o.id AND r.is_active = 1)';
         $sql = 'SELECT o.*,
                 ' . $selectPermission . ',
-                (SELECT COUNT(*) FROM rooms r WHERE r.object_id = o.id AND r.is_active = 1) AS room_count
+                ' . $roomCountSql . ' AS room_count
             FROM objects o';
         $params = [];
 
@@ -25,7 +26,13 @@ final class ObjectRepository
 
         $sql .= ' WHERE o.is_active = 1';
 
-        $sql .= ' ORDER BY o.updated_at DESC, o.name ASC';
+        $orderBy = match ($sort) {
+            'name' => 'o.name ASC, o.updated_at DESC',
+            'rooms' => 'room_count DESC, o.name ASC',
+            default => 'o.updated_at DESC, o.name ASC',
+        };
+
+        $sql .= ' ORDER BY ' . $orderBy;
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);

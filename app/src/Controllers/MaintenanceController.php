@@ -29,6 +29,19 @@ final class MaintenanceController extends Controller
     ) {
     }
 
+    public function index(): void
+    {
+        $user = Auth::requireLogin();
+        $today = date('Y-m-d');
+        $upcomingUntil = date('Y-m-d', strtotime('+30 days'));
+
+        $this->render('maintenance/index', [
+            'title' => 'Wartung',
+            'dueMaintenance' => $this->withCompletionPermission($this->maintenance->dueForUser($user, $today), $user),
+            'upcomingMaintenance' => $this->withCompletionPermission($this->maintenance->upcomingForUser($user, $today, $upcomingUntil), $user),
+        ]);
+    }
+
     public function createForm(): void
     {
         $user = Auth::requireLogin();
@@ -260,6 +273,17 @@ final class MaintenanceController extends Controller
     private function assetFromQuery(array $user): ?array
     {
         return $this->assets->findForUser($this->positiveInt($_GET['asset_id'] ?? null), $user);
+    }
+
+    private function withCompletionPermission(array $rules, array $user): array
+    {
+        return array_map(
+            static fn (array $rule): array => [
+                ...$rule,
+                'can_complete' => Authorization::canWriteObject($rule, $user),
+            ],
+            $rules
+        );
     }
 
     private function ruleFromQuery(array $user): ?array

@@ -6,10 +6,11 @@ Ziel ist ein kontrollierter Pilot mit 1 bis 2 echten Objekten. Es ist kein oeffe
 
 ## 1. Release-Stand
 
-- [ ] Auslieferungsstand auf Tag `v0.1.0-pl1-rc1` setzen.
+- [ ] Auslieferungsstand auf einen dokumentierten Commit/Tag setzen.
+- [ ] Wenn Theme-/Wartungsuebersicht-Nachzuege nach `v0.1.0-pl1-rc1` ausgeliefert werden, neuen Commit/Tag fuer diesen Stand setzen.
 - [ ] Keine neuen Features vor dem Zielsystem-Smoke aufnehmen.
-- [ ] `APP_VERSION=0.1.0-pl1-rc1` setzen.
-- [ ] `APP_BUILD=v0.1.0-pl1-rc1` oder Zielhost-Buildkennung setzen.
+- [ ] `APP_VERSION` auf die freigegebene Release-Version setzen, z. B. `0.1.0-pl1-rc1` oder eine Nachfolgeversion.
+- [ ] `APP_BUILD` auf den tatsaechlichen Git-Tag, Commit oder die Zielhost-Buildkennung setzen.
 - [ ] `.env` nicht committen und separat sicher verwahren.
 
 ## 2. Zielsystem
@@ -38,13 +39,22 @@ Auf dem Zielhost aus `.env.example` erstellen:
 APP_ENV=prod
 APP_DEBUG=false
 APP_URL=https://hausakte.example.de
-APP_VERSION=0.1.0-pl1-rc1
-APP_BUILD=v0.1.0-pl1-rc1
+APP_VERSION=<release_version>
+APP_BUILD=<release_tag_oder_commit>
 SESSION_COOKIE_SECURE=true
 DB_PASSWORD=<starkes_passwort>
 DB_ROOT_PASSWORD=<starkes_root_passwort>
 ADMIN_PASSWORD=<starkes_startpasswort>
 UPLOAD_MAX_MB=20
+MAIL_ENABLED=false
+MAIL_HOST=<smtp_host_optional>
+MAIL_PORT=587
+MAIL_USERNAME=<smtp_benutzer_optional>
+MAIL_PASSWORD=<smtp_passwort_optional>
+MAIL_FROM=openhausakte@example.de
+MAIL_FROM_NAME=OpenHausakte
+MAIL_ENCRYPTION=tls
+MAIL_TIMEOUT_SECONDS=10
 ```
 
 Vor Echtdaten pruefen:
@@ -52,6 +62,8 @@ Vor Echtdaten pruefen:
 - [ ] `APP_URL` zeigt exakt auf die HTTPS-Adresse.
 - [ ] `SESSION_COOKIE_SECURE=true` ist gesetzt.
 - [ ] alle Standardpasswoerter wurden ersetzt.
+- [ ] SMTP-Werte sind gesetzt, falls Wartungserinnerungen im Pilot genutzt werden.
+- [ ] Fuer den SMTP-Test `MAIL_ENABLED=true` setzen; bei Fehlern wieder auf `false` setzen, bei Erfolg aktiviert lassen.
 - [ ] `.env` ist nicht Bestandteil von Git oder App-Backups.
 - [ ] Betreiber weiss, wo `.env` sicher abgelegt ist.
 
@@ -71,21 +83,30 @@ Danach im Browser:
 - [ ] `/login` ueber HTTPS oeffnen.
 - [ ] Admin anmelden.
 - [ ] Startpasswort sofort aendern.
+- [ ] Unter `/settings` Dark Theme setzen, Logout/Login pruefen, danach wieder auf Hell oder gewuenschtes Pilot-Theme setzen.
+- [ ] Falls SMTP genutzt wird: per CLI `docker compose exec -T app php app/bin/send-test-email.php --to=<empfaenger>` oder als Admin unter `/settings` eine Test-E-Mail senden und Zustellung pruefen.
 - [ ] Testobjekt anlegen.
 - [ ] Raum mit Foto anlegen.
 - [ ] Geraet mit Hauptfoto und Typenschildfoto anlegen.
 - [ ] Raumdokument hochladen.
 - [ ] Geraetedokument hochladen.
 - [ ] Wartungsregel anlegen und erledigen.
+- [ ] `/maintenance` pruefen.
+- [ ] Wartungserinnerungen per `docker compose exec -T app php app/bin/send-maintenance-reminders.php --dry-run` pruefen.
 - [ ] Timeline-Eintraege pruefen.
 - [ ] QR-Link pruefen.
 - [ ] Objektakte drucken und Objekt-ZIP exportieren.
+- [ ] Druckakten und QR-Druckseiten bei gespeichertem Dark Theme auf helle, scanbare Darstellung pruefen.
 
 ## 5. Sicherheits-Smoke
 
 - [ ] `/dashboard` ohne Login leitet nach `/login`.
+- [ ] `/settings` ohne Login leitet nach `/login`.
 - [ ] Dokumente und Fotos sind nicht direkt aus `app/storage` erreichbar.
 - [ ] POST ohne CSRF liefert `403`.
+- [ ] POST auf `/settings/theme` ohne CSRF liefert `403`.
+- [ ] POST auf `/settings/notifications/test` ohne CSRF liefert `403`.
+- [ ] SMTP-Test-E-Mail schreibt keine neuen `notification_log`-Eintraege.
 - [ ] `/manifest.json`, `/service-worker.js` und `/offline.html` liefern `200`.
 - [ ] Login-Cookie ist im Browser als `Secure` sichtbar.
 - [ ] MariaDB-Port ist von extern nicht erreichbar.
@@ -120,6 +141,7 @@ Auf echtem Zielsystem mit HTTPS testen:
 - [ ] Kamera-/Dateiupload fuer Geraete-Hauptfoto funktioniert.
 - [ ] Kamera-/Dateiupload fuer Typenschildfoto funktioniert.
 - [ ] Raum- und Geraetedokument-Upload funktioniert.
+- [ ] Light-/Dark-Theme ist auf Smartphone gut lesbar; keine dunkle Schrift auf dunklem Grund und keine helle Schrift auf hellem Grund.
 - [ ] Offline-Start zeigt Offline-Hinweis oder gecachte Shell, aber keine falsche Offline-Erfassung.
 
 ## 8. Pilot-Freigabe
@@ -137,6 +159,7 @@ Nach 1 bis 2 Wochen Pilotbetrieb sammeln:
 - Uploads und Kamera-Nutzung
 - QR-Code-Nutzung im Feld
 - Wartungsworkflow
+- Light-/Dark-Theme im Tages- und Energiesparbetrieb
 - mobile Bedienbarkeit
 - Export/Backup-Prozess
 - fehlende Pflichtfelder oder irrefuehrende UI-Stellen

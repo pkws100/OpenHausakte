@@ -46,13 +46,14 @@ $object = $object ?? null;
         </label>
         <label>
             <span>Thumbnail optional</span>
-            <input type="file" name="thumbnail" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            <input type="file" name="thumbnail" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif">
         </label>
+        <p class="meta-line">Fotos bis 20 MB werden automatisch ausgerichtet, verkleinert und als JPG gespeichert.</p>
         <?php if ($object !== null && !empty($object['thumbnail_storage_path'])): ?>
             <p class="meta-line">Aktuelles Thumbnail ist in der Objektliste sichtbar. Ein neuer Upload ersetzt es.</p>
         <?php endif; ?>
 
-        <button class="primary-button" type="submit"><?= $e($submitLabel) ?></button>
+        <button class="success-button" type="submit"><?= $e($submitLabel) ?></button>
         <a class="secondary-link" href="<?= $object === null ? '/objects' : '/objects/show?id=' . (int) $object['id'] ?>">Abbrechen</a>
     </form>
 </section>

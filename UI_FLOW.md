@@ -25,6 +25,19 @@ Untere oder obere Hauptnavigation:
 - Suche
 - Einstellungen
 
+## Einstellungen
+
+Die Einstellungen enthalten im MVP:
+
+- Theme-Auswahl Hell/Dunkel pro Benutzer
+- Wartungs-E-Mail-Erinnerungen aktivieren/deaktivieren
+- Vorlaufzeit fuer Wartungserinnerungen in Tagen
+- Admin-Test-E-Mail an eigene Benutzeradresse senden
+- Passwort aendern
+
+Vor dem Login folgt die Login-Seite dem Systemtheme des Browsers. Nach dem Login gilt die gespeicherte Benutzerpraeferenz.
+Die E-Mail-Adresse fuer Erinnerungen wird durch Admins in der Benutzerverwaltung gepflegt. Der SMTP-Test ist eine Admin-Funktion und prueft nur die eigene Admin-Adresse.
+
 ## Dashboard
 
 Mobile Karten:
@@ -74,10 +87,14 @@ Zeigt:
 - Objektname
 - Foto
 - Adresse optional
-- Räume als Karten
+- Räume als Karten mit Raumfoto oder Platzhalter und sichtbarer Geräteanzahl-Badge
 - Button „Raum hinzufügen“
 - Button „Gerät suchen“
 - Button „Export vorbereiten“ optional später
+
+## Objektliste
+
+Zeigt Objekte als ruhige Kartenliste mit Thumbnail, Name, Adresse und Raumanzahl. Die Liste kann nach Aktualitaet, Name oder Raumanzahl sortiert werden. Kartenaktionen wie Details, Bearbeiten und Archivieren sind pro Objekt eingeklappt und werden erst beim Oeffnen der Karte sichtbar.
 
 ## Raum-Detailseite
 
@@ -86,7 +103,7 @@ Zeigt:
 - Raumname
 - Raumfoto
 - QR-Code
-- Geräte als Karten
+- Geräte als Karten mit Hauptfoto oder Platzhalter
 - Dokumente zum Raum
 - Button „Gerät hinzufügen“
 - Button „Dokument hochladen“

@@ -20,13 +20,15 @@
 - ZIP-Export fuer einzelne Objektakte inklusive Dokumenten
 - Docker-Installation
 - installierbares PWA-Minimum ohne Offline-Datensynchronisierung
+- Light-/Dark-Theme pro Benutzer
+- serverseitige E-Mail-Erinnerungsbasis fuer faellige Wartungen ohne Web-Push
 
 ### Soll nach MVP 0.1
 
 - serverseitiger PDF-Export fuer Geraet/Raum
 - ZIP-Export für Objekt/Gerät
 - Wartungskalender
-- E-Mail-Erinnerungen
+- Ausbau der E-Mail-Erinnerungen, z. B. Vorlagen oder Kalenderlogik
 - bessere Rechteverwaltung
 - Import/Export CSV
 - Datensicherung über UI
@@ -132,12 +134,14 @@ Erlaubte Dateitypen im MVP:
 - JPG/JPEG
 - PNG
 - WEBP
+- AVIF als Eingabeformat; Speicherung bleibt normalisiertes JPEG
 - TXT optional
 
 ### 6. Wartungen
 
 Funktionen:
 
+- Wartungsuebersicht fuer faellige und kommende Regeln anzeigen
 - Wartungsregel anlegen
 - Intervall definieren
 - nächste Fälligkeit berechnen
@@ -212,6 +216,16 @@ Ein echter serverseitiger PDF-Export bleibt ein optionaler spaeterer Ausbaupunkt
 ### 11. PWA-Minimum
 
 Das MVP enthaelt ein verlinktes Web-App-Manifest, PNG-Icons, Apple-Touch-Icon, Theme-Farbe, Service-Worker-Registrierung und eine Offline-Hinweisseite. Der Service Worker cached nur die App-Shell und statische Dateien. Echte Offline-Erfassung, Upload-Queue oder spaetere Synchronisierung sind bewusst nicht Teil von Version 0.1.
+
+### 12. Einstellungen und Theme
+
+Angemeldete Benutzer koennen unter `Einstellungen` zwischen heller und dunkler Oberflaeche waehlen. Die Praeferenz wird pro Benutzer gespeichert und serverseitig ueber `data-theme` auf alle Seiten angewendet. Vor Login folgt die Login-Seite dem Systemtheme des Browsers.
+
+### 13. Wartungserinnerungen per E-Mail
+
+Angemeldete Benutzer koennen unter `Einstellungen` E-Mail-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und eine Vorlaufzeit in Tagen setzen. Admins koennen dort zusaetzlich eine SMTP-Test-E-Mail an die eigene Benutzeradresse senden. Die serverseitige CLI `app/bin/send-maintenance-reminders.php` sammelt berechtigungsbewusst Kandidaten, versendet pro Benutzer eine gebuendelte Plain-Text-Mail ueber SMTP und protokolliert erfolgreiche Einzel-Erinnerungen dedupliziert in `notification_log`. Fuer Betreiber-Smokes steht zusaetzlich `app/bin/send-test-email.php --to=...` zur Verfuegung.
+
+Nicht enthalten sind Web-Push, PWA-Aenderungen, Service-Worker-Anpassungen, projektinterne Cronjobs und externe Cloud-Dienste.
 
 ## Bedienprinzip
 

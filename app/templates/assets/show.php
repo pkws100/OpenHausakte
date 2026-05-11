@@ -14,9 +14,9 @@ $display = static fn (?string $value): string => $value === null || $value === '
         </div>
         <div class="action-row compact-actions">
             <?php if ($canWrite): ?>
-                <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
+                <a class="edit-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
             <?php endif; ?>
-            <a class="secondary-button" href="/assets/print?id=<?= (int) $asset['id'] ?>">Geraeteakte drucken</a>
+            <a class="print-button" href="/assets/print?id=<?= (int) $asset['id'] ?>">Geraeteakte drucken</a>
             <?php if ($canWrite): ?>
                 <a class="primary-button" href="/assets/new?room_id=<?= (int) $asset['room_id'] ?>">Weiteres Geraet</a>
             <?php endif; ?>
@@ -29,16 +29,16 @@ $display = static fn (?string $value): string => $value === null || $value === '
         </div>
         <div class="inline-actions">
             <?php if ($canWrite && $maintenanceRules !== []): ?>
-                <a class="primary-button" href="/maintenance-rules/complete?id=<?= (int) $maintenanceRules[0]['id'] ?>">Wartung erledigen</a>
+                <a class="warning-button" href="/maintenance-rules/complete?id=<?= (int) $maintenanceRules[0]['id'] ?>">Wartung erledigen</a>
             <?php elseif ($canWrite): ?>
                 <a class="primary-button" href="/maintenance-rules/new?asset_id=<?= (int) $asset['id'] ?>">Wartungsregel anlegen</a>
             <?php endif; ?>
             <?php if ($canWrite): ?>
                 <a class="secondary-button" href="/asset-events/new?asset_id=<?= (int) $asset['id'] ?>">Ereignis erfassen</a>
                 <a class="secondary-button" href="/documents/new?asset_id=<?= (int) $asset['id'] ?>">Dokument hochladen</a>
-                <a class="secondary-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
+                <a class="edit-button" href="/assets/edit?id=<?= (int) $asset['id'] ?>">Bearbeiten</a>
             <?php endif; ?>
-            <a class="secondary-button" href="/assets/print?id=<?= (int) $asset['id'] ?>">Geraeteakte drucken</a>
+            <a class="print-button" href="/assets/print?id=<?= (int) $asset['id'] ?>">Geraeteakte drucken</a>
         </div>
     </div>
 
@@ -103,7 +103,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
     <div class="content-block qr-section">
         <div class="section-heading">
             <h2>Geraete-QR-Code</h2>
-            <a class="secondary-button" href="<?= $e($assetQr['printLink']) ?>">QR-Code drucken</a>
+            <a class="qr-button" href="<?= $e($assetQr['printLink']) ?>">QR-Code drucken</a>
         </div>
         <div class="qr-panel">
             <div class="qr-code-frame" aria-label="QR-Code fuer dieses Geraet">
@@ -148,7 +148,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
                     <?php
                     $originalFilename = (string) $document['original_filename'];
                     $originalExtension = strtolower(pathinfo($originalFilename, PATHINFO_EXTENSION));
-                    $isOptimizedImage = ($document['mime_type'] ?? '') === 'image/jpeg' && in_array($originalExtension, ['jpg', 'jpeg', 'png', 'webp'], true);
+                    $isOptimizedImage = ($document['mime_type'] ?? '') === 'image/jpeg' && in_array($originalExtension, ['jpg', 'jpeg', 'png', 'webp', 'avif'], true);
                     $displayFilename = $isOptimizedImage
                         ? ((pathinfo($originalFilename, PATHINFO_FILENAME) ?: 'bild') . '.jpg')
                         : $originalFilename;
@@ -168,7 +168,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
                             <?php endif; ?>
                         </div>
                         <div class="inline-actions">
-                            <a class="secondary-button" href="/documents/download?id=<?= (int) $document['id'] ?>">Anzeigen</a>
+                            <a class="download-button" href="/documents/download?id=<?= (int) $document['id'] ?>">Anzeigen</a>
                             <?php if ($canWrite): ?>
                                 <form method="post" action="/documents/delete">
                                     <?= Csrf::field() ?>
@@ -213,8 +213,8 @@ $display = static fn (?string $value): string => $value === null || $value === '
                         </div>
                         <div class="inline-actions">
                             <?php if ($canWrite): ?>
-                                <a class="primary-button" href="/maintenance-rules/complete?id=<?= (int) $rule['id'] ?>">Als erledigt markieren</a>
-                                <a class="secondary-button" href="/maintenance-rules/edit?id=<?= (int) $rule['id'] ?>">Bearbeiten</a>
+                                <a class="warning-button" href="/maintenance-rules/complete?id=<?= (int) $rule['id'] ?>">Als erledigt markieren</a>
+                                <a class="edit-button" href="/maintenance-rules/edit?id=<?= (int) $rule['id'] ?>">Bearbeiten</a>
                                 <form method="post" action="/maintenance-rules/delete">
                                     <?= Csrf::field() ?>
                                     <input type="hidden" name="id" value="<?= (int) $rule['id'] ?>">
@@ -288,7 +288,7 @@ $display = static fn (?string $value): string => $value === null || $value === '
                         </div>
                         <div class="inline-actions">
                             <?php if ($canWrite): ?>
-                                <a class="secondary-button" href="/asset-events/edit?id=<?= (int) $event['id'] ?>">Bearbeiten</a>
+                                <a class="edit-button" href="/asset-events/edit?id=<?= (int) $event['id'] ?>">Bearbeiten</a>
                                 <form method="post" action="/asset-events/delete">
                                     <?= Csrf::field() ?>
                                     <input type="hidden" name="id" value="<?= (int) $event['id'] ?>">

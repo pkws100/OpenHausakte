@@ -84,11 +84,11 @@ $asset = $asset ?? null;
         <div class="form-grid">
             <label>
                 <span>Hauptfoto optional</span>
-                <input type="file" name="main_photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                <input type="file" name="main_photo" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif">
             </label>
             <label>
                 <span>Typenschildfoto optional</span>
-                <input type="file" name="nameplate_photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                <input type="file" name="nameplate_photo" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif">
             </label>
         </div>
         <p class="meta-line">Fotos bis 20 MB werden automatisch ausgerichtet, verkleinert und als JPG gespeichert.</p>
@@ -117,7 +117,7 @@ $asset = $asset ?? null;
             <textarea name="notes" rows="5"><?= $e($asset['notes'] ?? '') ?></textarea>
         </label>
 
-        <button class="primary-button" type="submit"><?= $e($submitLabel) ?></button>
+        <button class="success-button" type="submit"><?= $e($submitLabel) ?></button>
         <a class="secondary-link" href="<?= $asset === null ? '/assets?room_id=' . (int) $room['id'] : '/assets/show?id=' . (int) $asset['id'] ?>">Abbrechen</a>
     </form>
 </section>

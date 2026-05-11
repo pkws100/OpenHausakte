@@ -36,11 +36,11 @@ $backUrl = $targetType === 'room' ? '/assets?room_id=' . (int) $target['id'] : '
         </label>
         <label>
             <span>Datei</span>
-            <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+            <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp,.avif,application/pdf,image/jpeg,image/png,image/webp,image/avif" required>
         </label>
         <p class="meta-line">PDF bis 10 MB. Fotos bis 20 MB werden automatisch ausgerichtet, verkleinert und als JPG gespeichert.</p>
 
-        <button class="primary-button" type="submit">Dokument hochladen</button>
+        <button class="success-button" type="submit">Dokument hochladen</button>
         <a class="secondary-link" href="<?= $e($backUrl) ?>">Abbrechen</a>
     </form>
 </section>

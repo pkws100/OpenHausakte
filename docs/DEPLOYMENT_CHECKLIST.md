@@ -21,6 +21,15 @@ cp .env.example .env
   - `APP_DEBUG=false`
   - `SESSION_COOKIE_SECURE=true` bei HTTPS
 - [ ] `APP_VERSION` und `APP_BUILD` fuer das Deployment setzen oder bewusst beim Default belassen.
+- [ ] Optional fuer Wartungserinnerungen SMTP-Werte setzen, `MAIL_ENABLED=true` aktivieren und danach testen:
+  - `MAIL_HOST`
+  - `MAIL_PORT`
+  - `MAIL_USERNAME`
+  - `MAIL_PASSWORD`
+  - `MAIL_FROM`
+  - `MAIL_FROM_NAME`
+  - `MAIL_ENCRYPTION`
+  - `MAIL_TIMEOUT_SECONDS`
 - [ ] Sicherstellen, dass `.env` nicht in Git eingecheckt wird.
 
 ## 2. Build und Start
@@ -67,6 +76,7 @@ docker compose exec -T app php app/bin/seed.php
 - [ ] App unter der oeffentlichen HTTPS-Adresse im Browser oeffnen.
 - [ ] Manifest pruefen: `/manifest.json` liefert App-Name, Start-URL und Icons.
 - [ ] Service Worker pruefen: `/service-worker.js` ist erreichbar und wird vom Browser registriert.
+- [ ] Loginseite in Browser-Systemtheme Hell und Dunkel pruefen.
 - [ ] iOS: In Safari "Zum Home-Bildschirm" testen und Start aus dem Homescreen pruefen.
 - [ ] Android: Chrome-Installation testen und Start aus dem Launcher pruefen.
 - [ ] Offline-Fallback testen: App-Shell zeigt bei fehlender Verbindung die Offline-Seite; schreibende Aktionen bleiben bewusst onlinepflichtig.
@@ -142,7 +152,18 @@ Smoke-Tests:
 - [ ] Loginseite ist erreichbar.
 - [ ] Login mit Admin- oder Testbenutzer funktioniert.
 - [ ] Dashboard ist nach Login erreichbar.
+- [ ] `/settings` ist erreichbar; Theme-Wechsel Hell/Dunkel wird gespeichert und bleibt nach Logout/Login erhalten.
+- [ ] SMTP-Test-E-Mail pruefen, wenn Wartungserinnerungen genutzt werden:
+
+```bash
+docker compose exec -T app php app/bin/send-test-email.php --to=admin@example.local
+```
+
+- [ ] Alternativ unter `/settings` den Button `Test-E-Mail senden` pruefen; die E-Mail muss im Postfach des eingeloggten Benutzers ankommen.
+- [ ] POST auf `/settings/notifications/test` ohne CSRF liefert `403`.
+- [ ] Vor/nach einer SMTP-Test-E-Mail bleibt die Anzahl in `notification_log` unveraendert.
 - [ ] Objektliste ist erreichbar.
+- [ ] `/maintenance` ist erreichbar und zeigt faellige bzw. demnaechst faellige Wartungen fuer zugreifbare Objekte.
 - [ ] QR-Link fuer Raum oder Geraet leitet auf die geschuetzte Zielseite.
 - [ ] Dokumentdownload funktioniert fuer ein vorhandenes Dokument.
 - [ ] Objekt-ZIP-Export funktioniert fuer ein vorhandenes aktives Objekt.
@@ -155,7 +176,9 @@ Smoke-Tests:
 /objects/export?id=...
 ```
 
+- [ ] Druckakten und QR-Druckseiten bleiben auch bei gespeichertem Dark Theme hell, lesbar und QR-scanbar.
 - [ ] POST ohne CSRF liefert `403`, z. B. gegen eine Archivierungsroute mit Testdaten.
+- [ ] POST auf `/settings/theme` ohne CSRF liefert `403`.
 - [ ] Keine sensiblen Dateien werden direkt aus `app/storage` oeffentlich ausgeliefert.
 
 ## 7. Release-Abschluss

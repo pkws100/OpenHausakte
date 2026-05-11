@@ -17,6 +17,7 @@ use OpenHausakte\Repositories\MaintenanceRepository;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
 use OpenHausakte\Services\ExportService;
+use OpenHausakte\Services\ObjectBundleService;
 use RuntimeException;
 use Throwable;
 
@@ -39,6 +40,7 @@ final class ObjectController extends Controller
         private readonly EventRepository $events = new EventRepository(),
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
         private readonly ExportService $exportService = new ExportService(),
+        private readonly ObjectBundleService $objectBundleService = new ObjectBundleService(),
         private readonly UploadManager $uploadManager = new UploadManager()
     ) {
     }
@@ -46,18 +48,26 @@ final class ObjectController extends Controller
     public function index(): void
     {
         $user = Auth::requireLogin();
+        $sort = $this->objectListSort($_GET['sort'] ?? null);
         $objects = array_map(
             static fn (array $object): array => $object + [
                 'can_write' => Authorization::canWriteObject($object, $user),
                 'can_archive' => Authorization::canArchiveObject($user),
             ],
-            $this->objects->allForUser($user)
+            $this->objects->allForUser($user, $sort)
         );
 
         $this->render('objects/index', [
             'title' => 'Objekte',
             'objects' => $objects,
+            'currentSort' => $sort,
+            'sortOptions' => [
+                'updated' => 'Aktualitaet',
+                'name' => 'Name',
+                'rooms' => 'Raeume',
+            ],
             'canCreateObject' => Authorization::canCreateObject($user),
+            'canImportObject' => Authorization::isAdmin($user),
         ]);
     }
 
@@ -168,6 +178,80 @@ final class ObjectController extends Controller
                 @unlink($path);
             }
         }
+    }
+
+    public function exportBundle(): void
+    {
+        $user = Auth::requireLogin();
+        $object = $this->objectFromQuery($user);
+
+        if ($object === null) {
+            $this->notFound();
+            return;
+        }
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+            header('Content-Type: application/zip');
+            header('X-Content-Type-Options: nosniff');
+            header(
+                'Content-Disposition: attachment; filename="' .
+                $this->downloadFilename('openhausakte-object-bundle-' . (int) $object['id'] . '.zip') .
+                '"'
+            );
+            return;
+        }
+
+        try {
+            $export = $this->objectBundleService->exportBundle(
+                $object,
+                $this->exportRooms((int) $object['id'])
+            );
+        } catch (RuntimeException) {
+            $this->serverError();
+            return;
+        }
+
+        $this->streamZipExport($export);
+    }
+
+    public function importForm(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Authorization::isAdmin($user)) {
+            $this->forbidden();
+            return;
+        }
+
+        $this->render('objects/import', [
+            'title' => 'Objekt importieren',
+        ]);
+    }
+
+    public function importBundle(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            $this->forbidden();
+            return;
+        }
+
+        if (!Authorization::isAdmin($user)) {
+            $this->forbidden();
+            return;
+        }
+
+        try {
+            $objectId = $this->objectBundleService->importBundle($_FILES['bundle'] ?? [], (int) $user['id']);
+        } catch (RuntimeException $exception) {
+            Session::flash('danger', $exception->getMessage());
+            $this->redirect('/objects/import');
+            return;
+        }
+
+        Session::flash('success', 'Objekt-Bundle wurde importiert. Bitte QR-Codes und Benutzerrechte pruefen.');
+        $this->redirect('/objects/show?id=' . $objectId);
     }
 
     public function createForm(): void
@@ -379,6 +463,13 @@ final class ObjectController extends Controller
         return $this->objects->findForUser($this->positiveInt($_GET['id'] ?? null), $user);
     }
 
+    private function objectListSort(mixed $value): string
+    {
+        $sort = is_string($value) ? $value : 'updated';
+
+        return in_array($sort, ['updated', 'name', 'rooms'], true) ? $sort : 'updated';
+    }
+
     private function exportRooms(int $objectId): array
     {
         $rooms = [];
@@ -458,6 +549,35 @@ final class ObjectController extends Controller
         $filename = trim($filename, '.-');
 
         return $filename === '' ? 'openhausakte-export.zip' : $filename;
+    }
+
+    private function streamZipExport(array $export): void
+    {
+        $path = (string) $export['path'];
+
+        if (!is_file($path)) {
+            $this->serverError();
+            return;
+        }
+
+        header('Content-Type: application/zip');
+        header('Content-Length: ' . (string) filesize($path));
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: attachment; filename="' . $this->downloadFilename((string) $export['filename']) . '"');
+
+        register_shutdown_function(static function () use ($path): void {
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        });
+
+        try {
+            readfile($path);
+        } finally {
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
     }
 
     private function serverError(): void

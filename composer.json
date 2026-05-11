@@ -12,7 +12,8 @@
     "ext-pdo": "*",
     "ext-pdo_mysql": "*",
     "ext-zip": "*",
-    "chillerlan/php-qrcode": "^6.0"
+    "chillerlan/php-qrcode": "^6.0",
+    "phpmailer/phpmailer": "^7.0"
   },
   "autoload": {
     "psr-4": {

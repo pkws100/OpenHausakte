@@ -26,6 +26,9 @@ Felder:
 - role
 - is_active
 - must_change_password
+- theme_preference
+- maintenance_email_enabled
+- maintenance_email_days_before
 - last_login_at
 - created_at
 - updated_at
@@ -39,6 +42,8 @@ Globale Rollen:
 
 `admin` darf alle aktiven Daten sehen und verwalten. Nicht-Admins erhalten Zugriff auf Objekte ueber `user_object_permissions`; ihre globale Rolle ist die maximale Berechtigung.
 Der Datenbank-Default fuer neue technische Inserts ist `editor`; App-Formulare validieren Rollen serverseitig gegen die erlaubte Liste.
+`theme_preference` speichert die Benutzerpraeferenz fuer die Oberflaeche. Erlaubt sind `light` und `dark`; bestehende Benutzer starten mit `light`.
+`maintenance_email_enabled` und `maintenance_email_days_before` speichern die persoenliche Wartungserinnerungs-Praeferenz. Bestehende Benutzer starten mit deaktivierten E-Mail-Erinnerungen und 7 Tagen Vorlauf.
 
 ### user_object_permissions
 
@@ -86,7 +91,9 @@ Felder:
 - created_at
 - updated_at
 
-Objekt-Thumbnails werden aus JPG/JPEG, PNG oder WEBP angenommen, serverseitig auf maximal 1600 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert. Bei JPEG-Eingaben wird die EXIF-Ausrichtung vor dem Speichern angewendet, damit Smartphone-Fotos im Thumbnail nicht verdreht erscheinen. Die gespeicherte JPEG-Datei muss unter 5 MB bleiben. Vor dem GD-Decoding werden Bilder auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt.
+Objekt-Thumbnails werden aus JPG/JPEG, PNG, WEBP oder AVIF angenommen, serverseitig auf maximal 1600 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert. AVIF ist nur ein Eingabeformat; Speicherung und Auslieferung bleiben JPEG. Bei JPEG-Eingaben wird die EXIF-Ausrichtung vor dem Speichern angewendet, damit Smartphone-Fotos im Thumbnail nicht verdreht erscheinen. Die gespeicherte JPEG-Datei muss unter 5 MB bleiben. Vor dem GD-Decoding werden Bilder auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt.
+
+Der importfaehige Objekt-Bundle-Import nutzt die bestehenden Tabellen. Beim Import werden neue IDs und neue QR-Tokens erzeugt; `owner_user_id`, Dokument-Uploads und erstellende Benutzerverweise werden auf den importierenden Admin gesetzt. Benutzer, Passwort-Hashes, Rollen und alte Objektberechtigungen werden nicht aus dem Bundle importiert. Wartungshistorien aus eigenen Bundles bleiben importierbar, auch wenn ein alter Historieneintrag nur noch auf eine nicht exportierte archivierte Wartungsregel verwies; der Regelbezug wird dann im Bundle geloest.
 
 ### rooms
 
@@ -104,7 +111,7 @@ Felder:
 - created_at
 - updated_at
 
-Raumfotos werden aus JPG/JPEG, PNG oder WEBP angenommen, serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert.
+Raumfotos werden aus JPG/JPEG, PNG, WEBP oder AVIF angenommen, serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert. AVIF ist nur ein Eingabeformat; Speicherung und Auslieferung bleiben JPEG.
 
 Beispiele:
 
@@ -187,7 +194,7 @@ Pflichtfelder im MVP:
 
 Alles andere optional.
 
-Geraete-Hauptfotos und Typenschildfotos werden aus JPG/JPEG, PNG oder WEBP angenommen, serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert. Die Auslieferung erfolgt nur ueber geschuetzte Routen.
+Geraete-Hauptfotos und Typenschildfotos werden aus JPG/JPEG, PNG, WEBP oder AVIF angenommen, serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei ausserhalb von `public` gespeichert. AVIF ist nur ein Eingabeformat; Speicherung und Auslieferung bleiben JPEG. Die Auslieferung erfolgt nur ueber geschuetzte Routen.
 
 ### documents
 
@@ -231,7 +238,7 @@ document_type:
 - certificate
 - other
 
-Neue Raum- und Geraete-Dokumente mit Bilddateien (JPG/JPEG, PNG, WEBP) werden serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei gespeichert. Bei JPEG-Eingaben wird die EXIF-Ausrichtung angewendet. PDFs bleiben unveraendert als PDF gespeichert. Die gespeicherte normalisierte Bilddatei muss unter 10 MB bleiben. Vor dem GD-Decoding werden Bilder auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt.
+Neue Raum- und Geraete-Dokumente mit Bilddateien (JPG/JPEG, PNG, WEBP, AVIF) werden serverseitig auf maximal 2400 px Kantenlaenge verkleinert und als normalisierte JPEG-Datei gespeichert. AVIF ist nur ein Eingabeformat; Speicherung und Auslieferung bleiben JPEG. Bei JPEG-Eingaben wird die EXIF-Ausrichtung angewendet. PDFs bleiben unveraendert als PDF gespeichert. Die gespeicherte normalisierte Bilddatei muss unter 10 MB bleiben. Vor dem GD-Decoding werden Bilder auf maximal 8000 px Breite/Hoehe und 36 Megapixel begrenzt.
 
 ### maintenance_rules
 
@@ -284,6 +291,27 @@ Felder:
 - updated_at
 
 Nach Erfassung einer Wartung muss `maintenance_rules.last_done_at` und `next_due_at` aktualisiert werden.
+
+### notification_log
+
+Protokoll fuer serverseitige Benachrichtigungen.
+
+Felder:
+
+- id
+- user_id
+- maintenance_rule_id
+- notification_type
+- due_date
+- sent_at
+- channel
+- status
+- error_message
+- dedupe_key
+- created_at
+- updated_at
+
+`channel` ist im aktuellen MVP `email`. `notification_type` unterscheidet `due` und `upcoming`. `dedupe_key` ist eindeutig und verhindert, dass dieselbe Wartungsregel fuer denselben Benutzer, dasselbe Faelligkeitsdatum und denselben Kanal mehrfach als erfolgreich versendet protokolliert wird. Fehlgeschlagene Versuche werden ohne Dedupe-Key gespeichert, damit ein spaeterer Versand erneut moeglich bleibt.
 
 ### asset_events
 
@@ -370,6 +398,8 @@ Mögliche Werte:
 - assets 1:n maintenance_rules
 - assets 1:n maintenance_events
 - assets 1:n asset_events
+- users 1:n notification_log
+- maintenance_rules 1:n notification_log
 - documents polymorph zu object/room/asset/maintenance_event/asset_event
 - assets n:m tags
 

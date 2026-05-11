@@ -24,6 +24,7 @@ $managedUser = $managedUser ?? null;
             <label>
                 <span>E-Mail</span>
                 <input type="email" name="email" value="<?= $e($managedUser['email'] ?? '') ?>" maxlength="190" required>
+                <small>Diese Adresse wird auch fuer Wartungserinnerungen genutzt, wenn der Benutzer sie unter Einstellungen aktiviert.</small>
             </label>
         </div>
 
@@ -85,7 +86,7 @@ $managedUser = $managedUser ?? null;
             <?php endif; ?>
         </div>
 
-        <button class="primary-button" type="submit"><?= $e($submitLabel) ?></button>
+        <button class="success-button" type="submit"><?= $e($submitLabel) ?></button>
         <a class="secondary-link" href="/users">Zur Benutzerliste</a>
     </form>
 </section>

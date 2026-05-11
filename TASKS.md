@@ -48,6 +48,7 @@ Status-Legende:
 - [x] geschützte Routen absichern
 - [x] Admin-Benutzer anlegen
 - [x] Passwortänderung für eingeloggten Benutzer implementieren
+- [x] Einstellungen mit Light-/Dark-Theme pro Benutzer implementieren
 - [x] Admin-Benutzerverwaltung implementieren
 - [x] globale Rollen `admin`, `manager`, `editor`, `readonly` implementieren
 - [x] Objektberechtigungen fuer Nicht-Admins implementieren
@@ -103,11 +104,14 @@ Status-Legende:
 - [x] QR-Code für Gerät erzeugen
 - [x] Geräte-Timeline anzeigen
 - [x] einfache Suche nach Gerät, Seriennummer, Inventarnummer, Hersteller, Modell
+- [x] Review-Finding zum normalen Geraetestatus `Archiviert` beheben
 
 ## Phase 7 – Dokumente
 
 - [x] Dokumente pro Gerät hochladen
 - [x] Bilddateien bei Geräte-Dokumenten automatisch verkleinern und als JPEG normalisieren
+- [x] AVIF als Bild-Upload-Eingabeformat mit JPEG-Normalisierung unterstuetzen
+- [x] AVIF-UI-/Workflow-/Code-Review nachziehen und Findings beheben
 - [x] Upload-Review-Findings fuer Bilddimensionen, Dateihygiene und mobile Dokumentanzeige beheben
 - [x] Dokumente pro Raum hochladen
 - [x] Dokumenttypen unterstützen
@@ -126,9 +130,14 @@ Status-Legende:
 - [x] nächste Fälligkeit berechnen
 - [x] Wartung als erledigt markieren
 - [x] Wartungsereignis mit Notiz speichern
+- [x] Wartungsuebersicht ueber Hauptnavigation anzeigen
 - [ ] optional Foto/Dokument zur Wartung hochladen
 - [x] fällige Wartungen im Dashboard anzeigen
 - [x] Wartungshistorie im Gerät anzeigen
+- [x] serverseitige E-Mail-Erinnerungsbasis fuer faellige Wartungen implementieren
+- [x] Benachrichtigungseinstellungen pro Benutzer unter Einstellungen ergaenzen
+- [x] dedupliziertes `notification_log` fuer Wartungserinnerungen ergaenzen
+- [x] SMTP-Test-E-Mail per Einstellungen und CLI ergaenzen
 
 ## Phase 9 – Timeline / Ereignisse
 
@@ -147,6 +156,8 @@ Status-Legende:
 - [x] druckbare Raumakte für einzelnen Raum implementieren
 - [x] druckbare Objektakte für einzelnes Objekt implementieren
 - [x] ZIP-Export für einzelne Objektakte implementieren
+- [x] importfaehigen Objekt-Bundle-Export implementieren
+- [x] Admin-Import fuer Objekt-Bundles implementieren
 - [x] Browser-„Als PDF speichern“ als MVP-PDF-Weg dokumentieren
 - [ ] serverseitigen PDF-Export für Geräte optional später implementieren
 - [ ] serverseitigen PDF-Export für Raum optional später vorbereiten
@@ -164,6 +175,14 @@ Status-Legende:
 - [x] Mobile-First-UI-/Usability-Review fuer zentrale MVP-Flows durchfuehren
 - [x] responsive Tabellen vermeiden oder mobil umbrechen
 - [x] Offline-Funktion nur vorbereiten, nicht erzwingen
+- [x] Light-/Dark-Theme mobil und desktop visuell pruefen
+- [x] aktive Hauptnavigation in Light und Dark sichtbar markieren
+- [x] Klick- und Ladezustand fuer Formular- und Link-Aktionen ergaenzen
+- [x] Formular-Ladezustand fuer native POST-/Multipart-Redirects haerten
+- [x] konsistentes Button- und Aktionssystem fuer Bearbeiten, Speichern, Wartung, Archivieren, Export, Download, Druck und QR umsetzen
+- [x] Raum- und Geraetekarten mit Foto-Thumbnails oder Platzhaltern ausstatten
+- [x] Objektliste sortierbar machen und Kartenaktionen einklappbar halten
+- [x] Geraeteanzahl-Badge auf Raumkarten anzeigen
 
 ## Phase 12 – Tests und Qualität
 
@@ -172,6 +191,7 @@ Status-Legende:
 - [x] Release- und Deployment-Checkliste ergaenzen
 - [x] Release-Notizen fuer MVP-Release-Kandidat ergaenzen
 - [x] Produktiv-Pilot-Runbook fuer echten Docker-Host ergaenzen
+- [x] Release-Dokumentation nach Theme-/Wartungsuebersicht-Nachzug aktualisieren
 - [x] Release-Kandidat `v0.1.0-pl1-rc1` lokal vorbereiten
 - [x] Restore-Archivpfade und Link-Eintraege vor Entpacken validieren
 - [x] Feldtest-Haertung vor Testserver-Deployment durchfuehren
@@ -185,6 +205,12 @@ Status-Legende:
 - [x] CRUD-Flows manuell testen
 - [x] Uploads manuell testen
 - [x] Wartungsberechnung testen
+- [x] Wartungs-E-Mail-Erinnerungen per Dry-Run, MAIL_ENABLED=false, CSRF und Dedupe-Smoke testen
+- [x] SMTP-Test-E-Mail Failure-Mode und CSRF-Smoke testen
 - [x] Druckakten und Objekt-ZIP-Export testen
+- [x] Theme-Speicherung, CSRF-Schutz und Kontrast-Smoke testen
+- [x] UI-/Workflow-/Code-Review fuer Theme-Nachzug nachziehen und Findings beheben
+- [x] aktive Navigation und Ladezustands-Smoke im Browser testen
+- [x] UI-/Workflow-/Code-Review fuer Objekt-Bundle-Transfer und Button-Konsolidierung nachziehen und Findings beheben
 - [x] README finalisieren
 - [x] `ACCEPTANCE_CRITERIA.md` Punkt für Punkt prüfen

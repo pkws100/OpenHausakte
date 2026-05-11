@@ -99,6 +99,8 @@ APP_ENV=dev
 APP_DEBUG=true
 APP_URL=http://localhost:8080
 APP_PORT=8080
+APP_VERSION=0.1.0-pl1-rc1
+APP_BUILD=release-candidate
 APP_TIMEZONE=Europe/Berlin
 SESSION_COOKIE_SECURE=false
 
@@ -113,6 +115,16 @@ ADMIN_EMAIL=admin@example.local
 ADMIN_PASSWORD=change_admin_password
 
 UPLOAD_MAX_MB=20
+
+MAIL_ENABLED=false
+MAIL_HOST=
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM=openhausakte@example.local
+MAIL_FROM_NAME=OpenHausakte
+MAIL_ENCRYPTION=tls
+MAIL_TIMEOUT_SECONDS=10
 ```
 
 ## Startbefehle
@@ -193,7 +205,7 @@ MVP muss lokal laufen. Für Produktivbetrieb hinter Reverse Proxy dokumentieren:
 - `APP_URL` korrekt auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
 - QR-Codes verwenden `APP_URL` als kanonische Zielbasis; nach Domainwechsel muessen gedruckte QR-Etiketten neu erzeugt werden
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen, damit interne Fallbacks keine falschen Hostnamen verwenden
-- Uploadlimit im Reverse Proxy beachten
+- Uploadlimit im Reverse Proxy auf mindestens 50 MB setzen. Die App erlaubt Fotos bis 20 MB je Datei; Geraeteformulare koennen Hauptfoto und Typenschildfoto gemeinsam senden.
 - Datenbank nicht exponieren
 
 ## Release- und Deployment-Checkliste

@@ -34,7 +34,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <textarea name="note" rows="5"></textarea>
         </label>
 
-        <button class="primary-button" type="submit">Wartung speichern</button>
+        <button class="success-button" type="submit">Wartung speichern</button>
         <a class="secondary-link" href="/assets/show?id=<?= (int) $asset['id'] ?>">Abbrechen</a>
     </form>
 </section>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'openhausakte-shell-v2';
+const CACHE_NAME = 'openhausakte-shell-v3';
 const APP_SHELL = [
     '/offline.html',
     '/assets/css/app.css',
@@ -55,7 +55,8 @@ self.addEventListener('fetch', (event) => {
                     caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
                     return response;
                 })
-                .catch(() => caches.match(request))
+                .catch(() => caches.match(request, { ignoreSearch: true })
+                    .then((response) => response || caches.match(url.pathname)))
         );
         return;
     }

@@ -13,7 +13,7 @@ $objectLink = '/objects/show?id=' . (int) $object['id'];
 ?>
 <section class="page-section page-section-wide asset-print-page" aria-labelledby="object-print-title">
     <div class="print-actions inline-actions">
-        <button class="primary-button" type="button" onclick="window.print()">Drucken</button>
+        <button class="print-button" type="button" onclick="window.print()">Drucken</button>
         <a class="secondary-button" href="<?= $e($objectLink) ?>">Zurueck zum Objekt</a>
     </div>
 

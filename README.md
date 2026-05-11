@@ -10,20 +10,24 @@ Der aktuelle MVP-Stand umfasst:
 
 - Login/Logout, Passwortaenderung, geschuetzte Routen und CSRF-Schutz
 - einfache Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen
+- Einstellungen mit Passwortaenderung, Light-/Dark-Theme und Wartungs-E-Mail-Erinnerungen pro Benutzer
 - Objekt-, Raum- und Geraeteverwaltung mit Archivierung
 - Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
 - Raumfotos, Geraete-Hauptfotos und Typenschildfotos mit geschuetzter Auslieferung und Bildnormalisierung
 - Raum- und Geraete-Dokumente mit sicherem Upload, Bildnormalisierung, Download und Archivierung
-- Geraete-Timeline, Wartungsregeln, Wartung-erledigen-Workflow und Dashboard-Faelligkeiten
+- Bild-Uploads aus JPG/JPEG, PNG, WEBP und AVIF; Bilder werden intern als JPEG normalisiert
+- Geraete-Timeline, Wartungsregeln, Wartung-erledigen-Workflow, Wartungsuebersicht und Dashboard-Faelligkeiten
+- serverseitige E-Mail-Benachrichtigungsbasis fuer faellige und bald faellige Wartungen per CLI-Script, ohne Web-Push
 - automatische Timeline-Ereignisse fuer Geraeteanlage, Geraeteaenderungen, Dokumentuploads und Wartungen
 - geschuetzte QR-Codes fuer Raeume und Geraete mit Druckansicht
 - einfache globale Suche fuer aktive Objekte, Raeume und Geraete
 - druckbare HTML-Akten fuer Geraete, Raeume und Objekte; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden
 - geschuetzter ZIP-Export fuer einzelne Objektakten
+- importfaehiger Objekt-Bundle-Export und Admin-Import fuer selektiven Objekttransfer zwischen Installationen
 - PWA-Minimum mit Manifest, Icons, Service Worker und Offline-Hinweisseite ohne Offline-Datensynchronisierung
 - manuelles Backup/Restore, isolierter Restore-Test und Deployment-Checkliste
 
-Noch nicht umgesetzt sind unter anderem ein optionaler serverseitiger PDF-Export, echte Offline-Erfassung mit spaeterer Synchronisierung, Push-Benachrichtigungen und externe Integrationen. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
+Noch nicht umgesetzt sind unter anderem ein optionaler serverseitiger PDF-Export, echte Offline-Erfassung mit spaeterer Synchronisierung, Web-Push-Benachrichtigungen und externe Integrationen. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Der separate Objekt-Bundle-Transfer ist fuer strukturierte Re-Imports gedacht und ersetzt nicht Backup/Restore. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
 
 ## Stack
 
@@ -85,11 +89,53 @@ DB_ROOT_PASSWORD=change_root_me
 ADMIN_EMAIL=admin@example.local
 ADMIN_PASSWORD=change_admin_password
 UPLOAD_MAX_MB=20
+MAIL_ENABLED=false
+MAIL_HOST=
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM=openhausakte@example.local
+MAIL_FROM_NAME=OpenHausakte
+MAIL_ENCRYPTION=tls
+MAIL_TIMEOUT_SECONDS=10
 ```
 
 `.env` darf nicht versioniert werden. Als Vorlage dient `.env.example`.
 `APP_VERSION` und `APP_BUILD` koennen pro Deployment gesetzt werden, damit lokale und VPS-Staende in der Fusszeile unterscheidbar sind.
 `APP_URL` ist die kanonische Adresse der Installation und wird fuer QR-Code-Ziele verwendet. Lokal passt z. B. `http://localhost:8080`; bei lokaler Entwicklung auf Port `8081` entsprechend `http://localhost:8081`.
+`MAIL_ENABLED=false` ist der sichere Standard. Zum SMTP-Test SMTP-Werte setzen, `MAIL_ENABLED=true` aktivieren und danach eine Test-E-Mail senden. Bei Fehlern kann `MAIL_ENABLED=false` wieder gesetzt werden.
+
+## Wartungserinnerungen per E-Mail
+
+Benutzer koennen unter `Einstellungen` E-Mail-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und die Vorlaufzeit in Tagen festlegen. Admins pflegen die E-Mail-Adresse in der Benutzerverwaltung. Nicht-Admins erhalten nur Erinnerungen fuer Objekte, die ihnen zugewiesen sind; deaktivierte Benutzer werden nicht benachrichtigt.
+
+Manueller Dry-Run ohne Versand und ohne Logeintraege:
+
+```bash
+docker compose exec -T app php app/bin/send-maintenance-reminders.php --dry-run
+```
+
+SMTP-Konfiguration und Zustellung per Test-E-Mail pruefen:
+
+```bash
+docker compose exec -T app php app/bin/send-test-email.php --to=admin@example.local
+```
+
+Alternativ kann ein eingeloggter Admin unter `Einstellungen` den Button `Test-E-Mail senden` nutzen. Die Test-Mail geht an die eigene Benutzer-E-Mail-Adresse und schreibt keine `notification_log`-Eintraege.
+
+Echter Lauf, sofern SMTP in `.env` aktiviert ist:
+
+```bash
+docker compose exec -T app php app/bin/send-maintenance-reminders.php
+```
+
+Weitere Optionen:
+
+```bash
+docker compose exec -T app php app/bin/send-maintenance-reminders.php --date=2026-05-10 --user-id=1 --limit=50
+```
+
+Der Betreiber kann diesen Befehl ausserhalb des Projekts per Host-Cron, systemd timer oder Docker-Scheduler taeglich ausfuehren lassen. OpenHausakte legt bewusst keinen Cronjob selbst an. Erfolgreiche Einzel-Erinnerungen werden in `notification_log` dedupliziert; Dry-Run und `MAIL_ENABLED=false` blockieren spaetere echte Sendungen nicht.
 
 ## Persistenz
 
@@ -97,6 +143,19 @@ Docker-Volumes speichern:
 
 - MariaDB-Daten
 - Uploads, Exporte, Cache und Logs unter `app/storage`
+
+## Objekttransfer
+
+Die Objektansicht bietet zwei getrennte Downloads:
+
+- `Archiv-ZIP exportieren` fuer eine menschlich lesbare Objektakte zur Archivierung oder Uebergabe
+- `Import-Bundle exportieren` fuer den strukturierten Re-Import in eine andere OpenHausakte-Installation
+
+Ein Admin kann ein Bundle unter `Objekte -> Objekt importieren` hochladen. Der Import legt ein neues Objekt mit neuen IDs und neuen QR-Codes an. Benutzer, Rollen, Passwortdaten und alte Objektberechtigungen werden nicht importiert; der importierende Admin erhaelt Zugriff und muss Benutzerrechte danach pruefen oder neu zuweisen.
+
+## UI-Aktionen
+
+OpenHausakte nutzt ein einheitliches Button-System: Hauptaktionen, Bearbeiten, Speichern/Erledigt, Wartung, Archivieren, Export/Download und Druck/QR sind visuell getrennt. Die Klassen sind ueber CSS-Variablen fuer Light-, Dark- und System-Theme gepflegt und behalten die bestehenden Ladezustaende beim Klick.
 
 ## Backup und Restore
 
@@ -156,7 +215,7 @@ Fuer einen oeffentlichen Betrieb:
 - `APP_ENV=prod`, `APP_DEBUG=false` und bei HTTPS `SESSION_COOKIE_SECURE=true` setzen
 - starke Secrets in `.env` verwenden
 - Datenbank nicht oeffentlich exponieren
-- Uploadlimit auch im Reverse Proxy beachten
+- Uploadlimit auch im Reverse Proxy auf mindestens 50 MB setzen, damit zwei erlaubte Foto-Uploads in einem Formular nicht vor der App abgebrochen werden
 - Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; QR-Codes verwenden trotzdem vorrangig `APP_URL`
 
 Eine kompakte Release- und Deployment-Checkliste liegt unter `docs/DEPLOYMENT_CHECKLIST.md`.

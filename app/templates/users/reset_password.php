@@ -26,7 +26,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
 
         <p class="meta-line">Nach dem Reset muss der Benutzer das Passwort beim naechsten Login aendern.</p>
 
-        <button class="primary-button" type="submit">Passwort speichern</button>
+        <button class="success-button" type="submit">Passwort speichern</button>
         <a class="secondary-link" href="/users/edit?id=<?= (int) $managedUser['id'] ?>">Abbrechen</a>
     </form>
 </section>

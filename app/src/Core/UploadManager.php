@@ -25,17 +25,19 @@ final class UploadManager
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
         'image/webp' => 'webp',
+        'image/avif' => 'avif',
     ];
 
-    private const ALLOWED_ORIGINAL_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp'];
+    private const ALLOWED_ORIGINAL_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'avif'];
 
     private const ALLOWED_IMAGE_MIME_EXTENSIONS = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
         'image/webp' => 'webp',
+        'image/avif' => 'avif',
     ];
 
-    private const ALLOWED_IMAGE_ORIGINAL_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+    private const ALLOWED_IMAGE_ORIGINAL_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
 
     public function storeAssetDocument(array $file, int $assetId): array
     {
@@ -56,6 +58,7 @@ final class UploadManager
         }
 
         $this->assertSafeImageDimensions((string) $metadata['tmp_path']);
+        $this->assertImageDecodable((string) $metadata['tmp_path'], (string) $metadata['mime_type']);
 
         return $this->storeNormalizedImage(
             $metadata,
@@ -86,6 +89,7 @@ final class UploadManager
         }
 
         $this->assertSafeImageDimensions((string) $metadata['tmp_path']);
+        $this->assertImageDecodable((string) $metadata['tmp_path'], (string) $metadata['mime_type']);
 
         return $this->storeNormalizedImage(
             $metadata,
@@ -108,6 +112,7 @@ final class UploadManager
         );
 
         $this->assertSafeImageDimensions((string) $metadata['tmp_path']);
+        $this->assertImageDecodable((string) $metadata['tmp_path'], (string) $metadata['mime_type']);
 
         return $metadata;
     }
@@ -156,15 +161,7 @@ final class UploadManager
         );
 
         $this->assertSafeImageDimensions((string) $metadata['tmp_path']);
-
-        $image = $this->createImage((string) $metadata['tmp_path'], (string) $metadata['mime_type']);
-        $sourceWidth = imagesx($image);
-        $sourceHeight = imagesy($image);
-        imagedestroy($image);
-
-        if ($sourceWidth < 1 || $sourceHeight < 1) {
-            throw new RuntimeException('Das Bild konnte nicht verarbeitet werden.');
-        }
+        $this->assertImageDecodable((string) $metadata['tmp_path'], (string) $metadata['mime_type']);
 
         return $metadata;
     }
@@ -323,6 +320,7 @@ final class UploadManager
             'image/jpeg' => @imagecreatefromjpeg($path),
             'image/png' => @imagecreatefrompng($path),
             'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+            'image/avif' => function_exists('imagecreatefromavif') ? @imagecreatefromavif($path) : false,
             default => false,
         };
 
@@ -350,6 +348,18 @@ final class UploadManager
 
         if ($width > self::IMAGE_MAX_WIDTH || $height > self::IMAGE_MAX_HEIGHT || ($width * $height) > self::IMAGE_MAX_PIXELS) {
             throw new RuntimeException('Das Bild ist zu gross. Bitte ein Bild mit maximal 36 Megapixeln hochladen.');
+        }
+    }
+
+    private function assertImageDecodable(string $path, string $mimeType): void
+    {
+        $image = $this->createImage($path, $mimeType);
+        $sourceWidth = imagesx($image);
+        $sourceHeight = imagesy($image);
+        imagedestroy($image);
+
+        if ($sourceWidth < 1 || $sourceHeight < 1) {
+            throw new RuntimeException('Das Bild konnte nicht verarbeitet werden.');
         }
     }
 

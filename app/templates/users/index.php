@@ -50,8 +50,8 @@ foreach ($users as $listedUser) {
                         </div>
                     </dl>
                     <div class="inline-actions">
-                        <a class="secondary-button" href="/users/edit?id=<?= (int) $managedUser['id'] ?>">Bearbeiten</a>
-                        <a class="secondary-button" href="/users/reset-password?id=<?= (int) $managedUser['id'] ?>">Passwort setzen</a>
+                        <a class="edit-button" href="/users/edit?id=<?= (int) $managedUser['id'] ?>">Bearbeiten</a>
+                        <a class="warning-button" href="/users/reset-password?id=<?= (int) $managedUser['id'] ?>">Passwort setzen</a>
                         <?php
                         $isLastActiveAdmin = ($managedUser['role'] ?? '') === 'admin'
                             && (int) $managedUser['is_active'] === 1

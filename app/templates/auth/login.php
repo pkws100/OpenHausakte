@@ -17,6 +17,11 @@ use OpenHausakte\Core\Csrf;
         </label>
         <button class="primary-button" type="submit">Anmelden</button>
     </form>
+    <div class="auth-install-action" data-pwa-install hidden>
+        <button class="secondary-button auth-install-button" type="button" data-pwa-install-button disabled aria-disabled="true">
+            App installieren
+        </button>
+    </div>
     <nav class="auth-legal-links" aria-label="Rechtliche Hinweise">
         <a href="/impressum">Impressum</a>
         <a href="/datenschutz">Datenschutz</a>

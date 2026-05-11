@@ -200,6 +200,7 @@ Status-Legende:
 - [x] Objekt-Detailseite mit direkter objektweiter Geraeteliste ergaenzen
 - [x] Browser-Push als optionalen PWA-Benachrichtigungskanal fuer Wartungen ergaenzen
 - [x] iOS-/iPadOS-Hinweis fuer Browser-Push-Aktivierung ueber Home-Screen-Web-App klar formulieren
+- [x] Login-Installbutton fuer Browser mit nativem PWA-Installprompt ergaenzen
 
 ## Phase 12 – Tests und Qualität
 

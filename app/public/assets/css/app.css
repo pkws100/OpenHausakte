@@ -153,6 +153,10 @@
     }
 }
 
+[hidden] {
+    display: none !important;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -405,6 +409,18 @@ p {
 .auth-legal-links {
     margin-top: 18px;
     font-size: 0.9rem;
+}
+
+.auth-install-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}
+
+.auth-install-button {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
 }
 
 .auth-legal-links a,

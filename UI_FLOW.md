@@ -235,5 +235,7 @@ MVP optional:
 - Start-URL
 - Display standalone
 - Service Worker fuer App-Shell und Offline-Hinweisseite
+- Login-Installbutton nur bei Browsern mit nativem `beforeinstallprompt`-Support
 
 Offline-Erfassung ist nicht MVP. Die App darf offline starten und einen Hinweis zeigen; Datenerfassung, Uploads und Synchronisierung bleiben onlinepflichtig.
+Auf Android/Chromium-Browsern kann die Login-Seite bei verfuegbarem Browser-Prompt einen dezenten Button `App installieren` anzeigen. In installierter PWA-Ansicht sowie in Browsern ohne programmatischen Install-Prompt bleibt der Button ausgeblendet; iOS/iPadOS nutzt weiterhin den manuellen Weg ueber das Teilen-Menue und "Zum Home-Bildschirm".

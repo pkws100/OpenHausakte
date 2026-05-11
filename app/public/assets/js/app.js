@@ -129,6 +129,93 @@ window.addEventListener('pageshow', () => {
     });
 });
 
+let deferredPwaInstallPrompt = null;
+
+const isPwaStandalone = () => (
+    window.matchMedia?.('(display-mode: standalone)').matches === true
+    || window.matchMedia?.('(display-mode: fullscreen)').matches === true
+    || window.matchMedia?.('(display-mode: minimal-ui)').matches === true
+    || window.navigator?.standalone === true
+);
+
+const initPwaInstallPrompt = () => {
+    const panel = document.querySelector('[data-pwa-install]');
+    const button = document.querySelector('[data-pwa-install-button]');
+
+    if (!(panel instanceof HTMLElement) || !(button instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    const hide = () => {
+        deferredPwaInstallPrompt = null;
+        panel.hidden = true;
+        button.disabled = true;
+        button.setAttribute('aria-disabled', 'true');
+    };
+
+    const show = () => {
+        if (!deferredPwaInstallPrompt || isPwaStandalone()) {
+            hide();
+            return;
+        }
+
+        panel.hidden = false;
+        button.disabled = false;
+        button.setAttribute('aria-disabled', 'false');
+    };
+
+    hide();
+
+    if (isPwaStandalone()) {
+        return;
+    }
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+        if (isPwaStandalone()) {
+            return;
+        }
+
+        event.preventDefault();
+        deferredPwaInstallPrompt = event;
+        show();
+    });
+
+    window.addEventListener('appinstalled', () => {
+        hide();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isPwaStandalone()) {
+            hide();
+        }
+    });
+
+    button.addEventListener('click', async () => {
+        if (!deferredPwaInstallPrompt) {
+            hide();
+            return;
+        }
+
+        const promptEvent = deferredPwaInstallPrompt;
+        deferredPwaInstallPrompt = null;
+        markLoading(button, true);
+
+        try {
+            await promptEvent.prompt();
+            if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
+                await promptEvent.userChoice.catch(() => null);
+            }
+        } catch (error) {
+            // Browser-Unterstuetzung fuer den Prompt ist bewusst optional.
+        } finally {
+            unmarkLoading(button);
+            hide();
+        }
+    });
+};
+
+initPwaInstallPrompt();
+
 let serviceWorkerRegistrationPromise = null;
 
 if ('serviceWorker' in navigator) {

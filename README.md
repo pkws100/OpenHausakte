@@ -25,7 +25,7 @@ Der aktuelle MVP-Stand umfasst:
 - druckbare HTML-Akten fuer Geraete, Raeume und Objekte; PDF-Dateien koennen ueber die Browserfunktion "Als PDF speichern" erzeugt werden
 - geschuetzter ZIP-Export fuer einzelne Objektakten
 - importfaehiger Objekt-Bundle-Export und Admin-Import fuer selektiven Objekttransfer zwischen Installationen
-- PWA-Minimum mit Manifest, Icons, Service Worker und Offline-Hinweisseite ohne Offline-Datensynchronisierung
+- PWA-Minimum mit Manifest, Icons, Service Worker, Login-Installbutton fuer unterstuetzte Chromium-/Android-Browser und Offline-Hinweisseite ohne Offline-Datensynchronisierung
 - manuelles Backup/Restore, isolierter Restore-Test und Deployment-Checkliste
 
 Noch nicht umgesetzt sind unter anderem ein optionaler serverseitiger PDF-Export, echte Offline-Erfassung mit spaeterer Synchronisierung und Push-Szenarien ausserhalb von Wartungserinnerungen. Fuer `v0.1.0-mvp` ist der serverseitige PDF-Export kein Blocker; die MVP-Exportloesung besteht aus HTML-Druckakten, Browserfunktion "Als PDF speichern" und Objekt-ZIP-Export. Der separate Objekt-Bundle-Transfer ist fuer strukturierte Re-Imports gedacht und ersetzt nicht Backup/Restore. Offene Punkte sind in `TASKS.md` und `PROJECT_STATUS.md` dokumentiert.
@@ -116,6 +116,8 @@ REMINDER_SCHEDULER_INTERVAL_SECONDS=86400
 `MAIL_ENABLED=false` ist der sichere Standard. Zum SMTP-Test SMTP-Werte setzen, `MAIL_ENABLED=true` aktivieren und danach eine Test-E-Mail senden. Bei Fehlern kann `MAIL_ENABLED=false` wieder gesetzt werden.
 `TELEGRAM_ENABLED=false` ist ebenfalls sicherer Standard. Fuer Telegram-Erinnerungen wird ein Bot-Token in `.env` gesetzt; Benutzer speichern nur ihre numerische Chat-ID in den Einstellungen.
 `WEB_PUSH_ENABLED=false` ist der sichere Standard. Fuer Browser-Push VAPID-Keys mit `docker compose exec app php app/bin/generate-vapid-keys.php` erzeugen, Public/Private Key sowie `WEB_PUSH_SUBJECT` in `.env` setzen und erst danach aktivieren. Produktiv braucht Browser-Push HTTPS und eine korrekte `APP_URL`.
+
+Die Login-Seite kann in unterstuetzten Chromium-/Android-Browsern einen Button `App installieren` anzeigen, sobald der Browser den nativen PWA-Installationsdialog anbietet. In Browsern ohne diesen programmatischen Prompt und in bereits installierter PWA-Ansicht bleibt der Button ausgeblendet. Auf iPhone und iPad erfolgt die Installation weiterhin manuell ueber das Safari-Teilen-Menue und `Zum Home-Bildschirm`.
 
 ## Impressum und Datenschutz
 

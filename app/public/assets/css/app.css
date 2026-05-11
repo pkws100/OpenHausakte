@@ -812,6 +812,12 @@ button.is-loading:disabled {
     transform: translateY(-1px);
 }
 
+.status-card-static:hover {
+    border-color: var(--line);
+    background: var(--panel);
+    transform: none;
+}
+
 .status-card:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
@@ -822,8 +828,20 @@ button.is-loading:disabled {
     font-weight: 700;
 }
 
+.status-card-text {
+    display: grid;
+    gap: 2px;
+}
+
+.status-card-text small {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
 .status-grid strong {
     font-size: 1.35rem;
+    text-align: right;
 }
 
 .action-row {

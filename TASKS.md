@@ -63,6 +63,7 @@ Status-Legende:
 - [x] fällige Wartungen anzeigen
 - [x] demnächst fällige Wartungen anzeigen
 - [x] einfache Objekt-/Raum-/Geraete-Kennzahlen anzeigen
+- [x] Upload-Dateianzahl und belegten Speicher im Dashboard anzeigen
 - [x] zuletzt geänderte Geräte anzeigen
 - [x] Sucheinstieg anzeigen
 

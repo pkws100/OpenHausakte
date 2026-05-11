@@ -28,6 +28,13 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <span>Naechste 30 Tage</span>
             <strong><?= (int) ($counts['upcoming_maintenance'] ?? count($upcomingMaintenance)) ?></strong>
         </a>
+        <article class="status-card status-card-static" aria-label="Upload-Speicher">
+            <span class="status-card-text">
+                <span>Dateien</span>
+                <small><?= $e($uploadStorage['file_label'] ?? '0 Dateien') ?></small>
+            </span>
+            <strong><?= $e($uploadStorage['size_label'] ?? '0 B') ?></strong>
+        </article>
     </div>
 
     <div class="content-block">

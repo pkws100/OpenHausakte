@@ -239,6 +239,12 @@ for path in \
   expect_status "200" "$(status_get "${BASE_URL}${path}")" "GET ${path}"
 done
 
+expect_status "200" "$(curl -sS -o "${RESPONSE_FILE}" -w '%{http_code}' -b "${COOKIE_JAR}" -c "${COOKIE_JAR}" "${BASE_URL}/dashboard")" "GET /dashboard with upload storage stats"
+if ! grep -q 'Dateien' "${RESPONSE_FILE}"; then
+  echo "Smoke failed: dashboard upload storage card missing" >&2
+  exit 1
+fi
+
 EXPECT_DOC_TYPE="$(curl -sS -I -b "${COOKIE_JAR}" "${BASE_URL}/documents/download?id=${DOCUMENT_ID}" | tr -d '\r' | awk -F': ' 'tolower($1) == "content-type" { print $2; exit }')"
 if [ "${EXPECT_DOC_TYPE}" != "application/pdf" ]; then
   echo "Smoke failed: document content type expected application/pdf, got ${EXPECT_DOC_TYPE}" >&2

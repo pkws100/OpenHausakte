@@ -63,6 +63,16 @@ final class RoomController extends Controller
         ]);
     }
 
+    public function overview(): void
+    {
+        $user = Auth::requireLogin();
+
+        $this->render('rooms/overview', [
+            'title' => 'Alle Raeume',
+            'rooms' => $this->rooms->allForUser($user),
+        ]);
+    }
+
     public function printView(): void
     {
         $user = Auth::requireLogin();

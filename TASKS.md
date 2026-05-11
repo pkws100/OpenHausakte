@@ -111,6 +111,7 @@ Status-Legende:
 
 - [x] Dokumente pro Gerät hochladen
 - [x] Bilddateien bei Geräte-Dokumenten automatisch verkleinern und als JPEG normalisieren
+- [x] Beleg-/Dokumentfoto als optimierten Scan fuer Raum- und Geraetedokumente erfassen
 - [x] AVIF als Bild-Upload-Eingabeformat mit JPEG-Normalisierung unterstuetzen
 - [x] AVIF-UI-/Workflow-/Code-Review nachziehen und Findings beheben
 - [x] Upload-Review-Findings fuer Bilddimensionen, Dateihygiene und mobile Dokumentanzeige beheben
@@ -181,10 +182,12 @@ Status-Legende:
 - [x] Klick- und Ladezustand fuer Formular- und Link-Aktionen ergaenzen
 - [x] Formular-Ladezustand fuer native POST-/Multipart-Redirects haerten
 - [x] konsistentes Button- und Aktionssystem fuer Bearbeiten, Speichern, Wartung, Archivieren, Export, Download, Druck und QR umsetzen
+- [x] Formular-Submit-Buttons fuer Scan-/Upload-Flows explizit touch-tauglich haerten und in Light/Dark pruefen
 - [x] Raum- und Geraetekarten mit Foto-Thumbnails oder Platzhaltern ausstatten
 - [x] Objektliste sortierbar machen und Kartenaktionen einklappbar halten
 - [x] Geraeteanzahl-Badge auf Raumkarten anzeigen
 - [x] Raumkarten einklappbar machen und nach Sortiernummer auf-/absteigend sortieren
+- [x] Dashboard-Kennzahlen als Links mit Raum-, Geraete- und Wartungs-Drilldowns umsetzen
 
 ## Phase 12 – Tests und Qualität
 

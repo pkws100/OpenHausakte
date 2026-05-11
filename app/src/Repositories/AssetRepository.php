@@ -55,6 +55,50 @@ final class AssetRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function allForUserWithNextMaintenance(array $user): array
+    {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
+        $sql = 'SELECT a.*, c.name AS category_name,
+                r.name AS room_name, r.object_id,
+                o.name AS object_name, o.owner_user_id, ' . $selectPermission . ',
+                (
+                    SELECT m.title
+                    FROM maintenance_rules m
+                    WHERE m.asset_id = a.id
+                        AND m.is_active = 1
+                        AND m.next_due_at IS NOT NULL
+                    ORDER BY m.next_due_at ASC, m.title ASC
+                    LIMIT 1
+                ) AS next_maintenance_title,
+                (
+                    SELECT m.next_due_at
+                    FROM maintenance_rules m
+                    WHERE m.asset_id = a.id
+                        AND m.is_active = 1
+                        AND m.next_due_at IS NOT NULL
+                    ORDER BY m.next_due_at ASC, m.title ASC
+                    LIMIT 1
+                ) AS next_maintenance_due_at
+            FROM assets a
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            LEFT JOIN asset_categories c ON c.id = a.category_id';
+        $params = [];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
+        }
+
+        $sql .= ' WHERE a.is_active = 1 AND r.is_active = 1 AND o.is_active = 1
+            ORDER BY o.name ASC, r.sort_order ASC, r.name ASC, a.name ASC';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function countForUser(array $user): int
     {
         $sql = 'SELECT COUNT(*)

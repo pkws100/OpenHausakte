@@ -69,6 +69,17 @@ final class AssetController extends Controller
         ]);
     }
 
+    public function overview(): void
+    {
+        $user = Auth::requireLogin();
+
+        $this->render('assets/overview', [
+            'title' => 'Alle Geraete',
+            'assets' => $this->assets->allForUserWithNextMaintenance($user),
+            'statusLabels' => self::STATUS_LABELS,
+        ]);
+    }
+
     public function show(): void
     {
         $user = Auth::requireLogin();

@@ -15,6 +15,7 @@ use OpenHausakte\Repositories\AssetRepository;
 use OpenHausakte\Repositories\DocumentRepository;
 use OpenHausakte\Repositories\EventRepository;
 use OpenHausakte\Repositories\RoomRepository;
+use OpenHausakte\Services\DocumentScanService;
 use RuntimeException;
 use Throwable;
 
@@ -35,7 +36,8 @@ final class DocumentController extends Controller
         private readonly AssetRepository $assets = new AssetRepository(),
         private readonly RoomRepository $rooms = new RoomRepository(),
         private readonly EventRepository $events = new EventRepository(),
-        private readonly UploadManager $uploadManager = new UploadManager()
+        private readonly UploadManager $uploadManager = new UploadManager(),
+        private readonly DocumentScanService $scanService = new DocumentScanService()
     ) {
     }
 
@@ -84,10 +86,10 @@ final class DocumentController extends Controller
             return;
         }
 
+        $isScanUpload = $this->uploadMode($_POST['upload_mode'] ?? null) === 'scan';
+
         try {
-            $fileData = $targetType === 'room'
-                ? $this->uploadManager->storeRoomDocument($_FILES['document'] ?? [], $targetId)
-                : $this->uploadManager->storeAssetDocument($_FILES['document'] ?? [], $targetId);
+            $fileData = $this->storeDocumentFile($targetType, $targetId, $isScanUpload);
         } catch (RuntimeException $exception) {
             Session::flash('danger', $exception->getMessage());
             $this->redirect($this->documentFormUrl($targetType, $targetId));
@@ -98,7 +100,9 @@ final class DocumentController extends Controller
             $documentData = [
                 ...$fileData,
                 'document_type' => $this->documentType($_POST['document_type'] ?? null),
-                'title' => $this->optionalString($_POST['title'] ?? null),
+                'title' => $isScanUpload
+                    ? $this->scanTitle($_POST['title'] ?? null, (string) ($fileData['original_filename'] ?? 'scan'))
+                    : $this->optionalString($_POST['title'] ?? null),
             ];
 
             if ($targetType === 'room') {
@@ -119,7 +123,7 @@ final class DocumentController extends Controller
                     $targetId,
                     (int) $user['id'],
                     'document',
-                    'Dokument hochgeladen',
+                    $isScanUpload ? 'Scan-Dokument hochgeladen' : 'Dokument hochgeladen',
                     $documentData['title'] ?? $documentData['original_filename']
                 );
             } catch (Throwable $throwable) {
@@ -225,6 +229,36 @@ final class DocumentController extends Controller
         $value = (string) $value;
 
         return array_key_exists($value, self::DOCUMENT_TYPE_LABELS) ? $value : 'other';
+    }
+
+    private function uploadMode(mixed $value): string
+    {
+        return (string) $value === 'scan' ? 'scan' : 'upload';
+    }
+
+    private function storeDocumentFile(string $targetType, int $targetId, bool $isScanUpload): array
+    {
+        if ($isScanUpload) {
+            return $targetType === 'room'
+                ? $this->scanService->storeRoomScan($_FILES['document'] ?? [], $targetId)
+                : $this->scanService->storeAssetScan($_FILES['document'] ?? [], $targetId);
+        }
+
+        return $targetType === 'room'
+            ? $this->uploadManager->storeRoomDocument($_FILES['document'] ?? [], $targetId)
+            : $this->uploadManager->storeAssetDocument($_FILES['document'] ?? [], $targetId);
+    }
+
+    private function scanTitle(mixed $title, string $originalFilename): string
+    {
+        $title = $this->optionalString($title);
+
+        if ($title === null) {
+            $baseName = pathinfo($originalFilename, PATHINFO_FILENAME);
+            $title = $baseName === '' ? 'Scan' : $baseName;
+        }
+
+        return str_starts_with($title, 'Scan: ') ? $title : 'Scan: ' . $title;
     }
 
     private function documentFormUrl(string $targetType, int $targetId): string

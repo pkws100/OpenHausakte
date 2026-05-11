@@ -45,16 +45,19 @@ Mobile Karten:
 ```text
 [+ Schnell erfassen]
 
-[Fällige Wartungen: 3]
-[Demnächst fällig: 5]
-[Objekte: 2]
-[Geräte: 48]
+[Objekte: 2] -> Objektliste
+[Räume: 12] -> globale Raumübersicht
+[Geräte: 48] -> globale Geräteübersicht
+[Fällige Wartungen: 3] -> gefilterte Wartungsliste
+[Demnächst fällig: 5] -> Wartungen der nächsten 30 Tage
 
 [Zuletzt geändert]
 - Klimaanlage Schlafzimmer
 - Heizung Keller
 - Router Büro
 ```
+
+Die Kennzahlen sind klickbare Einstiegspunkte. Die Drilldown-Seiten nutzen die normale Hauptnavigation und zeigen nur aktive, für den angemeldeten Benutzer berechtigte Daten.
 
 ## Schnell erfassen
 
@@ -169,6 +172,8 @@ Zeigt:
 - heute fällig
 - überfällig
 - nächste 30 Tage
+- später geplante aktive Wartungen in der Ansicht „Alle“
+- Filter „Alle“, „Fällig“ und „Nächste 30 Tage“ für Dashboard-Drilldowns
 - erledigt zuletzt
 
 Aktion:

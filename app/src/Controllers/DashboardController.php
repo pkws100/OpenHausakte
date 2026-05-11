@@ -35,6 +35,8 @@ final class DashboardController extends Controller
                 'objects' => $this->objects->countForUser($user),
                 'rooms' => $this->rooms->countForUser($user),
                 'assets' => $this->assets->countForUser($user),
+                'due_maintenance' => $this->maintenance->countDueForUser($user, $today),
+                'upcoming_maintenance' => $this->maintenance->countUpcomingForUser($user, $today, $upcomingUntil),
             ],
             'canCreateObject' => Authorization::canCreateObject($user),
             'recentAssets' => $this->assets->recentlyUpdatedForUser($user),

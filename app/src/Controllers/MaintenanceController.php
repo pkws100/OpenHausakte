@@ -34,11 +34,20 @@ final class MaintenanceController extends Controller
         $user = Auth::requireLogin();
         $today = date('Y-m-d');
         $upcomingUntil = date('Y-m-d', strtotime('+30 days'));
+        $currentFilter = $this->overviewFilter($_GET['filter'] ?? null);
 
         $this->render('maintenance/index', [
-            'title' => 'Wartung',
-            'dueMaintenance' => $this->withCompletionPermission($this->maintenance->dueForUser($user, $today), $user),
-            'upcomingMaintenance' => $this->withCompletionPermission($this->maintenance->upcomingForUser($user, $today, $upcomingUntil), $user),
+            'title' => $currentFilter === 'due' ? 'Faellige Wartungen' : ($currentFilter === 'upcoming' ? 'Wartungen der naechsten 30 Tage' : 'Wartung'),
+            'currentFilter' => $currentFilter,
+            'filterOptions' => [
+                'all' => 'Alle',
+                'due' => 'Faellig',
+                'upcoming' => 'Naechste 30 Tage',
+            ],
+            'dueMaintenance' => $currentFilter === 'upcoming' ? [] : $this->withCompletionPermission($this->maintenance->dueForUser($user, $today, null), $user),
+            'upcomingMaintenance' => $currentFilter === 'due' ? [] : $this->withCompletionPermission($this->maintenance->upcomingForUser($user, $today, $upcomingUntil, null), $user),
+            'laterMaintenance' => $currentFilter === 'all' ? $this->withCompletionPermission($this->maintenance->laterForUser($user, $upcomingUntil, null), $user) : [],
+            'recentMaintenanceEvents' => $currentFilter === 'all' ? $this->maintenance->recentEventsForUser($user) : [],
         ]);
     }
 
@@ -284,6 +293,13 @@ final class MaintenanceController extends Controller
             ],
             $rules
         );
+    }
+
+    private function overviewFilter(mixed $value): string
+    {
+        $filter = is_string($value) ? strtolower($value) : 'all';
+
+        return in_array($filter, ['all', 'due', 'upcoming'], true) ? $filter : 'all';
     }
 
     private function ruleFromQuery(array $user): ?array

@@ -8,26 +8,26 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
     <p class="lead">Angemeldet als <?= $e($user['display_name']) ?>.</p>
 
     <div class="status-grid">
-        <article>
+        <a class="status-card" href="/objects">
             <span>Objekte</span>
             <strong><?= (int) ($counts['objects'] ?? 0) ?></strong>
-        </article>
-        <article>
+        </a>
+        <a class="status-card" href="/rooms/overview">
             <span>Raeume</span>
             <strong><?= (int) ($counts['rooms'] ?? 0) ?></strong>
-        </article>
-        <article>
+        </a>
+        <a class="status-card" href="/assets/overview">
             <span>Geraete</span>
             <strong><?= (int) ($counts['assets'] ?? 0) ?></strong>
-        </article>
-        <article>
+        </a>
+        <a class="status-card" href="/maintenance?filter=due">
             <span>Faellig</span>
-            <strong><?= count($dueMaintenance) ?></strong>
-        </article>
-        <article>
+            <strong><?= (int) ($counts['due_maintenance'] ?? count($dueMaintenance)) ?></strong>
+        </a>
+        <a class="status-card" href="/maintenance?filter=upcoming">
             <span>Naechste 30 Tage</span>
-            <strong><?= count($upcomingMaintenance) ?></strong>
-        </article>
+            <strong><?= (int) ($counts['upcoming_maintenance'] ?? count($upcomingMaintenance)) ?></strong>
+        </a>
     </div>
 
     <div class="content-block">

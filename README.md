@@ -15,6 +15,7 @@ Der aktuelle MVP-Stand umfasst:
 - Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
 - Raumfotos, Geraete-Hauptfotos und Typenschildfotos mit geschuetzter Auslieferung und Bildnormalisierung
 - Raum- und Geraete-Dokumente mit sicherem Upload, Bildnormalisierung, Download und Archivierung
+- zusaetzliche Scan-Option fuer Belege/Fotos als OCR-vorbereitetes, farbig optimiertes JPEG ohne OCR-Auswertung
 - Bild-Uploads aus JPG/JPEG, PNG, WEBP und AVIF; Bilder werden intern als JPEG normalisiert
 - Geraete-Timeline, Wartungsregeln, Wartung-erledigen-Workflow, Wartungsuebersicht und Dashboard-Faelligkeiten
 - serverseitige E-Mail-Benachrichtigungsbasis fuer faellige und bald faellige Wartungen per CLI-Script, ohne Web-Push
@@ -181,6 +182,12 @@ Ein Admin kann ein Bundle unter `Objekte -> Objekt importieren` hochladen. Der I
 ## UI-Aktionen
 
 OpenHausakte nutzt ein einheitliches Button-System: Hauptaktionen, Bearbeiten, Speichern/Erledigt, Wartung, Archivieren, Export/Download und Druck/QR sind visuell getrennt. Die Klassen sind ueber CSS-Variablen fuer Light-, Dark- und System-Theme gepflegt und behalten die bestehenden Ladezustaende beim Klick.
+
+## Dokumente und Scan-Upload
+
+Der normale Dokumentupload bleibt erhalten: PDF-Dateien werden als PDF gespeichert, Bilddateien werden wie bisher validiert, verkleinert und als JPEG normalisiert. Zusaetzlich bietet das Dokumentformular fuer Raum- und Geraetedokumente die Option `Beleg als Scan erfassen`.
+
+Der Scan-Upload nimmt JPG/JPEG, PNG, WEBP und AVIF als Eingabe an, speichert das Original nicht dauerhaft und erzeugt ein farbig optimiertes JPEG ausserhalb von `public`. Die Scan-Ausgabe wird auf maximal 2000 px Kantenlaenge begrenzt und mit JPEG-Qualitaet 78 gespeichert; falls die Datei weiterhin zu gross ist, wird einmal mit Qualitaet 70 neu geschrieben. Die Ausgabe ist fuer spaetere OCR vorbereitet, OCR selbst ist in diesem Schritt nicht enthalten.
 
 ## Backup und Restore
 

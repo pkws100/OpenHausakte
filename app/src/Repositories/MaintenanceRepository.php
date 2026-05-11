@@ -83,18 +83,73 @@ final class MaintenanceRepository
         return $rule ?: null;
     }
 
-    public function dueForUser(array $user, string $today): array
+    public function dueForUser(array $user, string $today, ?int $limit = 20): array
     {
-        return $this->dashboardRules($user, 'm.next_due_at <= :today', ['today' => $today]);
+        return $this->dashboardRules($user, 'm.next_due_at <= :today', ['today' => $today], $limit);
     }
 
-    public function upcomingForUser(array $user, string $today, string $until): array
+    public function upcomingForUser(array $user, string $today, string $until, ?int $limit = 20): array
     {
         return $this->dashboardRules(
             $user,
             'm.next_due_at > :today AND m.next_due_at <= :until',
+            ['today' => $today, 'until' => $until],
+            $limit
+        );
+    }
+
+    public function laterForUser(array $user, string $until, ?int $limit = 200): array
+    {
+        return $this->dashboardRules(
+            $user,
+            'm.next_due_at > :until',
+            ['until' => $until],
+            $limit
+        );
+    }
+
+    public function countDueForUser(array $user, string $today): int
+    {
+        return $this->countDashboardRules($user, 'm.next_due_at <= :today', ['today' => $today]);
+    }
+
+    public function countUpcomingForUser(array $user, string $today, string $until): int
+    {
+        return $this->countDashboardRules(
+            $user,
+            'm.next_due_at > :today AND m.next_due_at <= :until',
             ['today' => $today, 'until' => $until]
         );
+    }
+
+    public function recentEventsForUser(array $user, int $limit = 20): array
+    {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
+        $sql = 'SELECT e.*, m.title AS rule_title,
+                a.name AS asset_name, a.room_id,
+                r.name AS room_name, r.object_id,
+                o.name AS object_name, o.owner_user_id, ' . $selectPermission . '
+            FROM maintenance_events e
+            INNER JOIN assets a ON a.id = e.asset_id
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            LEFT JOIN maintenance_rules m ON m.id = e.maintenance_rule_id
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
+            WHERE a.is_active = 1
+                AND r.is_active = 1
+                AND o.is_active = 1
+            ORDER BY e.done_at DESC, e.created_at DESC
+            LIMIT ' . max(1, min(100, $limit));
+        $params = [];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $params['permission_user_id'] = (int) $user['id'];
+        }
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function dueForRoom(int $roomId, string $today): array
@@ -260,7 +315,7 @@ final class MaintenanceRepository
         }
     }
 
-    private function dashboardRules(array $user, string $dateCondition, array $dateParams): array
+    private function dashboardRules(array $user, string $dateCondition, array $dateParams, ?int $limit): array
     {
         $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
         $sql = 'SELECT m.*, a.name AS asset_name, a.room_id,
@@ -283,12 +338,42 @@ final class MaintenanceRepository
             $params['permission_user_id'] = (int) $user['id'];
         }
 
-        $sql .= ' ORDER BY m.next_due_at ASC, m.title ASC LIMIT 20';
+        $sql .= ' ORDER BY m.next_due_at ASC, m.title ASC';
+
+        if ($limit !== null) {
+            $sql .= ' LIMIT ' . max(1, min(500, $limit));
+        }
 
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private function countDashboardRules(array $user, string $dateCondition, array $dateParams): int
+    {
+        $sql = 'SELECT COUNT(*)
+            FROM maintenance_rules m
+            INNER JOIN assets a ON a.id = m.asset_id
+            INNER JOIN rooms r ON r.id = a.room_id
+            INNER JOIN objects o ON o.id = r.object_id
+            ' . (($user['role'] ?? 'user') !== 'admin' ? 'INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id' : '') . '
+            WHERE m.is_active = 1
+                AND m.next_due_at IS NOT NULL
+                AND a.is_active = 1
+                AND r.is_active = 1
+                AND o.is_active = 1
+                AND ' . $dateCondition;
+        $params = $dateParams;
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $params['permission_user_id'] = (int) $user['id'];
+        }
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return (int) $statement->fetchColumn();
     }
 
     private function roomRules(int $roomId, string $dateCondition, array $dateParams): array

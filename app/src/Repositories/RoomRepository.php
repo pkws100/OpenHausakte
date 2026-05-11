@@ -24,6 +24,32 @@ final class RoomRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function allForUser(array $user): array
+    {
+        $selectPermission = ($user['role'] ?? 'readonly') === 'admin' ? 'NULL AS permission_role' : 'uop.permission_role AS permission_role';
+        $sql = 'SELECT r.*,
+                o.name AS object_name,
+                o.owner_user_id,
+                ' . $selectPermission . ',
+                (SELECT COUNT(*) FROM assets a WHERE a.room_id = r.id AND a.is_active = 1) AS asset_count
+            FROM rooms r
+            INNER JOIN objects o ON o.id = r.object_id';
+        $params = [];
+
+        if (($user['role'] ?? 'user') !== 'admin') {
+            $sql .= ' INNER JOIN user_object_permissions uop ON uop.object_id = o.id AND uop.user_id = :permission_user_id';
+            $params['permission_user_id'] = (int) $user['id'];
+        }
+
+        $sql .= ' WHERE r.is_active = 1 AND o.is_active = 1
+            ORDER BY o.name ASC, r.sort_order ASC, r.name ASC';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function countForUser(array $user): int
     {
         $sql = 'SELECT COUNT(*)

@@ -467,10 +467,12 @@ a:focus-visible {
     justify-content: center;
     gap: 0.45em;
     min-height: 48px;
+    min-width: 44px;
     border-radius: 8px;
     padding: 10px 14px;
     font: inherit;
     font-weight: 800;
+    line-height: 1.2;
     cursor: pointer;
     text-align: center;
     text-decoration: none;
@@ -709,6 +711,7 @@ button.is-loading:disabled {
     justify-content: center;
     width: 100%;
     min-height: 48px;
+    min-width: 44px;
     border: 1px solid var(--danger-border);
     border-radius: 8px;
     padding: 10px 14px;
@@ -716,6 +719,7 @@ button.is-loading:disabled {
     color: var(--danger-text);
     font: inherit;
     font-weight: 800;
+    line-height: 1.2;
     cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease, transform 120ms ease;
 }
@@ -752,14 +756,31 @@ button.is-loading:disabled {
     margin-top: 24px;
 }
 
-.status-grid article {
+.status-grid article,
+.status-card {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 16px;
+    min-height: 64px;
     padding: 16px;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--panel);
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.status-card:hover {
+    border-color: var(--accent);
+    background: var(--nav-hover-bg);
+    transform: translateY(-1px);
+}
+
+.status-card:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .status-grid span {
@@ -767,10 +788,29 @@ button.is-loading:disabled {
     font-weight: 700;
 }
 
+.status-grid strong {
+    font-size: 1.35rem;
+}
+
 .action-row {
     display: grid;
     gap: 12px;
     margin-top: 24px;
+}
+
+.form-stack > .primary-button,
+.form-stack > .secondary-button,
+.form-stack > .edit-button,
+.form-stack > .success-button,
+.form-stack > .warning-button,
+.form-stack > .export-button,
+.form-stack > .download-button,
+.form-stack > .print-button,
+.form-stack > .qr-button,
+.form-stack > .danger-button {
+    width: 100%;
+    min-height: 52px;
+    align-self: stretch;
 }
 
 .search-panel {
@@ -1115,6 +1155,26 @@ button.is-loading:disabled {
     margin-top: 18px;
 }
 
+.overview-group-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+.overview-group-heading:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.overview-group-heading h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
 .legal-page {
     display: grid;
     gap: 18px;
@@ -1209,6 +1269,27 @@ button.is-loading:disabled {
     margin-top: 4px;
     color: var(--muted);
     font-weight: 700;
+}
+
+.document-upload-options {
+    display: grid;
+    gap: 22px;
+}
+
+.document-upload-option {
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.document-upload-option:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.document-upload-option h2 {
+    margin: 0;
+    font-size: 1.18rem;
+    line-height: 1.2;
 }
 
 .inline-actions {

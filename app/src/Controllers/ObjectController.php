@@ -75,6 +75,7 @@ final class ObjectController extends Controller
     {
         $user = Auth::requireLogin();
         $object = $this->objectFromQuery($user);
+        $roomSort = $this->roomSortDirection($_GET['rooms_sort'] ?? null);
 
         if ($object === null) {
             $this->notFound();
@@ -84,7 +85,12 @@ final class ObjectController extends Controller
         $this->render('objects/show', [
             'title' => $object['name'],
             'object' => $object,
-            'rooms' => $this->rooms->allForObject((int) $object['id']),
+            'rooms' => $this->rooms->allForObject((int) $object['id'], $roomSort),
+            'currentRoomSort' => $roomSort,
+            'roomSortOptions' => [
+                'asc' => 'Nummer aufsteigend',
+                'desc' => 'Nummer absteigend',
+            ],
             'canWrite' => Authorization::canWriteObject($object, $user),
             'canArchive' => Authorization::canArchiveObject($user),
         ]);
@@ -468,6 +474,13 @@ final class ObjectController extends Controller
         $sort = is_string($value) ? $value : 'updated';
 
         return in_array($sort, ['updated', 'name', 'rooms'], true) ? $sort : 'updated';
+    }
+
+    private function roomSortDirection(mixed $value): string
+    {
+        $sort = is_string($value) ? strtolower($value) : 'asc';
+
+        return in_array($sort, ['asc', 'desc'], true) ? $sort : 'asc';
     }
 
     private function exportRooms(int $objectId): array

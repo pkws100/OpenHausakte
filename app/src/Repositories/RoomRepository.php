@@ -9,14 +9,15 @@ use PDO;
 
 final class RoomRepository
 {
-    public function allForObject(int $objectId): array
+    public function allForObject(int $objectId, string $sortDirection = 'asc'): array
     {
+        $direction = strtolower($sortDirection) === 'desc' ? 'DESC' : 'ASC';
         $statement = Database::connection()->prepare(
             'SELECT r.*,
                 (SELECT COUNT(*) FROM assets a WHERE a.room_id = r.id AND a.is_active = 1) AS asset_count
             FROM rooms r
             WHERE r.object_id = :object_id AND r.is_active = 1
-            ORDER BY sort_order ASC, name ASC'
+            ORDER BY sort_order ' . $direction . ', name ASC'
         );
         $statement->execute(['object_id' => $objectId]);
 

@@ -43,6 +43,7 @@ final class RoomController extends Controller
     {
         $user = Auth::requireLogin();
         $object = $this->objectFromQuery($user);
+        $roomSort = $this->roomSortDirection($_GET['rooms_sort'] ?? null);
 
         if ($object === null) {
             $this->notFound();
@@ -52,7 +53,12 @@ final class RoomController extends Controller
         $this->render('rooms/index', [
             'title' => 'Raeume',
             'object' => $object,
-            'rooms' => $this->rooms->allForObject((int) $object['id']),
+            'rooms' => $this->rooms->allForObject((int) $object['id'], $roomSort),
+            'currentRoomSort' => $roomSort,
+            'roomSortOptions' => [
+                'asc' => 'Nummer aufsteigend',
+                'desc' => 'Nummer absteigend',
+            ],
             'canWrite' => Authorization::canWriteObject($object, $user),
         ]);
     }
@@ -303,6 +309,13 @@ final class RoomController extends Controller
     private function roomFromQuery(array $user): ?array
     {
         return $this->rooms->findForUser($this->positiveInt($_GET['id'] ?? null), $user);
+    }
+
+    private function roomSortDirection(mixed $value): string
+    {
+        $sort = is_string($value) ? strtolower($value) : 'asc';
+
+        return in_array($sort, ['asc', 'desc'], true) ? $sort : 'asc';
     }
 
     private function qrData(string $relativeLink, string $printLink): array

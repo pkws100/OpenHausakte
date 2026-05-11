@@ -87,7 +87,7 @@ Zeigt:
 - Objektname
 - Foto
 - Adresse optional
-- Räume als Karten mit Raumfoto oder Platzhalter und sichtbarer Geräteanzahl-Badge
+- Räume als sortierbare und einklappbare Karten mit Raumfoto oder Platzhalter, sichtbarer Geräteanzahl-Badge und Sortiernummer
 - Button „Raum hinzufügen“
 - Button „Gerät suchen“
 - Button „Export vorbereiten“ optional später

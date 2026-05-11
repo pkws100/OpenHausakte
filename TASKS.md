@@ -183,6 +183,7 @@ Status-Legende:
 - [x] Raum- und Geraetekarten mit Foto-Thumbnails oder Platzhaltern ausstatten
 - [x] Objektliste sortierbar machen und Kartenaktionen einklappbar halten
 - [x] Geraeteanzahl-Badge auf Raumkarten anzeigen
+- [x] Raumkarten einklappbar machen und nach Sortiernummer auf-/absteigend sortieren
 
 ## Phase 12 – Tests und Qualität
 

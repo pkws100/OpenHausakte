@@ -10,6 +10,8 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 
 ## Letzte Änderung
 
+2026-05-11 Europe/Berlin: Raumlisten auf das ruhige Kartenmuster der Objektliste umgestellt. Die Raumsektion in der Objekt-Detailseite und die separate Raumliste nutzen nun native `details`/`summary`-Karten: sichtbar bleiben Raumfoto oder Platzhalter, Raumname, Geraete-Badge, Beschreibung und Sortiernummer; Geraete-, Anlegen-, Bearbeiten- und Archivieren-Aktionen erscheinen erst beim Aufklappen. Zusaetzlich unterstuetzen beide Ansichten `rooms_sort=asc|desc` fuer die vorhandene Raum-Sortiernummer. Der Default bleibt aufsteigend; ungueltige Werte fallen auf `asc` zurueck. Es wurden keine Migration, keine neue Route und keine neue Fachfunktion eingefuehrt.
+
 2026-05-11 Europe/Berlin: Geraeteanzahl-Badge auf Raumkarten ergaenzt und nach UI-/Workflow-/Code-Review gehaertet. Die Raumkarten in der Objekt-Detailseite und in der separaten Raumliste zeigen nun direkt neben dem Raumnamen die Anzahl aktiver Geraete, z. B. `1 Geraet` oder `3 Geraete`. Grundlage ist der bereits vorhandene `asset_count` aus `RoomRepository::allForObject()`; archivierte Geraete werden nicht mitgezaehlt. Nach Review ist `Archiviert` nicht mehr als normaler Geraetestatus im Formular auswaehlbar oder per POST setzbar; echte Archivierung laeuft weiter ueber den CSRF-geschuetzten Archivieren-POST mit `is_active = 0`. Es wurden keine Migration, keine neue Route und kein neues Fachfeature eingefuehrt.
 
 2026-05-11 Europe/Berlin: AVIF als Bild-Upload-Eingabeformat ergaenzt und per UI-/Workflow-/Code-Review nachgeprueft. Neue AVIF-Dateien koennen fuer Objekt-Thumbnails, Raumfotos, Geraete-Hauptfotos, Typenschildfotos und Raum-/Geraetedokumente hochgeladen werden, sofern die GD-AVIF-Unterstuetzung im Container verfuegbar ist. OpenHausakte speichert AVIF nicht als AVIF, sondern normalisiert es wie PNG/WEBP zu JPEG; bestehende Dateien, Datenbankstruktur, Exporte und Imports bleiben unveraendert. Der Nachzug ergaenzt eine Decoder-Pruefung vor dem Datensatz-Insert, konsistente UI-Hinweise und AVIF-Doku.
@@ -214,6 +216,7 @@ Das Docker-Grundgeruest, die Projektstruktur, die Datenbankverbindung, idempoten
 - [x] Abnahmekriterien fuer Produktivlinie 1 technisch geprueft und dokumentiert
 - [x] Geraeteanzahl-Badge auf Raumkarten umgesetzt
 - [x] Workflow-Review-Finding zum normalen Geraetestatus `Archiviert` behoben
+- [x] Raumkarten einklappbar gemacht und Sortierung nach Sortiernummer umgesetzt
 
 ## Geänderte Dateien
 
@@ -445,6 +448,19 @@ Lokale, nicht zu versionierende Datei:
 - Die Dashboard-Kennzahlen bleiben bewusst einfache aktive Counts fuer Objekte, Raeume und Geraete im aktuellen Zugriffskontext; sie ersetzen keine Auswertungs- oder Reporting-Funktion.
 
 ## Testprotokoll
+
+- 2026-05-11 Europe/Berlin
+  - Bereich: Einklappbare Raumkarten mit Sortierung nach Nummer
+  - Geaenderte Dateien: `app/src/Controllers/ObjectController.php`, `app/src/Controllers/RoomController.php`, `app/src/Repositories/RoomRepository.php`, `app/templates/objects/show.php`, `app/templates/rooms/index.php`, `app/public/assets/css/app.css`, `TASKS.md`, `UI_FLOW.md`, `PROJECT_STATUS.md`
+  - Befehle/Tools: `docker compose exec -T app composer lint`, `node --check app/public/assets/js/app.js`, CSRF-Login-Smoke, HTTP-/HTML-Smokes fuer `/objects/show?id=3`, `/objects/show?id=3&rooms_sort=asc`, `/objects/show?id=3&rooms_sort=desc`, `/objects/show?id=3&rooms_sort=invalid`, `/rooms?object_id=3`, `/rooms?object_id=3&rooms_sort=asc`, `/rooms?object_id=3&rooms_sort=desc`, `/rooms?object_id=3&rooms_sort=invalid`, Kontrolle von Default-/ASC-/DESC-Reihenfolge, Kontrolle auf eingeklappte Aktionen in `details`, `POST /rooms/delete` ohne CSRF, Playwright-API-Smoke ausserhalb des Repos fuer Viewports `375x667`, `768x1024` und `1024x768`, `git diff --check`
+  - Ergebnis: Beide Raumlisten zeigen die Sortiersteuerung und eingeklappte Raumkarten; `rooms_sort=desc` kehrt die Sortiernummer-Reihenfolge um, ungueltige Werte fallen auf `asc` zurueck; Raumaktionen liegen im aufklappbaren Bereich; mehrere Raumkarten koennen parallel offen bleiben; bestehende Badges und Thumbnails/Platzhalter bleiben sichtbar; keine Console-Errors und kein horizontaler Overflow im UI-Smoke; keine Datenbankmigration noetig; Diff-Check sauber
+  - Offene Fehler: keine bekannten
+
+- 2026-05-11 Europe/Berlin
+  - Bereich: Nachgezogener UI-/Workflow-/Code-Review fuer einklappbare Raumkarten
+  - Befehle/Tools: UI-Agent, Workflow-Agent, Code-Review-Agent, In-App-Browser-Smoke auf `/objects/show?id=3&rooms_sort=desc`, CSRF-Login-/HTTP-Smoke fuer Raumlisten mit `rooms_sort=asc|desc|invalid`, `POST /rooms/delete` ohne CSRF, `docker compose exec -T app composer lint`, `node --check app/public/assets/js/app.js`, `git diff --check`
+  - Ergebnis: Alle drei Agenten meldeten keine korrekturbeduerftigen Findings; In-App-Browser-Smoke bestaetigte aktiven Sortierzustand, initial geschlossene Karten, sichtbare Aktionen nach Aufklappen und keine Browser-Fehler; HTTP-Smoke liefert 200 fuer beide Raumlisten und 403 fuer POST ohne CSRF
+  - Offene Fehler: keine bekannten
 
 - 2026-05-11 Europe/Berlin
   - Bereich: Geraeteanzahl-Badge auf Raumkarten

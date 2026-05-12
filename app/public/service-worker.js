@@ -1,13 +1,36 @@
-const CACHE_NAME = 'openhausakte-shell-v4';
+const CACHE_NAME = 'openhausakte-shell-v5';
 const APP_SHELL = [
     '/offline.html',
     '/assets/css/app.css',
     '/assets/js/app.js',
     '/manifest.json',
+    '/favicon.ico',
+    '/assets/icons/icon-16.png',
+    '/assets/icons/icon-32.png',
+    '/assets/icons/apple-touch-icon-180.png',
     '/assets/icons/icon-192.png',
     '/assets/icons/icon-512.png',
-    '/assets/icons/icon-maskable-512.png'
+    '/assets/icons/icon-maskable-512.png',
+    '/assets/icons/badge-96.png'
 ];
+
+const notificationTargetPath = (value) => {
+    if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) {
+        return '/maintenance';
+    }
+
+    try {
+        const url = new URL(value, self.location.origin);
+
+        if (url.origin !== self.location.origin) {
+            return '/maintenance';
+        }
+
+        return `${url.pathname}${url.search}${url.hash}`;
+    } catch (error) {
+        return '/maintenance';
+    }
+};
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -21,7 +44,7 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
             .then((keys) => Promise.all(keys
-                .filter((key) => key !== CACHE_NAME)
+                .filter((key) => key.startsWith('openhausakte-') && key !== CACHE_NAME)
                 .map((key) => caches.delete(key))))
             .then(() => self.clients.claim())
     );
@@ -84,11 +107,11 @@ self.addEventListener('push', (event) => {
     const options = {
         body: typeof payload.body === 'string' ? payload.body : 'Neue Benachrichtigung',
         icon: '/assets/icons/icon-192.png',
-        badge: '/assets/icons/icon-192.png',
+        badge: '/assets/icons/badge-96.png',
         tag: typeof payload.tag === 'string' && payload.tag !== '' ? payload.tag : 'openhausakte-maintenance',
         renotify: true,
         data: {
-            url: typeof payload.url === 'string' && payload.url.startsWith('/') ? payload.url : '/maintenance',
+            url: notificationTargetPath(payload.url),
         },
     };
 
@@ -97,7 +120,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const targetUrl = new URL(event.notification.data?.url || '/maintenance', self.location.origin).href;
+    const targetUrl = new URL(notificationTargetPath(event.notification.data?.url), self.location.origin).href;
 
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true })

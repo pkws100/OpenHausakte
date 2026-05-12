@@ -175,6 +175,8 @@ const initPwaInstallPrompt = () => {
             return;
         }
 
+        // Chrome meldet danach informativ, dass der automatische Banner unterdrueckt wurde.
+        // Der native Prompt wird bewusst erst nach Klick auf "App installieren" ausgeloest.
         event.preventDefault();
         deferredPwaInstallPrompt = event;
         show();

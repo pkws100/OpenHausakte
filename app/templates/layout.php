@@ -57,14 +57,19 @@ $isSearchActive = $currentPath === '/search';
     <?php else: ?>
         <meta name="theme-color" content="<?= $e($themePreference === 'dark' ? $themeColorDark : $themeColorLight) ?>">
     <?php endif; ?>
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="OpenHausakte">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <?php if ($user !== null): ?>
         <meta name="csrf-token" content="<?= $e(Csrf::token()) ?>">
     <?php endif; ?>
     <title><?= $e(($title ?? $appName) . ' - ' . $appName) ?></title>
     <link rel="manifest" href="/manifest.json">
-    <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/icon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon-180.png">
     <link rel="stylesheet" href="/assets/css/app.css?v=<?= $e($cssVersion) ?>">
 </head>
 <body>

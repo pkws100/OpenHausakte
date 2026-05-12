@@ -1,6 +1,7 @@
 {
   "name": "OpenHausakte",
   "short_name": "Hausakte",
+  "id": "/",
   "description": "Mobile Hausakte fuer Objekte, Raeume, Geraete, Dokumente und Wartungen.",
   "start_url": "/",
   "scope": "/",

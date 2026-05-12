@@ -42,6 +42,7 @@ openhausakte/
 ├── app/
 │   ├── public/
 │   │   ├── index.php
+│   │   ├── favicon.ico
 │   │   ├── manifest.json
 │   │   ├── service-worker.js
 │   │   ├── offline.html
@@ -51,9 +52,13 @@ openhausakte/
 │   │       ├── js/
 │   │       │   └── app.js
 │   │       └── icons/
+│   │           ├── icon-16.png
+│   │           ├── icon-32.png
+│   │           ├── apple-touch-icon-180.png
 │   │           ├── icon-192.png
 │   │           ├── icon-512.png
-│   │           └── icon-maskable-512.png
+│   │           ├── icon-maskable-512.png
+│   │           └── badge-96.png
 │   │
 │   ├── src/
 │   │   ├── Core/

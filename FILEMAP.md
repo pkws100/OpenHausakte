@@ -72,6 +72,7 @@ openhausakte/
 │   │   │
 │   │   ├── Controllers/
 │   │   │   ├── AuthController.php
+│   │   │   ├── CaptureController.php
 │   │   │   ├── DashboardController.php
 │   │   │   ├── LegalController.php
 │   │   │   ├── ObjectController.php
@@ -126,6 +127,9 @@ openhausakte/
 │   │   │   └── reset_password.php
 │   │   │
 │   │   ├── dashboard/
+│   │   │   └── index.php
+│   │   │
+│   │   ├── capture/
 │   │   │   └── index.php
 │   │   │
 │   │   ├── legal/
@@ -229,6 +233,7 @@ openhausakte/
 - `ImageThumbnailService` erzeugt kleine geschuetzte JPEG-Thumbnail-Varianten unter `app/storage/cache/thumbnails`, die Kartenansichten ueber bestehende Foto-Routen mit `variant=thumb` laden.
 - Die Objektliste nutzt native `details`/`summary`-Karten fuer eingeklappte Aktionen und sortiert per whitelisted `sort`-Query in `ObjectRepository`.
 - Dashboard-Kennzahlen verlinken auf berechtigungsgefilterte Drilldowns: `/objects`, `/rooms/overview`, `/assets/overview` und `/maintenance?filter=...`; die Uebersichten werden von `RoomController::overview()` und `AssetController::overview()` gerendert.
+- `CaptureController` und `templates/capture/index.php` stellen den geschuetzten Erfassungsassistenten unter `/capture` bereit. Der Assistent validiert Schreibrechte, fragt Objekt-/Raum-/Geraetekontext ab und leitet in bestehende Objekt-, Raum-, Geraete- und Dokumentformulare weiter; er speichert selbst keine Daten.
 - `DocumentScanService` erzeugt aus Raum- und Geraetedokument-Scan-Uploads ein farbig optimiertes, OCR-vorbereitetes JPEG mit 2000 px Maximal-Kante und JPEG-Qualitaet 78 beziehungsweise 70 als Fallback.
 - `StorageController`, `templates/storage/overview.php` und `StorageUsageService` berechnen die Dashboard-Speicheruebersicht und den Speicher-Drilldown fuer aktive, berechtigte Upload-Dateien aus Dokumenten, Objekt-Thumbnails, Raumfotos sowie Geraete-Haupt- und Typenschildfotos.
 - `SearchController`, `SearchService` und `templates/search/results.php` bilden die einfache globale Suche fuer Objekte, Raeume und Geraete.

@@ -42,7 +42,8 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             <h2>Schnellaktionen</h2>
         </div>
         <div class="inline-actions">
-            <a class="primary-button" href="/objects">Schnell erfassen</a>
+            <a class="primary-button" href="/capture">Mit Assistent erfassen</a>
+            <a class="secondary-button" href="/objects">Objekte oeffnen</a>
             <?php if ($canCreateObject): ?>
                 <a class="secondary-button" href="/objects/new">Objekt anlegen</a>
             <?php endif; ?>

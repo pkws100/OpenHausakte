@@ -49,7 +49,7 @@ Der Telegram-Bot-Token wird nicht in der UI gespeichert, sondern durch den Betre
 Mobile Karten:
 
 ```text
-[+ Schnell erfassen]
+[+ Mit Assistent erfassen]
 
 [Objekte: 2] -> Objektliste
 [Räume: 12] -> globale Raumübersicht
@@ -68,7 +68,19 @@ Die navigierbaren Kennzahlen sind klickbare Einstiegspunkte. Die Drilldown-Seite
 
 ## Schnell erfassen
 
-Zentraler MVP-Workflow.
+Der Dashboard-Einstieg `Mit Assistent erfassen` oeffnet `/capture`. Der Assistent speichert selbst keine Daten, sondern fragt nur den passenden Kontext ab und leitet danach in die bestehenden Formulare weiter.
+
+### Assistent
+
+1. Was erfassen: Objekt, Raum, Geraet oder Dokument/Beleg
+2. Objekt: fuer Admins direkter Wechsel zu `Objekt anlegen`
+3. Raum: Objekt mit Schreibrecht waehlen, dann Raumformular
+4. Geraet: Objekt und Raum waehlen, dann Geraeteformular
+5. Dokument/Beleg: Zielart Raum oder Geraet waehlen, danach Objekt/Raum/Geraet und bestehendes Dokumentformular
+
+Dokumente werden in diesem Schritt nur vorhandenen Zielen `Raum` oder `Geraet` zugeordnet. Kaufbelege und Scans nutzen weiterhin die Dokumentseite mit normalem Upload und `Beleg als Scan erfassen`.
+
+Zentraler Erfassungsworkflow fuer ein Geraet.
 
 ### Ablauf
 

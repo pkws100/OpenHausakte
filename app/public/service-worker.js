@@ -1,8 +1,10 @@
-const CACHE_NAME = 'openhausakte-shell-v5';
+const CACHE_NAME = 'openhausakte-shell-v6';
 const APP_SHELL = [
     '/offline.html',
     '/assets/css/app.css',
     '/assets/js/app.js',
+    '/assets/js/statistics.js',
+    '/assets/vendor/chart.umd.min.js',
     '/manifest.json',
     '/favicon.ico',
     '/assets/icons/icon-16.png',

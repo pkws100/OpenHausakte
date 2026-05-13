@@ -57,6 +57,7 @@ Mobile Karten:
 [Fällige Wartungen: 3] -> gefilterte Wartungsliste
 [Demnächst fällig: 5] -> Wartungen der nächsten 30 Tage
 [Dateien: 50 Dateien / 123 MB] -> Upload-Speicheruebersicht
+[Statistik] -> Lebensdauer-, Garantie-, Wartungs- und Reparaturauswertung
 
 [Zuletzt geändert]
 - Klimaanlage Schlafzimmer
@@ -64,7 +65,23 @@ Mobile Karten:
 - Router Büro
 ```
 
-Die navigierbaren Kennzahlen sind klickbare Einstiegspunkte. Die Drilldown-Seiten nutzen die normale Hauptnavigation und zeigen nur aktive, für den angemeldeten Benutzer berechtigte Daten. Die Dateienkarte fuehrt zur Upload-Speicheruebersicht mit Anzahl, belegtem Speicher, freiem Storage-Volume-Speicher, Dateityp-Gruppierung und sicherer Dateiliste ohne interne Storage-Pfade. Beruecksichtigt werden Dokumente, Objekt-Thumbnails, Raumfotos und Geraetefotos.
+Die navigierbaren Kennzahlen sind klickbare Einstiegspunkte. Die Drilldown-Seiten nutzen die normale Hauptnavigation und zeigen nur aktive, für den angemeldeten Benutzer berechtigte Daten. Die Dateienkarte fuehrt zur Upload-Speicheruebersicht mit Anzahl, belegtem Speicher, freiem Storage-Volume-Speicher, Dateityp-Gruppierung und sicherer Dateiliste ohne interne Storage-Pfade. Beruecksichtigt werden Dokumente, Objekt-Thumbnails, Raumfotos und Geraetefotos. Die Statistikseite zeigt Tabellen und lokal ausgelieferte Chart.js-Diagramme fuer Laufzeit, Garantiegruppen, Wartungen, Defekt-/Reparaturereignisse, Austausch und Herstelleruebersicht.
+
+## Statistik
+
+Die Statistik ist eine geschuetzte Auswertungsseite unter `/statistics`. Sie speichert keine Daten und nutzt bestehende Objektberechtigungen.
+
+Angezeigt werden:
+
+- Top-Geraete nach Laufzeit, bevorzugt nach Installationsdatum, sonst Kaufdatum, sonst Anlagedatum als technische Naeherung
+- Geraete mit bald ablaufender oder abgelaufener Garantie
+- Geraete mit den meisten erledigten Wartungen
+- Geraete mit den meisten Defekt-/Reparatur-/Austauschereignissen
+- ersetzte oder ausgetauschte Geraete
+- Markenuebersicht mit Geraeteanzahl, durchschnittlicher Laufzeit, Wartungs- und Reparaturanzahl
+- Balken- und Doughnut-Diagramme als visuelle Hilfe; Tabellen bleiben ohne JavaScript lesbar
+
+Ersatzteile werden in v1 nicht als eigene Entitaet ausgewertet. Hinweise dazu basieren auf gepflegten Reparatur- und Timeline-Ereignissen.
 
 ## Schnell erfassen
 

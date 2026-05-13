@@ -24,6 +24,7 @@ $cssPath = __DIR__ . '/../public/assets/css/app.css';
 $jsPath = __DIR__ . '/../public/assets/js/app.js';
 $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : $appVersion;
 $jsVersion = is_file($jsPath) ? (string) filemtime($jsPath) : $appVersion;
+$pageScripts = is_array($pageScripts ?? null) ? $pageScripts : [];
 $searchQuery = ($_SERVER['REQUEST_URI'] ?? '') !== '' && str_starts_with(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '', '/search')
     ? (string) ($_GET['q'] ?? '')
     : '';
@@ -83,7 +84,7 @@ $isSearchActive = $currentPath === '/search';
                         <input id="header-search-q" type="search" name="q" value="<?= $e($searchQuery) ?>" placeholder="Suche">
                         <button class="secondary-button nav-search-button<?= $isSearchActive ? ' is-active' : '' ?>" type="submit"<?= $isSearchActive ? ' aria-current="page"' : '' ?>>Suchen</button>
                     </form>
-                    <?= $navLink('/dashboard', 'Dashboard', ['/dashboard', '/storage']) ?>
+                    <?= $navLink('/dashboard', 'Dashboard', ['/dashboard', '/storage', '/statistics']) ?>
                     <?= $navLink('/objects', 'Objekte', ['/objects', '/rooms', '/assets', '/documents', '/asset-events', '/qr']) ?>
                     <?= $navLink('/maintenance', 'Wartung', ['/maintenance', '/maintenance-rules']) ?>
                     <?= $navLink('/settings', 'Einstellungen', ['/settings', '/account/password']) ?>
@@ -119,5 +120,13 @@ $isSearchActive = $currentPath === '/search';
         </nav>
     </footer>
     <script src="/assets/js/app.js?v=<?= $e($jsVersion) ?>" defer></script>
+    <?php foreach ($pageScripts as $pageScript): ?>
+        <?php
+        $pageScript = (string) $pageScript;
+        $pageScriptPath = __DIR__ . '/../public' . $pageScript;
+        $pageScriptVersion = is_file($pageScriptPath) ? (string) filemtime($pageScriptPath) : $appVersion;
+        ?>
+        <script src="<?= $e($pageScript) ?>?v=<?= $e($pageScriptVersion) ?>" defer></script>
+    <?php endforeach; ?>
 </body>
 </html>

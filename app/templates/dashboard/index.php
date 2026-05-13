@@ -35,6 +35,13 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
             </span>
             <strong><?= $e($uploadStorage['size_label'] ?? '0 B') ?></strong>
         </a>
+        <a class="status-card" href="/statistics">
+            <span class="status-card-text">
+                <span>Statistik</span>
+                <small>Laufzeit, Garantie, Wartung</small>
+            </span>
+            <strong>›</strong>
+        </a>
     </div>
 
     <div class="content-block">
@@ -44,6 +51,7 @@ $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT
         <div class="inline-actions">
             <a class="primary-button" href="/capture">Mit Assistent erfassen</a>
             <a class="secondary-button" href="/objects">Objekte oeffnen</a>
+            <a class="secondary-button" href="/statistics">Statistik oeffnen</a>
             <?php if ($canCreateObject): ?>
                 <a class="secondary-button" href="/objects/new">Objekt anlegen</a>
             <?php endif; ?>

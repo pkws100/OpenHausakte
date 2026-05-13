@@ -50,7 +50,10 @@ openhausakte/
 │   │       ├── css/
 │   │       │   └── app.css
 │   │       ├── js/
-│   │       │   └── app.js
+│   │       │   ├── app.js
+│   │       │   └── statistics.js
+│   │       ├── vendor/
+│   │       │   └── chart.umd.min.js
 │   │       └── icons/
 │   │           ├── icon-16.png
 │   │           ├── icon-32.png
@@ -90,6 +93,7 @@ openhausakte/
 │   │   │   ├── QrController.php
 │   │   │   ├── SearchController.php
 │   │   │   ├── StorageController.php
+│   │   │   ├── StatisticsController.php
 │   │   │   └── UserController.php
 │   │   │
 │   │   ├── Repositories/
@@ -110,6 +114,7 @@ openhausakte/
 │   │       ├── ObjectBundleService.php
 │   │       ├── MailService.php
 │   │       ├── StorageUsageService.php
+│   │       ├── StatisticsService.php
 │   │       ├── TelegramService.php
 │   │       ├── WebPushService.php
 │   │       └── SearchService.php
@@ -174,6 +179,8 @@ openhausakte/
 │   │   │
 │   │   ├── storage/
 │   │   │   └── overview.php
+│   │   ├── statistics/
+│   │   │   └── index.php
 │   │   │
 │   │   ├── qr/
 │   │   │   └── print.php

@@ -64,6 +64,7 @@ Status-Legende:
 - [x] demnächst fällige Wartungen anzeigen
 - [x] einfache Objekt-/Raum-/Geraete-Kennzahlen anzeigen
 - [x] Upload-Dateianzahl und belegten Speicher im Dashboard anzeigen
+- [x] Statistikseite mit Laufzeit-, Garantie-, Wartungs- und Reparaturdiagrammen ergaenzen
 - [x] zuletzt geänderte Geräte anzeigen
 - [x] Sucheinstieg anzeigen
 

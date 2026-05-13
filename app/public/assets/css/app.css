@@ -1294,6 +1294,121 @@ button.is-loading:disabled {
     gap: 12px;
 }
 
+.statistics-page {
+    display: grid;
+    gap: 18px;
+}
+
+.statistics-page > .content-block,
+.statistics-page > .statistics-two-column {
+    margin-top: 0;
+}
+
+.statistics-summary-grid {
+    margin-top: 0;
+}
+
+.statistics-chart-grid {
+    display: grid;
+    gap: 14px;
+}
+
+.statistics-chart-card {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    min-height: 280px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    background: var(--bg);
+}
+
+.statistics-chart-card figcaption {
+    color: var(--text);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.statistics-chart-frame {
+    position: relative;
+    height: 230px;
+    min-width: 0;
+}
+
+.statistics-chart-card canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.statistics-chart-empty {
+    display: none;
+}
+
+.statistics-chart-card.is-empty .statistics-chart-empty {
+    display: grid;
+    place-items: center;
+    min-height: 230px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+    font-weight: 800;
+    text-align: center;
+}
+
+.statistics-chart-card.is-empty .statistics-chart-frame {
+    display: none;
+}
+
+.statistics-list,
+.statistics-two-column {
+    display: grid;
+    gap: 12px;
+}
+
+.statistics-row {
+    display: grid;
+    gap: 10px;
+    align-items: start;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    background: var(--bg);
+}
+
+.statistics-row h3 {
+    margin: 0 0 4px;
+    font-size: 1.02rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.statistics-row h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.statistics-row h3 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.statistics-row p {
+    overflow-wrap: anywhere;
+}
+
+.statistics-row > strong {
+    color: var(--text);
+    font-size: 1.1rem;
+}
+
 .storage-type-card,
 .storage-file-card {
     display: grid;
@@ -1784,6 +1899,23 @@ dd {
 
     .asset-print-header {
         grid-template-columns: 1fr auto;
+    }
+
+    .statistics-chart-grid,
+    .statistics-two-column {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .statistics-chart-card:first-child {
+        grid-column: span 2;
+    }
+
+    .statistics-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .statistics-row-wide {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

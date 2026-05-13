@@ -18,6 +18,7 @@ use OpenHausakte\Controllers\QrController;
 use OpenHausakte\Controllers\RoomController;
 use OpenHausakte\Controllers\SearchController;
 use OpenHausakte\Controllers\StorageController;
+use OpenHausakte\Controllers\StatisticsController;
 use OpenHausakte\Controllers\UserController;
 use OpenHausakte\Core\App;
 use OpenHausakte\Core\Auth;
@@ -38,6 +39,7 @@ $qrController = new QrController();
 $roomController = new RoomController();
 $searchController = new SearchController();
 $storageController = new StorageController();
+$statisticsController = new StatisticsController();
 $userController = new UserController();
 
 $router->get('/', static function (): void {
@@ -68,6 +70,7 @@ $router->post('/settings/push/unsubscribe', [$pushController, 'unsubscribe']);
 $router->get('/dashboard', [$dashboardController, 'index']);
 $router->get('/capture', [$captureController, 'index']);
 $router->get('/storage/overview', [$storageController, 'overview']);
+$router->get('/statistics', [$statisticsController, 'index']);
 $router->get('/search', [$searchController, 'index']);
 $router->get('/users', [$userController, 'index']);
 $router->get('/users/create', [$userController, 'createForm']);

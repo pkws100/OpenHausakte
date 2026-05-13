@@ -149,6 +149,7 @@ openhausakte/
 │   │   ├── objects/
 │   │   │   ├── index.php
 │   │   │   ├── show.php
+│   │   │   ├── permissions.php
 │   │   │   ├── print.php
 │   │   │   ├── import.php
 │   │   │   └── form.php
@@ -251,7 +252,7 @@ openhausakte/
 - `SearchController`, `SearchService` und `templates/search/results.php` bilden die einfache globale Suche fuer Objekte, Raeume und Geraete.
 - `ExportService` erzeugt den geschuetzten ZIP-Export fuer Objektakten unter `app/storage/exports` und normalisiert ZIP-Pfade aus Nutzerdaten vor dem Schreiben.
 - `ObjectBundleService` erzeugt importfaehige Objekt-Bundles und importiert sie fuer Admins mit Manifest-/JSON-/Dateivalidierung, erlaubten ZIP-Eintraegen, temporaerem Entpacken, neuen IDs und neuen QR-Tokens.
-- `Authorization`, `UserController`, `UserRepository` und `templates/users/*` bilden die kleine Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen.
+- `Authorization`, `UserController`, `UserRepository`, `ObjectController`, `templates/users/*` und `templates/objects/permissions.php` bilden die Benutzerverwaltung mit Admin-Vollzugriff und eingeschraenkter Manager-Teamverwaltung fuer eigene Objektzugriffe.
 - `NotificationRepository`, `MailService`, `TelegramService`, `WebPushService`, `WebPushSubscriptionRepository`, `PushController`, `app/bin/send-maintenance-reminders.php`, `app/bin/send-test-email.php` und `app/bin/generate-vapid-keys.php` bilden die serverseitige Wartungsbenachrichtigungsbasis fuer E-Mail, Telegram und Browser-Push. Der optionale Docker-Scheduler wird nur ueber das Compose-Profil `scheduler` gestartet.
 - `LegalController`, `LegalContent` und `templates/legal/*` bilden die oeffentlichen Impressum-/Datenschutz-Grundlagen aus `LEGAL_*`-Werten; `LEGAL.md` dokumentiert die Betreiberverantwortung und den Vorlagencharakter ohne Rechtsberatung.
 - `phpunit.xml.dist` und `tests/Unit/*` bilden die erste automatisierte Unit-Test-Schicht fuer externe-Dienst-freie Kernlogik; `scripts/smoke-local.sh` prueft zentrale HTTP-/CSRF-Flows mit temporaeren Testdaten und `scripts/test-local-quality.sh` buendelt das lokale Qualitaets-Gate vor Commit oder Deployment.

@@ -87,6 +87,8 @@ $router->get('/objects/export', [$objectController, 'exportZip']);
 $router->get('/objects/export-bundle', [$objectController, 'exportBundle']);
 $router->get('/objects/import', [$objectController, 'importForm']);
 $router->post('/objects/import', [$objectController, 'importBundle']);
+$router->get('/objects/permissions', [$objectController, 'permissionsForm']);
+$router->post('/objects/permissions', [$objectController, 'updatePermissions']);
 $router->get('/objects/thumbnail', [$objectController, 'thumbnail']);
 $router->get('/objects/new', [$objectController, 'createForm']);
 $router->post('/objects', [$objectController, 'create']);

@@ -53,6 +53,7 @@ Status-Legende:
 - [x] Admin-Benutzerverwaltung implementieren
 - [x] globale Rollen `admin`, `manager`, `editor`, `readonly` implementieren
 - [x] Objektberechtigungen fuer Nicht-Admins implementieren
+- [x] Manager-Rolle als objektbezogene Team-/Zugriffsverwaltung ausbauen
 - [x] Admin-Passwort-Reset mit erzwungener Passwortaenderung implementieren
 - [x] letzten aktiven Admin vor Deaktivierung/Herabstufung schuetzen
 

@@ -2,6 +2,7 @@
 
 use OpenHausakte\Core\Auth;
 use OpenHausakte\Core\AppVersion;
+use OpenHausakte\Core\Authorization;
 use OpenHausakte\Core\Csrf;
 use OpenHausakte\Core\Env;
 use OpenHausakte\Core\Session;
@@ -88,7 +89,7 @@ $isSearchActive = $currentPath === '/search';
                     <?= $navLink('/objects', 'Objekte', ['/objects', '/rooms', '/assets', '/documents', '/asset-events', '/qr']) ?>
                     <?= $navLink('/maintenance', 'Wartung', ['/maintenance', '/maintenance-rules']) ?>
                     <?= $navLink('/settings', 'Einstellungen', ['/settings', '/account/password']) ?>
-                    <?php if (($user['role'] ?? '') === 'admin'): ?>
+                    <?php if (Authorization::canManageUsers($user)): ?>
                         <?= $navLink('/users', 'Benutzer', ['/users']) ?>
                     <?php endif; ?>
                 <?php endif; ?>

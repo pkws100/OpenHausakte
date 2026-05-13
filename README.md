@@ -9,7 +9,7 @@ Der Fokus liegt auf einer kleinen, stabilen lokalen Installation per Docker. Kei
 Der aktuelle MVP-Stand umfasst:
 
 - Login/Logout, Passwortaenderung, geschuetzte Routen und CSRF-Schutz
-- einfache Admin-Benutzerverwaltung mit globalen Rollen und Objektzuweisungen
+- Benutzerverwaltung mit Admin-Vollzugriff sowie objektbezogener Manager-/Editor-/Nur-Lesen-Zuweisung
 - Einstellungen mit Passwortaenderung, Light-/Dark-Theme und Wartungsbenachrichtigungen per E-Mail, Telegram oder Browser-Push pro Benutzer
 - Objekt-, Raum- und Geraeteverwaltung mit Archivierung
 - Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
@@ -71,7 +71,13 @@ Passwort: change_admin_password
 
 Bitte diese Werte vor einem echten Betrieb in `.env` aendern.
 
-Nach dem Login koennen Admins unter `Benutzer` weitere Konten anlegen, globale Rollen vergeben und Objektzugriffe pflegen. Es gibt keine oeffentliche Registrierung und keinen E-Mail-Passwortreset.
+Nach dem Login koennen Admins unter `Benutzer` weitere Konten anlegen, globale Rollen vergeben und Objektzugriffe pflegen. Manager koennen fuer Objekte, auf denen sie selbst Objekt-Manager sind, Editor- und Nur-Lesen-Zugriffe verwalten und passende Benutzer anlegen. Es gibt keine oeffentliche Registrierung und keinen E-Mail-Passwortreset.
+
+## Rollen und Objektzugriffe
+
+`admin` hat Vollzugriff auf alle aktiven Objekte, Benutzer, Imports und Rechte. `manager` darf neue Objekte anlegen und verwaltet nur Objekte, auf denen er explizit als Objekt-Manager zugewiesen ist. `editor` darf nur zugewiesene Objekte bearbeiten. `readonly` darf nur zugewiesene Objekte lesen, herunterladen, drucken und exportieren.
+
+Neue Objekte sind automatisch fuer Admins und den Ersteller sichtbar; bei Manager-Erstellung wird der Ersteller als Objekt-Manager eingetragen. Weitere Zugriffe werden bewusst ueber `Zugriff verwalten` auf der Objekt-Detailseite oder ueber die Benutzerverwaltung vergeben.
 
 ## Konfiguration
 

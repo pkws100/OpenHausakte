@@ -4,6 +4,8 @@ use OpenHausakte\Core\Csrf;
 
 $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $activeAdminCount = 0;
+$canUseAdminActions = (bool) ($canUseAdminActions ?? false);
+$isScopedUserManagement = (bool) ($isScopedUserManagement ?? false);
 
 foreach ($users as $listedUser) {
     if (($listedUser['role'] ?? '') === 'admin' && (int) ($listedUser['is_active'] ?? 0) === 1) {
@@ -16,7 +18,7 @@ foreach ($users as $listedUser) {
         <div>
             <p class="eyebrow">Administration</p>
             <h1 id="users-title">Benutzer</h1>
-            <p class="lead">Benutzerkonten, Rollen und Objektzugriffe fuer diese Installation.</p>
+            <p class="lead"><?= $isScopedUserManagement ? 'Benutzer und Zugriffe fuer deine verwalteten Objekte.' : 'Benutzerkonten, Rollen und Objektzugriffe fuer diese Installation.' ?></p>
         </div>
         <a class="primary-button" href="/users/create">Benutzer anlegen</a>
     </div>
@@ -24,7 +26,7 @@ foreach ($users as $listedUser) {
     <?php if ($users === []): ?>
         <div class="empty-state">
             <strong>Keine Benutzer gefunden</strong>
-            <p>Lege mindestens einen aktiven Admin an.</p>
+            <p><?= $isScopedUserManagement ? 'In deinen verwalteten Objekten sind noch keine Editor- oder Nur-Lesen-Benutzer zugeordnet.' : 'Lege mindestens einen aktiven Admin an.' ?></p>
         </div>
     <?php else: ?>
         <div class="card-list">
@@ -51,13 +53,15 @@ foreach ($users as $listedUser) {
                     </dl>
                     <div class="inline-actions">
                         <a class="edit-button" href="/users/edit?id=<?= (int) $managedUser['id'] ?>">Bearbeiten</a>
-                        <a class="warning-button" href="/users/reset-password?id=<?= (int) $managedUser['id'] ?>">Passwort setzen</a>
+                        <?php if ($canUseAdminActions): ?>
+                            <a class="warning-button" href="/users/reset-password?id=<?= (int) $managedUser['id'] ?>">Passwort setzen</a>
+                        <?php endif; ?>
                         <?php
                         $isLastActiveAdmin = ($managedUser['role'] ?? '') === 'admin'
                             && (int) $managedUser['is_active'] === 1
                             && $activeAdminCount <= 1;
                         ?>
-                        <?php if ((int) $managedUser['is_active'] === 1 && !$isLastActiveAdmin): ?>
+                        <?php if ($canUseAdminActions && (int) $managedUser['is_active'] === 1 && !$isLastActiveAdmin): ?>
                             <form method="post" action="/users/deactivate">
                                 <?= Csrf::field() ?>
                                 <input type="hidden" name="id" value="<?= (int) $managedUser['id'] ?>">

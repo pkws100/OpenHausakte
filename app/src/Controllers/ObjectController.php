@@ -16,6 +16,7 @@ use OpenHausakte\Repositories\EventRepository;
 use OpenHausakte\Repositories\MaintenanceRepository;
 use OpenHausakte\Repositories\ObjectRepository;
 use OpenHausakte\Repositories\RoomRepository;
+use OpenHausakte\Repositories\UserRepository;
 use OpenHausakte\Services\ExportService;
 use OpenHausakte\Services\ImageThumbnailService;
 use OpenHausakte\Services\ObjectBundleService;
@@ -40,6 +41,7 @@ final class ObjectController extends Controller
         private readonly DocumentRepository $documents = new DocumentRepository(),
         private readonly EventRepository $events = new EventRepository(),
         private readonly MaintenanceRepository $maintenance = new MaintenanceRepository(),
+        private readonly UserRepository $users = new UserRepository(),
         private readonly ExportService $exportService = new ExportService(),
         private readonly ObjectBundleService $objectBundleService = new ObjectBundleService(),
         private readonly UploadManager $uploadManager = new UploadManager(),
@@ -95,6 +97,7 @@ final class ObjectController extends Controller
             ],
             'canWrite' => Authorization::canWriteObject($object, $user),
             'canArchive' => Authorization::canArchiveObject($user),
+            'canManageAccess' => Authorization::canManageObjectAccess($object, $user),
         ]);
     }
 
@@ -260,6 +263,81 @@ final class ObjectController extends Controller
 
         Session::flash('success', 'Objekt-Bundle wurde importiert. Bitte QR-Codes und Benutzerrechte pruefen.');
         $this->redirect('/objects/show?id=' . $objectId);
+    }
+
+    public function permissionsForm(): void
+    {
+        $user = Auth::requireLogin();
+        $object = $this->objectFromQuery($user);
+
+        if ($object === null) {
+            $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canManageObjectAccess($object, $user)) {
+            $this->forbidden();
+            return;
+        }
+
+        $roleLabels = $this->objectAccessRoleLabels($user);
+
+        $this->render('objects/permissions', [
+            'title' => 'Zugriff verwalten - ' . $object['name'],
+            'object' => $object,
+            'accessUsers' => $this->users->objectAccessUsers((int) $object['id']),
+            'roleLabels' => $roleLabels,
+            'globalRoleLabels' => Authorization::isAdmin($user)
+                ? array_intersect_key(UserController::GLOBAL_ROLE_LABELS, ['manager' => true, 'editor' => true, 'readonly' => true])
+                : array_intersect_key(UserController::GLOBAL_ROLE_LABELS, ['editor' => true, 'readonly' => true]),
+            'isAdminAccessManager' => Authorization::isAdmin($user),
+        ]);
+    }
+
+    public function updatePermissions(): void
+    {
+        $user = Auth::requireLogin();
+
+        if (!Csrf::validate($_POST['_csrf_token'] ?? null)) {
+            $this->forbidden();
+            return;
+        }
+
+        $objectId = $this->positiveInt($_POST['id'] ?? null);
+        $object = $this->objects->findForUser($objectId, $user);
+
+        if ($object === null) {
+            $this->notFound();
+            return;
+        }
+
+        if (!Authorization::canManageObjectAccess($object, $user)) {
+            $this->forbidden();
+            return;
+        }
+
+        $action = (string) ($_POST['action_type'] ?? 'save_permissions');
+
+        if ($action === 'add_existing') {
+            $this->addExistingObjectUser($objectId, $user);
+            return;
+        }
+
+        if ($action === 'create_user') {
+            $this->createObjectUser($objectId, $user);
+            return;
+        }
+
+        $permissions = $this->objectPermissionData($user);
+
+        if (Authorization::isAdmin($user)) {
+            $this->users->replaceObjectPermissionsForAdmin($objectId, $permissions);
+        } else {
+            $this->users->replaceObjectPermissionsForManager($objectId, $permissions);
+        }
+
+        Session::flash('success', 'Objektzugriffe wurden aktualisiert.');
+        $this->redirect('/objects/permissions?id=' . $objectId);
     }
 
     public function createForm(): void
@@ -480,6 +558,114 @@ final class ObjectController extends Controller
     private function objectFromQuery(array $user): ?array
     {
         return $this->objects->findForUser($this->positiveInt($_GET['id'] ?? null), $user);
+    }
+
+    private function objectAccessRoleLabels(array $actor): array
+    {
+        $labels = UserController::OBJECT_ROLE_LABELS;
+
+        return array_filter(
+            $labels,
+            static fn (string $role): bool => Authorization::canGrantObjectRole($actor, $role),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    private function objectPermissionData(array $actor): array
+    {
+        $rawPermissions = $_POST['access_permissions'] ?? [];
+
+        if (!is_array($rawPermissions)) {
+            return [];
+        }
+
+        $permissions = [];
+
+        foreach ($rawPermissions as $userId => $role) {
+            $userId = filter_var($userId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $role = (string) $role;
+
+            if ($userId !== false && Authorization::canGrantObjectRole($actor, $role)) {
+                $permissions[(int) $userId] = $role;
+            }
+        }
+
+        return $permissions;
+    }
+
+    private function addExistingObjectUser(int $objectId, array $actor): void
+    {
+        $email = mb_strtolower(trim((string) ($_POST['existing_email'] ?? '')));
+        $role = (string) ($_POST['existing_permission_role'] ?? '');
+        $target = $this->users->findByEmail($email);
+
+        if ($target === null || (int) ($target['is_active'] ?? 0) !== 1) {
+            Session::flash('danger', 'Dieser aktive Benutzer wurde nicht gefunden.');
+            $this->redirect('/objects/permissions?id=' . $objectId);
+            return;
+        }
+
+        if (!Authorization::canGrantObjectRole($actor, $role)) {
+            Session::flash('danger', 'Diese Objektrolle darf hier nicht vergeben werden.');
+            $this->redirect('/objects/permissions?id=' . $objectId);
+            return;
+        }
+
+        $allowedGlobalRoles = Authorization::isAdmin($actor) ? ['manager', 'editor', 'readonly'] : ['editor', 'readonly'];
+
+        if (!$this->users->assignObjectPermission($objectId, (int) $target['id'], $role, $allowedGlobalRoles, array_keys($this->objectAccessRoleLabels($actor)))) {
+            Session::flash('danger', 'Dieser Benutzer darf fuer dieses Objekt nicht zugewiesen werden.');
+            $this->redirect('/objects/permissions?id=' . $objectId);
+            return;
+        }
+
+        Session::flash('success', 'Benutzer wurde dem Objekt zugewiesen.');
+        $this->redirect('/objects/permissions?id=' . $objectId);
+    }
+
+    private function createObjectUser(int $objectId, array $actor): void
+    {
+        $role = (string) ($_POST['new_role'] ?? 'readonly');
+        $permissionRole = (string) ($_POST['new_permission_role'] ?? $role);
+        $data = [
+            'display_name' => trim((string) ($_POST['new_display_name'] ?? '')),
+            'email' => mb_strtolower(trim((string) ($_POST['new_email'] ?? ''))),
+            'role' => $role,
+            'password' => (string) ($_POST['new_password'] ?? ''),
+        ];
+        $confirmation = (string) ($_POST['new_password_confirmation'] ?? '');
+
+        if ($data['display_name'] === '' || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            Session::flash('danger', 'Bitte Anzeigenamen und gueltige E-Mail fuer den neuen Benutzer eintragen.');
+            $this->redirect('/objects/permissions?id=' . $objectId);
+            return;
+        }
+
+        if ($this->users->emailExists((string) $data['email'])) {
+            Session::flash('danger', 'Diese E-Mail-Adresse wird bereits verwendet.');
+            $this->redirect('/objects/permissions?id=' . $objectId);
+            return;
+        }
+
+        if (mb_strlen((string) $data['password']) < 10 || $data['password'] !== $confirmation) {
+            Session::flash('danger', 'Das Startpasswort muss mindestens 10 Zeichen lang sein und bestaetigt werden.');
+            $this->redirect('/objects/permissions?id=' . $objectId);
+            return;
+        }
+
+        if (
+            !in_array($role, ['manager', 'editor', 'readonly'], true)
+            || !Authorization::canGrantGlobalRole($actor, $role)
+            || !Authorization::canGrantObjectRole($actor, $permissionRole)
+        ) {
+            Session::flash('danger', 'Diese Rollen duerfen hier nicht vergeben werden.');
+            $this->redirect('/objects/permissions?id=' . $objectId);
+            return;
+        }
+
+        $newUserId = $this->users->create($data, [$objectId => $permissionRole]);
+        Session::flash('success', 'Benutzer wurde angelegt und dem Objekt zugewiesen.');
+        $this->redirect('/objects/permissions?id=' . $objectId . '#user-' . $newUserId);
     }
 
     private function objectListSort(mixed $value): string

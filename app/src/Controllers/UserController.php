@@ -35,34 +35,44 @@ final class UserController extends Controller
 
     public function index(): void
     {
-        if (!$this->ensureAdmin()) {
+        $actor = $this->ensureCanManageUsers();
+
+        if ($actor === null) {
             return;
         }
 
+        $isAdmin = Authorization::isAdmin($actor);
+
         $this->render('users/index', [
             'title' => 'Benutzer',
-            'users' => $this->users->all(),
+            'users' => $isAdmin ? $this->users->all() : $this->users->allForManager($actor),
             'roleLabels' => self::GLOBAL_ROLE_LABELS,
+            'canUseAdminActions' => $isAdmin,
+            'isScopedUserManagement' => !$isAdmin,
         ]);
     }
 
     public function createForm(): void
     {
-        if (!$this->ensureAdmin()) {
+        $actor = $this->ensureCanManageUsers();
+
+        if ($actor === null) {
             return;
         }
 
-        $this->renderForm('Benutzer anlegen', null, '/users/create', 'Benutzer speichern');
+        $this->renderForm('Benutzer anlegen', null, '/users/create', 'Benutzer speichern', $actor);
     }
 
     public function create(): void
     {
-        if (!$this->ensureAdmin() || !$this->validateCsrf()) {
+        $actor = $this->ensureCanManageUsers();
+
+        if ($actor === null || !$this->validateCsrf()) {
             return;
         }
 
         $data = $this->userData();
-        $error = $this->validateUserData($data, null, true);
+        $error = $this->validateUserData($data, null, true, $actor);
 
         if ($error !== null) {
             Session::flash('danger', $error);
@@ -70,14 +80,25 @@ final class UserController extends Controller
             return;
         }
 
-        $userId = $this->users->create($data, $this->permissionData());
+        $scopeObjectIds = $this->manageableObjectIds($actor);
+        $permissions = $this->permissionData($actor, $scopeObjectIds);
+
+        if (!Authorization::isAdmin($actor) && $permissions === []) {
+            Session::flash('danger', 'Manager muessen neue Benutzer direkt einem eigenen Objekt zuweisen.');
+            $this->redirect('/users/create');
+            return;
+        }
+
+        $userId = $this->users->create($data, $permissions);
         Session::flash('success', 'Benutzer wurde angelegt. Beim ersten Login muss das Passwort geaendert werden.');
         $this->redirect('/users/edit?id=' . $userId);
     }
 
     public function editForm(): void
     {
-        if (!$this->ensureAdmin()) {
+        $actor = $this->ensureCanManageUsers();
+
+        if ($actor === null) {
             return;
         }
 
@@ -88,12 +109,19 @@ final class UserController extends Controller
             return;
         }
 
-        $this->renderForm('Benutzer bearbeiten', $user, '/users/edit', 'Aenderungen speichern');
+        if (!$this->canEditManagedUser($actor, $user)) {
+            $this->forbidden();
+            return;
+        }
+
+        $this->renderForm('Benutzer bearbeiten', $user, '/users/edit', 'Aenderungen speichern', $actor);
     }
 
     public function update(): void
     {
-        if (!$this->ensureAdmin() || !$this->validateCsrf()) {
+        $actor = $this->ensureCanManageUsers();
+
+        if ($actor === null || !$this->validateCsrf()) {
             return;
         }
 
@@ -105,8 +133,13 @@ final class UserController extends Controller
             return;
         }
 
+        if (!$this->canEditManagedUser($actor, $user)) {
+            $this->forbidden();
+            return;
+        }
+
         $data = $this->userData();
-        $error = $this->validateUserData($data, $userId, false);
+        $error = $this->validateUserData($data, $userId, false, $actor);
 
         if ($error !== null) {
             Session::flash('danger', $error);
@@ -114,14 +147,21 @@ final class UserController extends Controller
             return;
         }
 
-        if ($this->wouldDemoteLastAdmin($user, (string) $data['role'])) {
+        if (Authorization::isAdmin($actor) && $this->wouldDemoteLastAdmin($user, (string) $data['role'])) {
             Session::flash('danger', 'Der letzte aktive Admin darf nicht herabgestuft werden.');
             $this->redirect('/users/edit?id=' . $userId);
             return;
         }
 
-        if (!$this->users->update($userId, $data, $this->permissionData())) {
-            Session::flash('danger', 'Der letzte aktive Admin darf nicht herabgestuft werden.');
+        $scopeObjectIds = $this->manageableObjectIds($actor);
+        $updated = Authorization::isAdmin($actor)
+            ? $this->users->update($userId, $data, $this->permissionData($actor, $scopeObjectIds))
+            : $this->users->updateScoped($userId, $data, $this->permissionData($actor, $scopeObjectIds), $scopeObjectIds);
+
+        if (!$updated) {
+            Session::flash('danger', Authorization::isAdmin($actor)
+                ? 'Der letzte aktive Admin darf nicht herabgestuft werden.'
+                : 'Dieser Benutzer kann in deinem Objektbereich nicht aktualisiert werden.');
             $this->redirect('/users/edit?id=' . $userId);
             return;
         }
@@ -213,18 +253,42 @@ final class UserController extends Controller
         $this->redirect('/users/edit?id=' . $userId);
     }
 
-    private function renderForm(string $title, ?array $managedUser, string $action, string $submitLabel): void
+    private function renderForm(string $title, ?array $managedUser, string $action, string $submitLabel, array $actor): void
     {
+        $globalRoleLabels = array_filter(
+            self::GLOBAL_ROLE_LABELS,
+            static fn (string $role): bool => Authorization::canGrantGlobalRole($actor, $role),
+            ARRAY_FILTER_USE_KEY
+        );
+        $objectRoleLabels = array_filter(
+            self::OBJECT_ROLE_LABELS,
+            static fn (string $role): bool => Authorization::canGrantObjectRole($actor, $role),
+            ARRAY_FILTER_USE_KEY
+        );
+
         $this->render('users/form', [
             'title' => $title,
             'managedUser' => $managedUser,
             'action' => $action,
             'submitLabel' => $submitLabel,
-            'globalRoleLabels' => self::GLOBAL_ROLE_LABELS,
-            'objectRoleLabels' => self::OBJECT_ROLE_LABELS,
-            'objects' => $this->objects->allActiveForAdmin(),
+            'globalRoleLabels' => $globalRoleLabels,
+            'objectRoleLabels' => $objectRoleLabels,
+            'objects' => $this->objects->allManageableForUser($actor),
             'objectPermissions' => $managedUser === null ? [] : $this->users->objectPermissions((int) $managedUser['id']),
+            'isScopedUserManagement' => !Authorization::isAdmin($actor),
         ]);
+    }
+
+    private function ensureCanManageUsers(): ?array
+    {
+        $user = Auth::requireLogin();
+
+        if (!Authorization::canManageUsers($user)) {
+            $this->forbidden();
+            return null;
+        }
+
+        return $user;
     }
 
     private function ensureAdmin(): bool
@@ -264,7 +328,7 @@ final class UserController extends Controller
         ];
     }
 
-    private function validateUserData(array $data, ?int $userId, bool $needsPassword): ?string
+    private function validateUserData(array $data, ?int $userId, bool $needsPassword, array $actor): ?string
     {
         if ($data['display_name'] === '') {
             return 'Bitte einen Anzeigenamen eintragen.';
@@ -278,8 +342,8 @@ final class UserController extends Controller
             return 'Diese E-Mail-Adresse wird bereits verwendet.';
         }
 
-        if (!Authorization::isValidGlobalRole((string) $data['role'])) {
-            return 'Ungueltige globale Rolle.';
+        if (!Authorization::canGrantGlobalRole($actor, (string) $data['role'])) {
+            return 'Diese globale Rolle darf hier nicht vergeben werden.';
         }
 
         if ($needsPassword) {
@@ -295,7 +359,7 @@ final class UserController extends Controller
         return null;
     }
 
-    private function permissionData(): array
+    private function permissionData(array $actor, array $scopeObjectIds): array
     {
         $rawPermissions = $_POST['object_permissions'] ?? [];
 
@@ -309,12 +373,46 @@ final class UserController extends Controller
             $objectId = filter_var($objectId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $role = (string) $role;
 
-            if ($objectId !== false && Authorization::isValidObjectRole($role)) {
+            if (
+                $objectId !== false
+                && in_array((int) $objectId, $scopeObjectIds, true)
+                && Authorization::canGrantObjectRole($actor, $role)
+            ) {
                 $permissions[(int) $objectId] = $role;
             }
         }
 
         return $permissions;
+    }
+
+    private function manageableObjectIds(array $actor): array
+    {
+        return array_map(
+            static fn (array $object): int => (int) $object['id'],
+            $this->objects->allManageableForUser($actor)
+        );
+    }
+
+    private function canEditManagedUser(array $actor, array $managedUser): bool
+    {
+        if (Authorization::isAdmin($actor)) {
+            return true;
+        }
+
+        if (($actor['role'] ?? '') !== 'manager' || !in_array((string) ($managedUser['role'] ?? ''), ['editor', 'readonly'], true)) {
+            return false;
+        }
+
+        $scopeObjectIds = $this->manageableObjectIds($actor);
+        $permissions = $this->users->objectPermissions((int) $managedUser['id']);
+
+        foreach (array_keys($permissions) as $objectId) {
+            if (in_array((int) $objectId, $scopeObjectIds, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function wouldDemoteLastAdmin(array $user, string $newRole): bool

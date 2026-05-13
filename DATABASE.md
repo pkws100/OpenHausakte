@@ -45,7 +45,7 @@ Globale Rollen:
 - editor
 - readonly
 
-`admin` darf alle aktiven Daten sehen und verwalten. Nicht-Admins erhalten Zugriff auf Objekte ueber `user_object_permissions`; ihre globale Rolle ist die maximale Berechtigung.
+`admin` darf alle aktiven Daten sehen und verwalten. `manager` darf Objekte anlegen und objektbezogene Zugriffe nur fuer Objekte pflegen, auf denen er selbst die effektive Objektrolle `manager` hat. `editor` und `readonly` koennen keine Benutzer- oder Rechteverwaltung nutzen. Nicht-Admins erhalten Zugriff auf Objekte ueber `user_object_permissions`; ihre globale Rolle ist die maximale Berechtigung.
 Der Datenbank-Default fuer neue technische Inserts ist `editor`; App-Formulare validieren Rollen serverseitig gegen die erlaubte Liste.
 `theme_preference` speichert die Benutzerpraeferenz fuer die Oberflaeche. Erlaubt sind `light` und `dark`; bestehende Benutzer starten mit `light`.
 `maintenance_email_enabled` und `maintenance_email_days_before` speichern die persoenliche E-Mail-Wartungserinnerungs-Praeferenz. `maintenance_telegram_enabled`, `maintenance_telegram_days_before` und `telegram_chat_id` speichern die persoenliche Telegram-Praeferenz; der Bot-Token liegt ausschliesslich in `.env`. `maintenance_push_enabled` und `maintenance_push_days_before` speichern die Browser-Push-Praeferenz; die eigentlichen Geraete-Subscriptions liegen in `web_push_subscriptions`, VAPID-Schluessel ausschliesslich in `.env`. Bestehende Benutzer starten mit deaktivierten Erinnerungen und 7 Tagen Vorlauf.
@@ -69,7 +69,7 @@ Objektrollen:
 - editor
 - readonly
 
-Die effektive Objektrolle ist die niedrigere Rolle aus globaler Rolle und Objektrolle. `readonly` darf lesen, herunterladen, drucken und exportieren, aber keine Fachdaten aendern. `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen. `objects.owner_user_id` bleibt als Legacy-/Backfill-Feld erhalten, ist aber nicht mehr die primaere Berechtigungsquelle.
+Die effektive Objektrolle ist die niedrigere Rolle aus globaler Rolle und Objektrolle. `readonly` darf lesen, herunterladen, drucken und exportieren, aber keine Fachdaten aendern. `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen. Nur Admins duerfen `manager` als Objektrolle vergeben; Objekt-Manager duerfen fuer ihr Objekt nur `editor`, `readonly` oder keine Zuordnung setzen. Neue Objekte erhalten fuer den Ersteller automatisch einen `manager`-Eintrag; andere Nicht-Admins bekommen keinen automatischen Zugriff. `objects.owner_user_id` bleibt als Legacy-/Backfill-Feld erhalten, ist aber nicht mehr die primaere Berechtigungsquelle.
 
 ### objects
 

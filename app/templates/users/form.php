@@ -4,11 +4,12 @@ use OpenHausakte\Core\Csrf;
 
 $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $managedUser = $managedUser ?? null;
+$isScopedUserManagement = (bool) ($isScopedUserManagement ?? false);
 ?>
 <section class="auth-panel form-panel" aria-labelledby="user-form-title">
-    <p class="eyebrow">Administration</p>
+    <p class="eyebrow"><?= $isScopedUserManagement ? 'Objekt-Team' : 'Administration' ?></p>
     <h1 id="user-form-title"><?= $e($title) ?></h1>
-    <p class="lead">Globale Rolle und Objektzuweisungen festlegen.</p>
+    <p class="lead"><?= $isScopedUserManagement ? 'Rolle und Objektzugriffe fuer deine verwalteten Objekte festlegen. Fremde Objektzugriffe bleiben unveraendert.' : 'Globale Rolle und Objektzuweisungen festlegen.' ?></p>
 
     <form method="post" action="<?= $e($action) ?>" class="form-stack">
         <?= Csrf::field() ?>
@@ -55,6 +56,9 @@ $managedUser = $managedUser ?? null;
 
         <div class="content-block user-permission-panel">
             <h2>Objektzuweisungen</h2>
+            <?php if ($isScopedUserManagement): ?>
+                <p class="meta-line">Du siehst hier nur Objekte, auf denen du selbst Manager bist.</p>
+            <?php endif; ?>
             <?php if ($objects === []): ?>
                 <div class="empty-state">
                     <strong>Keine aktiven Objekte</strong>

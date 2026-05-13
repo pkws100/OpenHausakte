@@ -93,6 +93,30 @@ final class ObjectRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function allManageableForUser(array $user): array
+    {
+        if (($user['role'] ?? '') === 'admin') {
+            return $this->allActiveForAdmin();
+        }
+
+        if (($user['role'] ?? '') !== 'manager') {
+            return [];
+        }
+
+        $statement = Database::connection()->prepare(
+            "SELECT o.id, o.name, o.postal_code, o.city, uop.permission_role
+            FROM objects o
+            INNER JOIN user_object_permissions uop ON uop.object_id = o.id
+            WHERE o.is_active = 1
+                AND uop.user_id = :user_id
+                AND uop.permission_role = 'manager'
+            ORDER BY o.name ASC"
+        );
+        $statement->execute(['user_id' => (int) $user['id']]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function create(array $data, int $ownerUserId): int
     {
         $pdo = Database::connection();

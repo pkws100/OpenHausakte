@@ -129,8 +129,15 @@ Zeigt:
 - Räume als sortierbare und einklappbare Karten mit Raumfoto oder Platzhalter, sichtbarer Geräteanzahl-Badge und Sortiernummer
 - Button „Raum hinzufügen“
 - Button „Geraeteliste“ fuer alle aktiven Geraete des Objekts ohne Umweg ueber einzelne Raeume
+- Button „Zugriff verwalten“ fuer Admins und Objekt-Manager
 - Button „Gerät suchen“
 - Button „Export vorbereiten“ optional später
+
+## Benutzer und Objektzugriff
+
+Admins sehen die vollstaendige Benutzerverwaltung und koennen globale Rollen sowie Objektrollen fuer alle aktiven Objekte pflegen. Manager sehen den Navigationspunkt `Benutzer` als eingeschraenkte Teamverwaltung: sichtbar und bearbeitbar sind nur Editor- und Nur-Lesen-Benutzer, die mindestens einem eigenen Manager-Objekt zugeordnet sind. Zugriffe ausserhalb dieses Objektbereichs bleiben beim Speichern erhalten.
+
+Auf der Objekt-Detailseite fuehrt `Zugriff verwalten` zu einer objektbezogenen Rechteansicht. Admins koennen dort `manager`, `editor`, `readonly` oder keine Zuordnung setzen. Objekt-Manager koennen fuer dieses Objekt nur `editor`, `readonly` oder keine Zuordnung setzen und koennen bestehende Editor-/Nur-Lesen-Benutzer per E-Mail zuweisen oder neu anlegen.
 
 ## Objektliste
 

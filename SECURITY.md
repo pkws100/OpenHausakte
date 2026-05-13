@@ -99,6 +99,9 @@ Produktreife-MVP:
 - globale Rolle ist die Obergrenze, Objektrolle kann nur einschraenken
 - `readonly` darf lesen, suchen, herunterladen, drucken und exportieren
 - `manager` und `editor` duerfen Fachdaten in zugewiesenen Objekten pflegen
+- `manager` darf neue Objekte anlegen; dabei erhaelt der Ersteller automatisch einen Objekt-Manager-Eintrag
+- Objekt-Manager duerfen nur Zugriffe fuer eigene Manager-Objekte pflegen und nur `editor` oder `readonly` vergeben
+- Manager duerfen keine Admins oder Manager anlegen, bearbeiten, deaktivieren, herabstufen, Passwoerter zuruecksetzen oder fremde Objektberechtigungen loeschen
 - der letzte aktive Admin wird auch bei parallelen Aenderungen transaktional vor Deaktivierung oder Herabstufung geschuetzt
 - archivierte Objekte, Raeume, Geraete, Dokumente und Wartungen werden nicht normal ausgeliefert
 - Dokumentdownload, Druckakten, QR-Ziele, Suche, ZIP-Export und Bundle-Export pruefen ebenfalls die Objektberechtigung

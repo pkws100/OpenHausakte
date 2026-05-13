@@ -33,12 +33,52 @@ final class Authorization
 
     public static function canCreateObject(array $user): bool
     {
-        return self::isAdmin($user);
+        return self::isAdmin($user) || ($user['role'] ?? '') === 'manager';
     }
 
     public static function canArchiveObject(array $user): bool
     {
         return self::isAdmin($user);
+    }
+
+    public static function canManageUsers(array $user): bool
+    {
+        return self::isAdmin($user) || ($user['role'] ?? '') === 'manager';
+    }
+
+    public static function canManageObjectAccess(array $objectOrRelatedRow, array $user): bool
+    {
+        if (self::isAdmin($user)) {
+            return true;
+        }
+
+        return self::effectiveObjectRole($objectOrRelatedRow, $user) === 'manager';
+    }
+
+    public static function canGrantGlobalRole(array $actor, string $role): bool
+    {
+        if (!self::isValidGlobalRole($role)) {
+            return false;
+        }
+
+        if (self::isAdmin($actor)) {
+            return true;
+        }
+
+        return ($actor['role'] ?? '') === 'manager' && in_array($role, ['editor', 'readonly'], true);
+    }
+
+    public static function canGrantObjectRole(array $actor, string $role): bool
+    {
+        if (!self::isValidObjectRole($role)) {
+            return false;
+        }
+
+        if (self::isAdmin($actor)) {
+            return true;
+        }
+
+        return ($actor['role'] ?? '') === 'manager' && in_array($role, ['editor', 'readonly'], true);
     }
 
     public static function canWriteObject(array $objectOrRelatedRow, array $user): bool

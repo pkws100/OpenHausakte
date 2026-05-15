@@ -40,7 +40,7 @@ rsync -az --delete --timeout=60 \
   --exclude='.env.local' \
   --exclude='.env.*.local' \
   --exclude='node_modules/' \
-  --exclude='vendor/' \
+  --exclude='/vendor/' \
   --exclude='.phpunit.cache/' \
   --exclude='test-results/' \
   --exclude='backups/' \
@@ -67,6 +67,8 @@ docker compose -f '${COMPOSE_FILE}' ps
 APP_URL="$(ssh "${REMOTE_HOST}" "cd '${REMOTE_ROOT}' && awk -F= '\$1 == \"APP_URL\" { sub(/^[^=]*=/, \"\"); print; exit }' .env")"
 
 if [ -n "${APP_URL}" ]; then
+  bash "${PROJECT_ROOT}/scripts/smoke-pwa-shell.sh" "${APP_URL}"
+
   login_status="$(curl -sS -o /dev/null -w '%{http_code}' "${APP_URL%/}/login")"
   storage_status="$(curl -sS -I -o /dev/null -w '%{http_code}' "${APP_URL%/}/storage/overview")"
   blocked_storage_status="$(curl -sS -I -o /dev/null -w '%{http_code}' "${APP_URL%/}/storage/uploads/deploy-check.txt")"

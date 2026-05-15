@@ -1,10 +1,8 @@
-const CACHE_NAME = 'openhausakte-shell-v6';
-const APP_SHELL = [
+const CACHE_NAME = 'openhausakte-shell-v8';
+const CORE_SHELL = [
     '/offline.html',
     '/assets/css/app.css',
     '/assets/js/app.js',
-    '/assets/js/statistics.js',
-    '/assets/vendor/chart.umd.min.js',
     '/manifest.json',
     '/favicon.ico',
     '/assets/icons/icon-16.png',
@@ -15,6 +13,91 @@ const APP_SHELL = [
     '/assets/icons/icon-maskable-512.png',
     '/assets/icons/badge-96.png'
 ];
+const OPTIONAL_SHELL = [
+    '/assets/js/statistics.js',
+    '/assets/vendor/chart.umd.min.js'
+];
+const APP_SHELL = [
+    ...CORE_SHELL,
+    ...OPTIONAL_SHELL
+];
+
+const isCacheableResponse = (response) => (
+    response.ok
+    && (response.type === 'basic' || response.type === 'default')
+);
+
+const cacheShellAsset = async (cache, path) => {
+    const request = new Request(path, { cache: 'reload' });
+    const response = await fetch(request);
+
+    if (!isCacheableResponse(response)) {
+        throw new Error(`App shell request failed: ${path} ${response.status}`);
+    }
+
+    await cache.put(shellRequest(path), response);
+};
+
+const precacheShell = async () => {
+    const cache = await caches.open(CACHE_NAME);
+
+    await Promise.all(CORE_SHELL.map((path) => cacheShellAsset(cache, path)));
+
+    const optionalResults = await Promise.allSettled(
+        OPTIONAL_SHELL.map((path) => cacheShellAsset(cache, path))
+    );
+
+    optionalResults.forEach((result, index) => {
+        if (result.status === 'rejected') {
+            console.warn(`Optional app shell asset not cached: ${OPTIONAL_SHELL[index]}`, result.reason);
+        }
+    });
+};
+
+const shellRequest = (path) => new Request(path);
+
+const cacheShellResponse = async (path, response) => {
+    if (!isCacheableResponse(response)) {
+        return;
+    }
+
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(shellRequest(path), response);
+};
+
+const shellResponse = async (request, path) => {
+    const cached = await caches.match(request, { ignoreSearch: true })
+        || await caches.match(shellRequest(path));
+
+    if (cached) {
+        fetch(request)
+            .then((response) => cacheShellResponse(path, response.clone()))
+            .catch(() => null);
+
+        return cached;
+    }
+
+    const response = await fetch(request);
+    cacheShellResponse(path, response.clone()).catch(() => null);
+    return response;
+};
+
+const networkFirstShellResponse = async (request, path) => {
+    try {
+        const response = await fetch(request);
+        cacheShellResponse(path, response.clone()).catch(() => null);
+        return response;
+    } catch (error) {
+        const cached = await caches.match(request, { ignoreSearch: true })
+            || await caches.match(shellRequest(path));
+
+        if (cached) {
+            return cached;
+        }
+
+        throw error;
+    }
+};
 
 const notificationTargetPath = (value) => {
     if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) {
@@ -36,9 +119,7 @@ const notificationTargetPath = (value) => {
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(APP_SHELL))
-            .then(() => self.skipWaiting())
+        precacheShell().then(() => self.skipWaiting())
     );
 });
 
@@ -74,19 +155,12 @@ self.addEventListener('fetch', (event) => {
 
     if (APP_SHELL.includes(url.pathname)) {
         event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-                    return response;
-                })
-                .catch(() => caches.match(request, { ignoreSearch: true })
-                    .then((response) => response || caches.match(url.pathname)))
+            url.search !== ''
+                ? networkFirstShellResponse(request, url.pathname)
+                : shellResponse(request, url.pathname)
         );
         return;
     }
-
-    event.respondWith(fetch(request));
 });
 
 self.addEventListener('push', (event) => {

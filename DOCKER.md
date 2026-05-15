@@ -288,7 +288,7 @@ OPENHAUSAKTE_DEPLOY_ROOT=/srv/docker/sites/openhausakte \
 bash scripts/deploy-ionos.sh
 ```
 
-Der Ablauf sichert vor dem Transfer `.env`, `compose.yml` und den Server-Code, synchronisiert den lokalen Stand ohne `.env`, `vendor`, `node_modules` und `app/storage`, setzt `APP_BUILD` auf den lokalen Git-Hash, baut die Container, fuehrt Composer/Migration/Lint/Healthcheck aus und prueft zentrale HTTPS-Routen. Der `web`-Container wird nach dem Build gezielt mit `--force-recreate` neu erstellt, damit Nginx-Routen wie die exakte `/storage/overview`-Ausnahme nicht mit alter Container-Konfiguration weiterlaufen.
+Der Ablauf sichert vor dem Transfer `.env`, `compose.yml` und den Server-Code, synchronisiert den lokalen Stand ohne `.env`, Root-`vendor`, `node_modules` und `app/storage`, setzt `APP_BUILD` auf den lokalen Git-Hash, baut die Container, fuehrt Composer/Migration/Lint/Healthcheck aus und prueft zentrale HTTPS-Routen. Oeffentliche PWA-App-Shell-Assets wie `/service-worker.js`, `/offline.html`, Icons und `/assets/vendor/chart.umd.min.js` werden nach dem Deployment ebenfalls gegen `APP_URL` geprueft. Der `web`-Container wird nach dem Build gezielt mit `--force-recreate` neu erstellt, damit Nginx-Routen wie die exakte `/storage/overview`-Ausnahme nicht mit alter Container-Konfiguration weiterlaufen.
 
 Das Script bricht bei einem schmutzigen lokalen Git-Stand ab. Nur fuer bewusste Notfaelle kann `OPENHAUSAKTE_DEPLOY_ALLOW_DIRTY=1` gesetzt werden.
 
@@ -300,7 +300,7 @@ Vor einem Rollout auf einen VPS oder firmeneigenen Docker-Host sollte lokal ausg
 bash scripts/test-local-quality.sh
 ```
 
-Das Gate nutzt den lokalen Docker-Stack, fuehrt Migrationen zweimal aus, prueft `composer lint`, `composer test`, JavaScript-Syntax, Backup-/Restore-Script-Syntax, einen HTTP-/CSRF-Smoke mit temporaeren Testdaten und `git diff --check`. Externe Zustellung fuer SMTP, Telegram und Browser-Push wird dabei nicht erzwungen; sie bleibt ein separater Zielhost-Smoke mit echten Betreiber-Secrets.
+Das Gate nutzt den lokalen Docker-Stack, fuehrt Migrationen zweimal aus, prueft `composer lint`, `composer test`, JavaScript-Syntax, Backup-/Restore-Script-Syntax, den PWA-App-Shell-Smoke, einen HTTP-/CSRF-Smoke mit temporaeren Testdaten und `git diff --check`. Externe Zustellung fuer SMTP, Telegram und Browser-Push wird dabei nicht erzwungen; sie bleibt ein separater Zielhost-Smoke mit echten Betreiber-Secrets.
 
 ## Healthcheck optional
 

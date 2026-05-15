@@ -222,7 +222,8 @@ let serviceWorkerRegistrationPromise = null;
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        serviceWorkerRegistrationPromise = navigator.serviceWorker.register('/service-worker.js').catch(() => {
+        serviceWorkerRegistrationPromise = navigator.serviceWorker.register('/service-worker.js').catch((error) => {
+            console.warn('Service Worker registration failed', error);
             // Installation bleibt auch ohne Service Worker nutzbar.
             return null;
         });

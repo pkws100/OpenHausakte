@@ -39,10 +39,14 @@ docker compose exec -T app composer test
 
 echo "== JavaScript syntax =="
 node --check app/public/assets/js/app.js
+node --check app/public/assets/js/statistics.js
 node --check app/public/service-worker.js
 
-echo "== Backup/restore script syntax =="
-bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh scripts/smoke-local.sh
+echo "== Script syntax =="
+bash -n scripts/backup.sh scripts/restore.sh scripts/test-restore.sh scripts/smoke-local.sh scripts/smoke-pwa-shell.sh scripts/deploy-ionos.sh
+
+echo "== PWA shell smoke =="
+bash scripts/smoke-pwa-shell.sh
 
 echo "== HTTP/workflow smoke =="
 bash scripts/smoke-local.sh

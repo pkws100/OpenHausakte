@@ -204,6 +204,7 @@ Status-Legende:
 - [x] Browser-Push als optionalen PWA-Benachrichtigungskanal fuer Wartungen ergaenzen
 - [x] iOS-/iPadOS-Hinweis fuer Browser-Push-Aktivierung ueber Home-Screen-Web-App klar formulieren
 - [x] Login-Installbutton fuer Browser mit nativem PWA-Installprompt ergaenzen
+- [x] PWA-Service-Worker gegen fehlende optionale Shell-Assets haerten
 - [x] Page-Header-Layout fuer breite Split-View-/DevTools-Fenster stabilisieren
 
 ## Phase 12 – Tests und Qualität
@@ -222,6 +223,7 @@ Status-Legende:
 - [x] `php -l` über alle PHP-Dateien ausführen
 - [x] einfache PHPUnit-Tests für Kernlogik ergänzen
 - [x] lokales Qualitaets-Gate mit Unit-Tests, HTTP-Smoke, Script-Syntax und `git diff --check` ergaenzen
+- [x] lokalen und produktiven PWA-App-Shell-Smoke fuer Service-Worker-Assets ergaenzen
 - [x] IONOS-Deploy-Script mit Backup, rsync, Container-Recreate und Smoke-Checks ergaenzen
 - [x] Migrationen auf leerer DB testen
 - [x] Docker-Neustart testen

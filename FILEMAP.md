@@ -36,6 +36,7 @@ openhausakte/
 │   ├── deploy-ionos.sh
 │   ├── restore.sh
 │   ├── test-restore.sh
+│   ├── smoke-pwa-shell.sh
 │   ├── smoke-local.sh
 │   └── test-local-quality.sh
 │
@@ -255,4 +256,4 @@ openhausakte/
 - `Authorization`, `UserController`, `UserRepository`, `ObjectController`, `templates/users/*` und `templates/objects/permissions.php` bilden die Benutzerverwaltung mit Admin-Vollzugriff und eingeschraenkter Manager-Teamverwaltung fuer eigene Objektzugriffe.
 - `NotificationRepository`, `MailService`, `TelegramService`, `WebPushService`, `WebPushSubscriptionRepository`, `PushController`, `app/bin/send-maintenance-reminders.php`, `app/bin/send-test-email.php` und `app/bin/generate-vapid-keys.php` bilden die serverseitige Wartungsbenachrichtigungsbasis fuer E-Mail, Telegram und Browser-Push. Der optionale Docker-Scheduler wird nur ueber das Compose-Profil `scheduler` gestartet.
 - `LegalController`, `LegalContent` und `templates/legal/*` bilden die oeffentlichen Impressum-/Datenschutz-Grundlagen aus `LEGAL_*`-Werten; `LEGAL.md` dokumentiert die Betreiberverantwortung und den Vorlagencharakter ohne Rechtsberatung.
-- `phpunit.xml.dist` und `tests/Unit/*` bilden die erste automatisierte Unit-Test-Schicht fuer externe-Dienst-freie Kernlogik; `scripts/smoke-local.sh` prueft zentrale HTTP-/CSRF-Flows mit temporaeren Testdaten und `scripts/test-local-quality.sh` buendelt das lokale Qualitaets-Gate vor Commit oder Deployment.
+- `phpunit.xml.dist` und `tests/Unit/*` bilden die erste automatisierte Unit-Test-Schicht fuer externe-Dienst-freie Kernlogik; `scripts/smoke-pwa-shell.sh` prueft die oeffentlichen PWA-/Service-Worker-App-Shell-Assets, `scripts/smoke-local.sh` prueft zentrale HTTP-/CSRF-Flows mit temporaeren Testdaten und `scripts/test-local-quality.sh` buendelt das lokale Qualitaets-Gate vor Commit oder Deployment.

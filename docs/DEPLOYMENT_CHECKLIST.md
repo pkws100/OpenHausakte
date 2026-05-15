@@ -85,6 +85,12 @@ docker compose exec -T app php app/bin/seed.php
 - [ ] App unter der oeffentlichen HTTPS-Adresse im Browser oeffnen.
 - [ ] Manifest pruefen: `/manifest.json` liefert App-Name, Start-URL und Icons.
 - [ ] Service Worker pruefen: `/service-worker.js` ist erreichbar und wird vom Browser registriert.
+- [ ] PWA-App-Shell-Smoke pruefen:
+
+```bash
+bash scripts/smoke-pwa-shell.sh https://hausakte.example.de
+```
+
 - [ ] Loginseite in Browser-Systemtheme Hell und Dunkel pruefen.
 - [ ] iOS: In Safari "Zum Home-Bildschirm" testen und Start aus dem Homescreen pruefen.
 - [ ] Android: Chrome-Installation testen und Start aus dem Launcher pruefen.
@@ -131,11 +137,12 @@ bash scripts/deploy-ionos.sh
 Das Script:
 
 - sichert auf dem Zielhost `.env`, `compose.yml` und den aktuellen App-Code unter `/srv/docker/sites/openhausakte-backups`
-- uebertraegt den lokalen Git-Stand per `rsync`, aber nie `.env`, `vendor`, `node_modules` oder `app/storage`
+- uebertraegt den lokalen Git-Stand per `rsync`, aber nie `.env`, Root-`vendor`, `node_modules` oder `app/storage`
 - setzt `APP_BUILD` auf den lokalen Git-Hash
 - baut Container neu, fuehrt `composer install --no-dev`, Migration, Lint und Healthcheck aus
 - erstellt den `web`-Container gezielt neu, damit Nginx-Konfigurationsaenderungen sofort aktiv sind
 - prueft `/login`, den geschuetzten Redirect von `/storage/overview` und die Sperre auf direkte Storage-Dateien
+- prueft alle oeffentlichen PWA-App-Shell-Assets inklusive `/assets/vendor/chart.umd.min.js`
 
 Vor dem Script muss der lokale Arbeitsstand sauber eingecheckt sein. Ein bewusstes Dirty-Deployment ist nur mit `OPENHAUSAKTE_DEPLOY_ALLOW_DIRTY=1` moeglich.
 

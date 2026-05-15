@@ -127,6 +127,8 @@ trailer
 
 echo "OpenHausakte local smoke against ${BASE_URL}"
 
+bash scripts/smoke-pwa-shell.sh "${BASE_URL}"
+
 expect_status "200" "$(curl -sS -o "${RESPONSE_FILE}" -w '%{http_code}' -c "${COOKIE_JAR}" "${BASE_URL}/login")" "GET /login"
 CSRF_TOKEN="$(extract_csrf)"
 if [ -z "${CSRF_TOKEN}" ]; then

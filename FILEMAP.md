@@ -28,6 +28,7 @@ openhausakte/
 │
 ├── docs/
 │   ├── DEPLOYMENT_CHECKLIST.md
+│   ├── MOBILE_UPLOAD_ACCEPTANCE.md
 │   ├── PRODUCTIVE_PILOT_RUNBOOK.md
 │   └── RELEASE_NOTES.md
 │

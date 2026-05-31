@@ -2,10 +2,15 @@
 
 ## Nach `v0.1.0-pl1-rc1` - Release-Nachtrag fuer aktuellen Arbeitsstand
 
-Stand: 2026-05-10
+Stand: 2026-05-31
 
 Hinweis: Der Git-Tag `v0.1.0-pl1-rc1` zeigt auf den vorbereiteten Produktiv-Pilot-Release-Kandidaten. Die folgenden Nachzuege liegen im aktuellen Arbeitsstand danach und muessen vor Auslieferung als neuer Commit/Tag festgehalten werden.
 
+- Doku-Source-of-Truth bereinigt: `TASKS.md` ist jetzt nur noch offene/naechste Arbeit, `PROJECT_STATUS.md` ist auf aktuellen Stand, offene Punkte, Risiken, Entscheidungen und letzte Pruefungen verschlankt; `AGENTS.md` und `CODEX_STARTPROMPT.md` dokumentieren diese Pflege-Regel.
+- Jonas-/Juno-Go-Live-Readiness dokumentiert: technische Deployment-Probelaufe mit Testdaten sind erlaubt, echte Kundendaten oder produktive Live-Daten bleiben bis sauberem Release-Stand, gruenem lokalem Gate, Zielhost-Smoke, Backup/Restore-Test und bestandener iPhone-/Android-Smartphone-Abnahme gesperrt.
+- Mobile-Upload-Abnahme geschaerft: echte iPhone- und Android-Smartphone-Tests sind Pflicht; Kamera-Capture und Dateiauswahl werden getrennt protokolliert; installierte PWA-Kontexte muessen aus Home-Screen/Launcher gestartet, dort eingeloggt und dort getestet werden.
+- Betriebsdoku gehaertet: Uploadlimits werden nicht als frei wirksamer Operator-Knob dargestellt; dokumentiert sind 20 MB je Datei und 50 MB Gesamtrequest. Die Nginx-FastCGI-Konfiguration reicht eingehende `X-Forwarded-Host`-/`X-Forwarded-Proto`-Header weiter.
+- Telegram und Browser-Push sind als optionale, standardmaessig deaktivierte Zusatzkanaele fuer Betreiberinstallationen dokumentiert und keine MVP-Abnahmevoraussetzung.
 - Einstellungen-Seite erweitert: `/settings` buendelt Passwortaenderung und Light-/Dark-Theme-Auswahl pro Benutzer; `/account/password` bleibt kompatibel.
 - Neue Migration `014_add_user_theme_preference.sql` ergaenzt `users.theme_preference` mit Default `light`.
 - Layout setzt serverseitig `data-theme` und passende `theme-color`-Metadaten; vor Login folgt die Login-Seite dem Systemtheme.
@@ -101,7 +106,7 @@ Dieser Stand ist ein Release-Kandidat fuer das erste kleine, self-hosted OpenHau
 - Serverseitiger PDF-Export ist noch nicht implementiert und bleibt ein optionaler spaeterer Ausbaupunkt.
 - Echte Offline-Erfassung, Upload-Queue und spaetere Synchronisierung sind noch nicht implementiert.
 - PWA-Installation wurde technisch vorbereitet; echte iOS-/Android-Geraetetests sowie Kamera-/Dateiuploads muessen auf dem Zielserver mit HTTPS erfolgen.
-- Es gibt noch keine automatisierte PHPUnit-Testabdeckung; die Release-Pruefung nutzt Build-, Lint-, Smoke- und Restore-Tests.
+- Eine erste PHPUnit-Basis fuer externe-Dienst-freie Kernlogik ist vorhanden; breitere automatisierte Abdeckung fuer neue Join-, Export- und Upload-Pfade bleibt weiterer Ausbau.
 
 ## Release-Einschaetzung
 

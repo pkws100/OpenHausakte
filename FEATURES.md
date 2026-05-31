@@ -21,7 +21,7 @@
 - Docker-Installation
 - installierbares PWA-Minimum ohne Offline-Datensynchronisierung
 - Light-/Dark-Theme pro Benutzer
-- serverseitige Wartungsbenachrichtigungen per E-Mail, optional Telegram und optional Browser-Push
+- serverseitige Wartungsbenachrichtigungen per E-Mail; Telegram und Browser-Push sind optionale, standardmaessig deaktivierte Zusatzkanaele fuer Betreiber, aber keine MVP-Abnahmevoraussetzung
 
 ### Soll nach MVP 0.1
 
@@ -223,9 +223,9 @@ Angemeldete Benutzer koennen unter `Einstellungen` zwischen heller und dunkler O
 
 ### 13. Wartungserinnerungen
 
-Angemeldete Benutzer koennen unter `Einstellungen` E-Mail- und Telegram-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und je Kanal eine Vorlaufzeit in Tagen setzen. Admins koennen dort zusaetzlich eine SMTP-Test-E-Mail an die eigene Benutzeradresse senden; fuer Telegram gibt es eine Testnachricht an die gespeicherte Chat-ID. Die serverseitige CLI `app/bin/send-maintenance-reminders.php` sammelt berechtigungsbewusst Kandidaten, versendet gebuendelte Nachrichten per aktivem Kanal und protokolliert erfolgreiche Einzel-Erinnerungen dedupliziert in `notification_log`. Fuer Betreiber-Smokes steht zusaetzlich `app/bin/send-test-email.php --to=...` zur Verfuegung.
+Angemeldete Benutzer koennen unter `Einstellungen` E-Mail-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und eine Vorlaufzeit in Tagen setzen. Admins koennen dort zusaetzlich eine SMTP-Test-E-Mail an die eigene Benutzeradresse senden. Telegram und Browser-Push sind optionale, standardmaessig deaktivierte Zusatzkanaele fuer Betreiberinstallationen; Bot-Token, VAPID-Schluessel und echte externe Zustellung bleiben Betreiber-Smokes und sind keine Voraussetzung fuer die MVP-Abnahme. Die serverseitige CLI `app/bin/send-maintenance-reminders.php` sammelt berechtigungsbewusst Kandidaten, versendet gebuendelte Nachrichten per aktivem Kanal und protokolliert erfolgreiche Einzel-Erinnerungen dedupliziert in `notification_log`. Fuer Betreiber-Smokes steht zusaetzlich `app/bin/send-test-email.php --to=...` zur Verfuegung.
 
-Geraete ohne aktive Wartungsregel sind unter `/maintenance?filter=missing_rules` auffindbar und koennen von dort bei Schreibrecht mit einer Wartungsregel versehen werden. Nicht enthalten sind Web-Push, PWA-Aenderungen und Service-Worker-Anpassungen. Der optionale Docker-Scheduler ist per Compose-Profil aktivierbar und wird nicht automatisch gestartet.
+Geraete ohne aktive Wartungsregel sind unter `/maintenance?filter=missing_rules` auffindbar und koennen von dort bei Schreibrecht mit einer Wartungsregel versehen werden. Browser-Push ist nur als optionaler Wartungs-Erinnerungskanal enthalten; allgemeine Push-Szenarien, Offline-Erfassung, Upload-Queue und Synchronisierung bleiben ausserhalb des MVP. Der optionale Docker-Scheduler ist per Compose-Profil aktivierbar und wird nicht automatisch gestartet.
 
 ## Bedienprinzip
 

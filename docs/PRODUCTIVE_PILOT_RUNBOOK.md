@@ -4,6 +4,18 @@ Dieses Runbook beschreibt den naechsten kontrollierten Schritt zur Produktivlini
 
 Ziel ist ein kontrollierter Pilot mit 1 bis 2 echten Objekten. Es ist kein oeffentlicher SaaS-Betrieb, kein App-Store-Release und keine Offline-Synchronisierung.
 
+## Live-Daten-Freigabe
+
+Echte Kundendaten oder produktive Live-Daten duerfen erst genutzt, wiederhergestellt oder importiert werden, wenn alle Freigabepunkte aus Abschnitt 8 bestanden und in `PROJECT_STATUS.md` dokumentiert sind. Vorher ist nur ein technischer Deployment-Probelauf mit Testdaten oder einer bestehenden Testinstanz erlaubt.
+
+Harte Sperren vor Live-Daten:
+
+- lokaler Arbeitsstand ist nicht sauber eingecheckt oder getaggt
+- lokales Qualitaets-Gate ist nicht aktuell gruen
+- Zielhost-Smoke ist nicht bestanden
+- Backup, Restore-Dry-Run und isolierter Restore-Test sind nicht bestanden
+- iPhone-/Android-Smartphone-Abnahme nach `docs/MOBILE_UPLOAD_ACCEPTANCE.md` ist nicht bestanden
+
 ## 1. Release-Stand
 
 - [ ] Auslieferungsstand auf einen dokumentierten Commit/Tag setzen.
@@ -29,7 +41,7 @@ Netzwerkvorgaben:
 - Oeffentlich erreichbar ist nur HTTPS am Reverse Proxy.
 - MariaDB wird nicht oeffentlich freigegeben.
 - Der App-Port aus `APP_PORT` bleibt intern oder auf localhost gebunden, wenn der Reverse Proxy auf demselben Host laeuft.
-- Uploadlimit im Reverse Proxy muss mindestens `UPLOAD_MAX_MB` entsprechen.
+- Uploadlimit im Reverse Proxy muss mindestens 50 MB Gesamtrequest erlauben; die App akzeptiert maximal 20 MB je Datei.
 
 ## 3. Produktive `.env`
 
@@ -45,7 +57,6 @@ SESSION_COOKIE_SECURE=true
 DB_PASSWORD=<starkes_passwort>
 DB_ROOT_PASSWORD=<starkes_root_passwort>
 ADMIN_PASSWORD=<starkes_startpasswort>
-UPLOAD_MAX_MB=20
 MAIL_ENABLED=false
 MAIL_HOST=<smtp_host_optional>
 MAIL_PORT=587
@@ -131,18 +142,18 @@ Abnahme:
 
 ## 7. Smartphone-Abnahme
 
-Auf echtem Zielsystem mit HTTPS testen:
+Die detaillierte Durchfuehrung und das Ergebnisprotokoll stehen in `docs/MOBILE_UPLOAD_ACCEPTANCE.md`. Auf echtem Zielsystem mit HTTPS testen:
 
-- [ ] iOS Safari: "Zum Home-Bildschirm" hinzufuegen.
-- [ ] iOS Home-Screen-Start oeffnet die App.
-- [ ] Android Chrome: App installieren.
-- [ ] Android Home-Screen-Start oeffnet die App.
-- [ ] Kamera-/Dateiupload fuer Raumfoto funktioniert.
-- [ ] Kamera-/Dateiupload fuer Geraete-Hauptfoto funktioniert.
-- [ ] Kamera-/Dateiupload fuer Typenschildfoto funktioniert.
-- [ ] Raum- und Geraetedokument-Upload funktioniert.
+- [ ] iPhone Safari normaler Tab: Login und alle Uploadtypen pruefen.
+- [ ] iPhone Home-Screen-PWA: App vom Home-Bildschirm starten, dort einloggen und alle Uploadtypen pruefen.
+- [ ] Android Chrome normaler Tab: Login und alle Uploadtypen pruefen.
+- [ ] Android installierte PWA: App aus dem Launcher starten, dort einloggen und alle Uploadtypen pruefen.
+- [ ] Kamera-Capture fuer Raumfoto, Geraete-Hauptfoto, Typenschildfoto und Scan-Upload funktioniert auf iPhone und Android-Smartphone.
+- [ ] Dateiauswahl fuer Raumfoto, Geraete-Hauptfoto, Typenschildfoto, Raumdokument, Geraetedokument und Scan-Upload funktioniert in jedem Pflichtkontext.
+- [ ] Negative Uploadtests fuer falschen Dateityp und Datei ueber Limit wurden sichtbar und ohne kaputte Datensaetze abgelehnt.
 - [ ] Light-/Dark-Theme ist auf Smartphone gut lesbar; keine dunkle Schrift auf dunklem Grund und keine helle Schrift auf hellem Grund.
 - [ ] Offline-Start zeigt Offline-Hinweis oder gecachte Shell, aber keine falsche Offline-Erfassung.
+- [ ] Ergebnis mit Geraeten, OS-/Browser-Versionen, Ziel-URL, Release/Build und offenen Grenzen in `PROJECT_STATUS.md` dokumentieren.
 
 ## 8. Pilot-Freigabe
 

@@ -126,8 +126,6 @@ DB_ROOT_PASSWORD=change_root_me
 ADMIN_EMAIL=admin@example.local
 ADMIN_PASSWORD=change_admin_password
 
-UPLOAD_MAX_MB=20
-
 MAIL_ENABLED=false
 MAIL_HOST=
 MAIL_PORT=587
@@ -231,7 +229,7 @@ Browser-Push fuer Wartungserinnerungen ist optional und standardmaessig deaktivi
 docker compose exec app php app/bin/generate-vapid-keys.php
 ```
 
-Die ausgegebenen VAPID-Werte in `.env` uebernehmen, `WEB_PUSH_SUBJECT` als `mailto:admin@example.de` oder HTTPS-URL setzen und danach `WEB_PUSH_ENABLED=true` aktivieren. Im Produktivbetrieb muss `APP_URL` auf die oeffentliche HTTPS-Adresse zeigen; lokale `localhost`-Tests sind fuer Browser-Smokes erlaubt. Der optionale Scheduler kann danach wie bisher per Compose-Profil `scheduler` die Kanaele E-Mail, Telegram und Browser-Push verarbeiten.
+Die ausgegebenen VAPID-Werte in `.env` uebernehmen, `WEB_PUSH_SUBJECT` als `mailto:admin@example.de` oder HTTPS-URL setzen und danach `WEB_PUSH_ENABLED=true` aktivieren. Browser-Push ist optional, standardmaessig deaktiviert und keine Voraussetzung fuer die MVP-Abnahme. Im Produktivbetrieb muss `APP_URL` auf die oeffentliche HTTPS-Adresse zeigen; lokale `localhost`-Tests sind fuer Browser-Smokes erlaubt. Der optionale Scheduler kann danach wie bisher per Compose-Profil `scheduler` die Kanaele E-Mail, Telegram und Browser-Push verarbeiten.
 
 Der Test startet ein separates Compose-Projekt `openhausakte_restore_test` mit eigenen Volumes und standardmaessig `APP_PORT=18081`, spielt das Backup dort ein und prueft Datenbank, Storage, Login und zentrale Detailseiten. Bei belegtem Port:
 
@@ -251,11 +249,11 @@ MVP muss lokal laufen. Für Produktivbetrieb hinter Reverse Proxy dokumentieren:
 - `APP_ENV=prod`, `APP_DEBUG=false` und bei HTTPS `SESSION_COOKIE_SECURE=true` setzen
 - `APP_URL` korrekt auf die oeffentliche HTTPS-Adresse setzen, z. B. `https://hausakte.example.de`
 - Betreiberangaben fuer `/impressum` und `/datenschutz` ueber `LEGAL_*` in `.env` setzen und vor oeffentlichem Betrieb fachlich/rechtlich pruefen; die mitgelieferten Texte sind Vorlagen, keine Rechtsberatung.
-- Fuer Telegram-Erinnerungen `TELEGRAM_BOT_TOKEN` nur in `.env` speichern, `TELEGRAM_ENABLED=true` setzen und in den Benutzer-Einstellungen Chat-IDs pflegen.
+- Fuer optionale Telegram-Erinnerungen `TELEGRAM_BOT_TOKEN` nur in `.env` speichern, `TELEGRAM_ENABLED=true` setzen und in den Benutzer-Einstellungen Chat-IDs pflegen.
 - Fuer automatische Wartungserinnerungen optional `COMPOSE_PROFILES=scheduler` setzen; ohne Profil startet kein Reminder-Container und der CLI-Lauf bleibt manuell.
 - QR-Codes verwenden `APP_URL` als kanonische Zielbasis; nach Domainwechsel muessen gedruckte QR-Etiketten neu erzeugt werden
-- Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen, damit interne Fallbacks keine falschen Hostnamen verwenden
-- Uploadlimit im Reverse Proxy auf mindestens 50 MB setzen. Die App erlaubt Fotos bis 20 MB je Datei; Geraeteformulare koennen Hauptfoto und Typenschildfoto gemeinsam senden.
+- Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; die gebuendelte Nginx-Konfiguration reicht eingehende Forwarded-Header an PHP weiter. Produktiv bleiben `APP_URL` und `SESSION_COOKIE_SECURE=true` Pflicht.
+- Uploadlimit im Reverse Proxy auf mindestens 50 MB setzen. Die App akzeptiert maximal 20 MB je Datei; Geraeteformulare koennen Hauptfoto und Typenschildfoto gemeinsam senden.
 - Datenbank nicht exponieren
 
 ## Release- und Deployment-Checkliste
@@ -300,7 +298,7 @@ Vor einem Rollout auf einen VPS oder firmeneigenen Docker-Host sollte lokal ausg
 bash scripts/test-local-quality.sh
 ```
 
-Das Gate nutzt den lokalen Docker-Stack, fuehrt Migrationen zweimal aus, prueft `composer lint`, `composer test`, JavaScript-Syntax, Backup-/Restore-Script-Syntax, den PWA-App-Shell-Smoke, einen HTTP-/CSRF-Smoke mit temporaeren Testdaten und `git diff --check`. Externe Zustellung fuer SMTP, Telegram und Browser-Push wird dabei nicht erzwungen; sie bleibt ein separater Zielhost-Smoke mit echten Betreiber-Secrets.
+Das Gate nutzt den lokalen Docker-Stack, fuehrt Migrationen zweimal aus, prueft `composer lint`, `composer test`, JavaScript-Syntax, Backup-/Restore-Script-Syntax, den PWA-App-Shell-Smoke, einen HTTP-/CSRF-Smoke mit temporaeren Testdaten und `git diff --check`. Externe Zustellung fuer SMTP, Telegram und Browser-Push wird dabei nicht erzwungen; Telegram und Browser-Push sind optionale Zusatzkanaele und bleiben separate Zielhost-Smokes mit echten Betreiber-Secrets.
 
 ## Healthcheck optional
 

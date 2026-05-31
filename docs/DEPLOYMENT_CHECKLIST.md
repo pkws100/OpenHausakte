@@ -2,6 +2,10 @@
 
 Diese Checkliste ist fuer manuelle Releases auf einem VPS oder einem anderen Docker-Compose-Host gedacht. Sie ersetzt keine Betriebsueberwachung und baut keine Cloud-, Cron- oder UI-Backups ein.
 
+## Live-Daten-Sperre
+
+Ein Deployment-Probelauf auf dem IONOS-/Juno-Zielhost ist mit Testdaten erlaubt. Echte Kundendaten oder produktive Live-Daten duerfen erst genutzt, importiert oder wiederhergestellt werden, wenn der lokale Release-Stand sauber eingecheckt oder getaggt ist, das lokale Qualitaets-Gate gruen ist, Zielhost-Smoke und Backup/Restore-Test bestanden sind und die Smartphone-Abnahme nach `docs/MOBILE_UPLOAD_ACCEPTANCE.md` auf iPhone und Android bestanden ist.
+
 ## 1. Erstinstallation
 
 - [ ] Repository auf dem Zielsystem bereitstellen.
@@ -76,11 +80,13 @@ docker compose exec -T app php app/bin/seed.php
 - [ ] Der Reverse Proxy muss Host und Schema korrekt weiterreichen:
   - `X-Forwarded-Proto`
   - `X-Forwarded-Host`
-- [ ] Uploadlimit im Reverse Proxy passend zu `UPLOAD_MAX_MB` setzen.
+- [ ] Uploadlimit im Reverse Proxy auf mindestens 50 MB setzen; die App akzeptiert maximal 20 MB je Datei.
 - [ ] MariaDB nicht oeffentlich exponieren; nur der Webserver-Port darf erreichbar sein.
 - [ ] Nach Domainwechsel QR-Codes neu drucken, weil gedruckte QR-Codes die zur Druckzeit konfigurierte `APP_URL` enthalten.
 
 ## 3.1 PWA und Smartphone-Installation
+
+Die vollstaendige mobile Upload-Abnahme steht in `docs/MOBILE_UPLOAD_ACCEPTANCE.md`.
 
 - [ ] App unter der oeffentlichen HTTPS-Adresse im Browser oeffnen.
 - [ ] Manifest pruefen: `/manifest.json` liefert App-Name, Start-URL und Icons.
@@ -92,8 +98,10 @@ bash scripts/smoke-pwa-shell.sh https://hausakte.example.de
 ```
 
 - [ ] Loginseite in Browser-Systemtheme Hell und Dunkel pruefen.
-- [ ] iOS: In Safari "Zum Home-Bildschirm" testen und Start aus dem Homescreen pruefen.
-- [ ] Android: Chrome-Installation testen und Start aus dem Launcher pruefen.
+- [ ] iOS: Safari-Tab, "Zum Home-Bildschirm" und Start aus dem Homescreen pruefen.
+- [ ] Android: Chrome-Tab, Chrome-Installation und Start aus dem Launcher pruefen.
+- [ ] Jeden Uploadtyp in jedem Pflichtkontext aus `docs/MOBILE_UPLOAD_ACCEPTANCE.md` pruefen: iPhone Safari-Tab, iPhone Home-Screen-PWA, Android Chrome-Tab und Android installierte PWA.
+- [ ] Kamera-Capture fuer Raumfoto, Geraete-Hauptfoto, Typenschildfoto und Scan-Upload auf iPhone und Android-Smartphone pruefen; iPad/Tablet nur als Zusatztest werten.
 - [ ] Offline-Fallback testen: App-Shell zeigt bei fehlender Verbindung die Offline-Seite; schreibende Aktionen bleiben bewusst onlinepflichtig.
 
 ## 4. Update-Ablauf

@@ -10,7 +10,7 @@ Der aktuelle MVP-Stand umfasst:
 
 - Login/Logout, Passwortaenderung, geschuetzte Routen und CSRF-Schutz
 - Benutzerverwaltung mit Admin-Vollzugriff sowie objektbezogener Manager-/Editor-/Nur-Lesen-Zuweisung
-- Einstellungen mit Passwortaenderung, Light-/Dark-Theme und Wartungsbenachrichtigungen per E-Mail, Telegram oder Browser-Push pro Benutzer
+- Einstellungen mit Passwortaenderung, Light-/Dark-Theme und Wartungsbenachrichtigungen per E-Mail; Telegram und Browser-Push sind optionale, standardmaessig deaktivierte Zusatzkanaele pro Benutzer
 - Objekt-, Raum- und Geraeteverwaltung mit Archivierung
 - Objekt-Thumbnails mit geschuetzter Auslieferung und Bildnormalisierung
 - Raumfotos, Geraete-Hauptfotos und Typenschildfotos mit geschuetzter Auslieferung und Bildnormalisierung
@@ -18,7 +18,7 @@ Der aktuelle MVP-Stand umfasst:
 - zusaetzliche Scan-Option fuer Belege/Fotos als OCR-vorbereitetes, farbig optimiertes JPEG ohne OCR-Auswertung
 - Bild-Uploads aus JPG/JPEG, PNG, WEBP und AVIF; Bilder werden intern als JPEG normalisiert
 - Geraete-Timeline, Wartungsregeln, Wartung-erledigen-Workflow, Wartungsuebersicht und Dashboard-Faelligkeiten
-- serverseitige Benachrichtigungsbasis fuer faellige und bald faellige Wartungen per E-Mail, Telegram oder Browser-Push
+- serverseitige Benachrichtigungsbasis fuer faellige und bald faellige Wartungen per E-Mail, optional Telegram und optional Browser-Push
 - automatische Timeline-Ereignisse fuer Geraeteanlage, Geraeteaenderungen, Dokumentuploads und Wartungen
 - geschuetzte QR-Codes fuer Raeume und Geraete mit Druckansicht
 - einfache globale Suche fuer aktive Objekte, Raeume und Geraete
@@ -95,7 +95,6 @@ DB_PASSWORD=change_me
 DB_ROOT_PASSWORD=change_root_me
 ADMIN_EMAIL=admin@example.local
 ADMIN_PASSWORD=change_admin_password
-UPLOAD_MAX_MB=20
 MAIL_ENABLED=false
 MAIL_HOST=
 MAIL_PORT=587
@@ -119,9 +118,10 @@ REMINDER_SCHEDULER_INTERVAL_SECONDS=86400
 `.env` darf nicht versioniert werden. Als Vorlage dient `.env.example`.
 `APP_VERSION` und `APP_BUILD` koennen pro Deployment gesetzt werden, damit lokale und VPS-Staende in der Fusszeile unterscheidbar sind.
 `APP_URL` ist die kanonische Adresse der Installation und wird fuer QR-Code-Ziele verwendet. Lokal passt z. B. `http://localhost:8080`; bei lokaler Entwicklung auf Port `8081` entsprechend `http://localhost:8081`.
+Uploadlimits sind fest konfiguriert: 20 MB je Datei in der App und 50 MB Gesamtrequest in PHP/Nginx. Reverse Proxies muessen mindestens 50 MB erlauben, damit Formulare mit mehreren erlaubten Uploadfeldern nicht vorher abbrechen.
 `MAIL_ENABLED=false` ist der sichere Standard. Zum SMTP-Test SMTP-Werte setzen, `MAIL_ENABLED=true` aktivieren und danach eine Test-E-Mail senden. Bei Fehlern kann `MAIL_ENABLED=false` wieder gesetzt werden.
-`TELEGRAM_ENABLED=false` ist ebenfalls sicherer Standard. Fuer Telegram-Erinnerungen wird ein Bot-Token in `.env` gesetzt; Benutzer speichern nur ihre numerische Chat-ID in den Einstellungen.
-`WEB_PUSH_ENABLED=false` ist der sichere Standard. Fuer Browser-Push VAPID-Keys mit `docker compose exec app php app/bin/generate-vapid-keys.php` erzeugen, Public/Private Key sowie `WEB_PUSH_SUBJECT` in `.env` setzen und erst danach aktivieren. Produktiv braucht Browser-Push HTTPS und eine korrekte `APP_URL`.
+`TELEGRAM_ENABLED=false` ist ebenfalls sicherer Standard. Telegram ist optional und nicht MVP-blockierend; fuer Telegram-Erinnerungen wird ein Bot-Token in `.env` gesetzt, Benutzer speichern nur ihre numerische Chat-ID in den Einstellungen.
+`WEB_PUSH_ENABLED=false` ist der sichere Standard. Browser-Push ist optional und nicht MVP-blockierend; fuer Browser-Push VAPID-Keys mit `docker compose exec app php app/bin/generate-vapid-keys.php` erzeugen, Public/Private Key sowie `WEB_PUSH_SUBJECT` in `.env` setzen und erst danach aktivieren. Produktiv braucht Browser-Push HTTPS und eine korrekte `APP_URL`.
 
 Die Login-Seite kann in unterstuetzten Chromium-/Android-Browsern einen Button `App installieren` anzeigen, sobald der Browser den nativen PWA-Installationsdialog anbietet. In Browsern ohne diesen programmatischen Prompt und in bereits installierter PWA-Ansicht bleibt der Button ausgeblendet. Auf iPhone und iPad erfolgt die Installation weiterhin manuell ueber das Safari-Teilen-Menue und `Zum Home-Bildschirm`.
 
@@ -152,7 +152,7 @@ OpenHausakte fuehrt keine Tracking- oder Marketing-Cookies ein. Die App nutzt te
 
 ## Wartungserinnerungen
 
-Benutzer koennen unter `Einstellungen` E-Mail-, Telegram- und Browser-Push-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und je Kanal eine Vorlaufzeit in Tagen festlegen. Admins pflegen die E-Mail-Adresse in der Benutzerverwaltung. Fuer Telegram bleibt der Bot-Token in `.env`; pro Benutzer wird nur die numerische Chat-ID gespeichert. Fuer Browser-Push bleiben die VAPID-Schluessel in `.env`; pro Benutzer werden aktive Browser-/Geraete-Subscriptions gespeichert. Nicht-Admins erhalten nur Erinnerungen fuer Objekte, die ihnen zugewiesen sind; deaktivierte Benutzer werden nicht benachrichtigt.
+Benutzer koennen unter `Einstellungen` E-Mail-Erinnerungen fuer faellige und bald faellige Wartungen aktivieren und eine Vorlaufzeit in Tagen festlegen. Admins pflegen die E-Mail-Adresse in der Benutzerverwaltung. Telegram und Browser-Push sind optionale, standardmaessig deaktivierte Zusatzkanaele fuer Betreiberinstallationen und keine Voraussetzung fuer die MVP-Abnahme. Fuer Telegram bleibt der Bot-Token in `.env`; pro Benutzer wird nur die numerische Chat-ID gespeichert. Fuer Browser-Push bleiben die VAPID-Schluessel in `.env`; pro Benutzer werden aktive Browser-/Geraete-Subscriptions gespeichert. Nicht-Admins erhalten nur Erinnerungen fuer Objekte, die ihnen zugewiesen sind; deaktivierte Benutzer werden nicht benachrichtigt.
 
 Browser-Push auf einem Geraet aktivieren:
 
@@ -311,8 +311,10 @@ Fuer einen oeffentlichen Betrieb:
 - starke Secrets in `.env` verwenden
 - Impressum und Datenschutz ueber die `LEGAL_*`-Werte in `.env` fuellen und vor oeffentlichem Betrieb pruefen
 - Datenbank nicht oeffentlich exponieren
-- Uploadlimit auch im Reverse Proxy auf mindestens 50 MB setzen, damit zwei erlaubte Foto-Uploads in einem Formular nicht vor der App abgebrochen werden
-- Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; QR-Codes verwenden trotzdem vorrangig `APP_URL`
+- Uploadlimit auch im Reverse Proxy auf mindestens 50 MB setzen, damit zwei erlaubte Foto-Uploads in einem Formular nicht vor der App abgebrochen werden; die App akzeptiert maximal 20 MB je Datei
+- Reverse Proxy sollte `X-Forwarded-Proto` und `X-Forwarded-Host` setzen; die gebuendelte Nginx-Konfiguration reicht eingehende Forwarded-Header an PHP weiter, QR-Codes verwenden trotzdem vorrangig `APP_URL`
+
+Ein technischer Deployment-Probelauf auf dem IONOS-/Juno-Zielhost ist mit Testdaten erlaubt. Echte Kundendaten oder produktive Live-Daten duerfen erst genutzt, importiert oder wiederhergestellt werden, wenn der lokale Release-Stand sauber eingecheckt oder getaggt ist, das lokale Qualitaets-Gate gruen ist, Zielhost-Smoke und Backup/Restore-Test bestanden sind und die Smartphone-Abnahme nach `docs/MOBILE_UPLOAD_ACCEPTANCE.md` auf iPhone und Android bestanden ist.
 
 Eine kompakte Release- und Deployment-Checkliste liegt unter `docs/DEPLOYMENT_CHECKLIST.md`.
 Der Ablauf fuer den kontrollierten Produktiv-Pilot auf einem echten HTTPS-Docker-Host liegt unter `docs/PRODUCTIVE_PILOT_RUNBOOK.md`.
@@ -321,4 +323,6 @@ Release-Notizen fuer den aktuellen Kandidatenstand liegen unter `docs/RELEASE_NO
 
 ## Entwicklungsstand
 
-Der aktuelle Arbeitsstand wird in `PROJECT_STATUS.md` gepflegt. Offene Aufgaben stehen in `TASKS.md`.
+Der aktuelle Arbeitsstand wird kompakt in `PROJECT_STATUS.md` gepflegt. Offene oder blockierte naechste Aufgaben stehen in `TASKS.md`; erledigte Aufgaben werden dort nicht als Historie archiviert.
+
+Die fachlichen Source-of-Truth-Dateien fuer den aktuellen Stand sind `PROJECT.md`, `FEATURES.md`, `DATABASE.md`, `SECURITY.md`, `UI_FLOW.md`, `DOCKER.md` und `FILEMAP.md`. `ACCEPTANCE_CRITERIA.md` bleibt das Abnahme-Gate, `docs/RELEASE_NOTES.md` die kompakte Aenderungs- und Release-Historie.

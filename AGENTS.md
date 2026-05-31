@@ -64,15 +64,29 @@ Vor Codeänderungen müssen gelesen werden:
 
 Nach jedem größeren Schritt muss `PROJECT_STATUS.md` aktualisiert werden:
 
-- Was wurde erledigt?
+- Was wurde erledigt oder entschieden?
 - Welche Dateien wurden geändert?
 - Welche Tests wurden ausgeführt?
 - Was fehlt noch?
 - Gibt es bekannte Fehler?
 
-### Regel 3: TASKS.md abhaken
+`PROJECT_STATUS.md` ist kein Langarchiv. Halte die Datei kompakt: aktueller Stand, letzte Änderung, offene Punkte, Risiken, Entscheidungen und letzte Prüfungen. Ausführliche Historie gehört in Git und, wenn release-relevant, in `docs/RELEASE_NOTES.md`.
 
-Erledigte Aufgaben werden in `TASKS.md` abgehakt. Unfertige Aufgaben dürfen nicht als erledigt markiert werden.
+### Regel 3: TASKS.md als offene Arbeitsliste pflegen
+
+`TASKS.md` enthält nur offene, blockierte oder bewusst als nächstes relevante Arbeit. Abgeschlossene Arbeit wird dort nicht dauerhaft als `[x]`-Archiv gepflegt. Wenn eine Aufgabe erledigt ist, wird sie aus `TASKS.md` entfernt oder durch den nächsten offenen Folgeschritt ersetzt.
+
+Der aktuelle Ist-Stand wird in den Source-of-Truth-Dokumenten gepflegt:
+
+- `PROJECT.md`
+- `FEATURES.md`
+- `DATABASE.md`
+- `SECURITY.md`
+- `UI_FLOW.md`
+- `DOCKER.md`
+- `FILEMAP.md`
+
+Abnahmestatus bleibt in `ACCEPTANCE_CRITERIA.md`. Erledigte Abnahmekriterien dürfen dort stehen bleiben; unfertige Kriterien dürfen nicht als erledigt markiert werden.
 
 ### Regel 4: Keine Scheinfertigstellung
 
@@ -178,7 +192,7 @@ Eine Aufgabe ist nur erledigt, wenn:
 - Code umgesetzt ist
 - keine offensichtlichen Fehlermeldungen auftreten
 - relevante Tests oder manuelle Prüfungen dokumentiert sind
-- `TASKS.md` aktualisiert ist
+- `TASKS.md` um erledigte Arbeit bereinigt oder um den nächsten offenen Folgeschritt aktualisiert ist
 - `PROJECT_STATUS.md` aktualisiert ist
 - keine MVP-Regeln verletzt wurden
 

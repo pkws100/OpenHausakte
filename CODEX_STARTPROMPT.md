@@ -81,14 +81,17 @@ Implementiere in sinnvoll kleinen Schritten:
 
 ## Arbeitsweise
 
-Arbeite nach `TASKS.md`.
+Arbeite nach `TASKS.md`, aber behandle diese Datei als offene Arbeitsliste, nicht als erledigte Historie.
 
 Nach jedem größeren Schritt:
 
 1. relevante Tests/Prüfungen ausführen
-2. `TASKS.md` aktualisieren
-3. `PROJECT_STATUS.md` aktualisieren
-4. bekannte Probleme dokumentieren
+2. erledigte Arbeit aus `TASKS.md` entfernen oder durch den nächsten offenen Folgeschritt ersetzen
+3. aktuelle Source-of-Truth-Doku aktualisieren, wenn sich der Ist-Stand geändert hat
+4. `PROJECT_STATUS.md` kurz aktualisieren
+5. bekannte Probleme dokumentieren
+
+Abgeschlossene Arbeit wird nicht dauerhaft als `[x]`-Archiv in `TASKS.md` gepflegt. Release-relevante Historie gehoert in `docs/RELEASE_NOTES.md`; Abnahmestatus gehoert in `ACCEPTANCE_CRITERIA.md`.
 
 ## Abnahmeregel
 

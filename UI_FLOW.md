@@ -31,18 +31,18 @@ Die Einstellungen enthalten im MVP:
 
 - Theme-Auswahl Hell/Dunkel pro Benutzer
 - Wartungs-E-Mail-Erinnerungen aktivieren/deaktivieren
-- Telegram-Erinnerungen mit Chat-ID aktivieren/deaktivieren
-- Browser-Push-Erinnerungen fuer dieses Benutzerkonto aktivieren/deaktivieren und das aktuelle Geraet registrieren
+- optionale Telegram-Erinnerungen mit Chat-ID aktivieren/deaktivieren
+- optionale Browser-Push-Erinnerungen fuer dieses Benutzerkonto aktivieren/deaktivieren und das aktuelle Geraet registrieren
 - Vorlaufzeit fuer Wartungserinnerungen je Kanal in Tagen
 - Admin-Test-E-Mail an eigene Benutzeradresse senden
-- Telegram-Testnachricht an die eigene Chat-ID senden
-- Push-Testnachricht an aktive Browser-Push-Geraete senden
+- optionale Telegram-Testnachricht an die eigene Chat-ID senden
+- optionale Push-Testnachricht an aktive Browser-Push-Geraete senden
 - Link zu Geraeten ohne aktive Wartungsregel
 - Passwort aendern
 
 Vor dem Login folgt die Login-Seite dem Systemtheme des Browsers. Nach dem Login gilt die gespeicherte Benutzerpraeferenz.
 Die E-Mail-Adresse fuer Erinnerungen wird durch Admins in der Benutzerverwaltung gepflegt. Der SMTP-Test ist eine Admin-Funktion und prueft nur die eigene Admin-Adresse.
-Der Telegram-Bot-Token wird nicht in der UI gespeichert, sondern durch den Betreiber in `.env`; die Einstellungen speichern nur die persoenliche Chat-ID. Browser-Push nutzt VAPID-Werte aus `.env` und speichert pro Benutzer nur Browser-/Geraete-Subscriptions. Die Browser-Berechtigung wird erst nach Klick auf "Push auf diesem Geraet aktivieren" angefragt. Produktiv braucht Browser-Push HTTPS. Auf iPhone und iPad funktioniert Web Push nicht im normalen Safari-Tab; die UI weist darauf hin, OpenHausakte zuerst ueber das Teilen-Menue zum Home-Bildschirm hinzuzufuegen und danach aus der installierten Web-App heraus zu aktivieren.
+Telegram und Browser-Push sind optionale, standardmaessig deaktivierte Zusatzkanaele fuer Betreiberinstallationen und keine Voraussetzung fuer die MVP-Abnahme. Der Telegram-Bot-Token wird nicht in der UI gespeichert, sondern durch den Betreiber in `.env`; die Einstellungen speichern nur die persoenliche Chat-ID. Browser-Push nutzt VAPID-Werte aus `.env` und speichert pro Benutzer nur Browser-/Geraete-Subscriptions. Die Browser-Berechtigung wird erst nach Klick auf "Push auf diesem Geraet aktivieren" angefragt. Produktiv braucht Browser-Push HTTPS. Auf iPhone und iPad funktioniert Web Push nicht im normalen Safari-Tab; die UI weist darauf hin, OpenHausakte zuerst ueber das Teilen-Menue zum Home-Bildschirm hinzuzufuegen und danach aus der installierten Web-App heraus zu aktivieren.
 
 ## Dashboard
 

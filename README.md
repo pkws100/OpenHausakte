@@ -73,6 +73,10 @@ Bitte diese Werte vor einem echten Betrieb in `.env` aendern.
 
 Nach dem Login koennen Admins unter `Benutzer` weitere Konten anlegen, globale Rollen vergeben und Objektzugriffe pflegen. Manager koennen fuer Objekte, auf denen sie selbst Objekt-Manager sind, Editor- und Nur-Lesen-Zugriffe verwalten und passende Benutzer anlegen. Es gibt keine oeffentliche Registrierung und keinen E-Mail-Passwortreset.
 
+## Optionales PK-WS-Connect-Monitoring
+
+Betreiber können OpenHausakte über einen eigenen Compose-Dienst mit einem PK-WS System Monitor verbinden. Kopplung, Freigabe und Rücknahme beschreibt die [Einrichtung für PK-WS Connect](docs/PKWS_CONNECT.md).
+
 ## Rollen und Objektzugriffe
 
 `admin` hat Vollzugriff auf alle aktiven Objekte, Benutzer, Imports und Rechte. `manager` darf neue Objekte anlegen und verwaltet nur Objekte, auf denen er explizit als Objekt-Manager zugewiesen ist. `editor` darf nur zugewiesene Objekte bearbeiten. `readonly` darf nur zugewiesene Objekte lesen, herunterladen, drucken und exportieren.

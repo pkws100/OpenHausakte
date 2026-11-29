@@ -1,0 +1,30 @@
+services:
+  pkws-connect:
+    image: pkws-connect-product:1
+    pull_policy: never
+    profiles:
+      - pkws-connect
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PKWS_CONNECT_PRODUCT: openhausakte
+      PKWS_CONNECT_CLIENT_RECEIVER_URL: ${PKWS_CONNECT_CLIENT_RECEIVER_URL:?set the HTTPS monitoring receiver}
+      PKWS_CONNECT_CLIENT_STATE_DIR: /var/lib/pkws-connect
+      PKWS_CONNECT_PRODUCT_HEALTH_FILE: /opt/pkws-connect-probe/probe.php
+    volumes:
+      - type: bind
+        source: ${PKWS_CONNECT_CLIENT_HOST_STATE_DIR:?create the private monitoring state directory}
+        target: /var/lib/pkws-connect
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./docker/pkws-connect/probe.php
+        target: /opt/pkws-connect-probe/probe.php
+        read_only: true
+        bind:
+          create_host_path: false

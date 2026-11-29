@@ -57,6 +57,10 @@ Optionaler Reminder-Container fuer Wartungsbenachrichtigungen.
 - Intervall ueber `REMINDER_SCHEDULER_INTERVAL_SECONDS` steuerbar
 - validiert das Intervall auf mindestens 60 Sekunden und versucht nach fehlgeschlagenen Laeufen nach 300 Sekunden erneut
 
+### pkws-connect
+
+Optionaler Monitoring-Dienst mit eigenem Compose-Overlay und Profil. Das lokal bereitgestellte Image läuft mit UID `10001`, einem privaten Zustandsverzeichnis und dem technischen App-Check im internen Docker-Netz. Einrichtung und Freigabe stehen in [PK-WS Connect](docs/PKWS_CONNECT.md).
+
 ## Docker Compose Zielstruktur
 
 Beispiel-Ziel:

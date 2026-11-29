@@ -30,10 +30,6 @@ Erledigte Arbeit wird nicht dauerhaft hier archiviert. Der aktuelle Produktstand
 - [ ] Serverseitigen PDF-Export fuer Geraet/Raum optional spaeter umsetzen.
 - [ ] Echte Offline-Erfassung mit Upload-Queue und spaeterer Synchronisierung nur nach stabiler Produktivlinie konzipieren.
 
-## PK-WS Connect
-
-- [ ] Optionalen Compose-Dienst in einem isolierten Docker-Teststack mit einem Entwicklungs-Empfänger koppeln. Web-Status und Empfang im System Monitor prüfen und die Installation anschließend deaktivieren.
-
 ## Tests und Qualitaet
 
 - [ ] Zusaetzliche PHPUnit-Tests fuer neue Join-, Export- und Upload-Pfade ergaenzen.

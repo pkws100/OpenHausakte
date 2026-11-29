@@ -45,9 +45,12 @@ Optional kann ein Deployment den belegten 40-stelligen Git-Commit als geschützt
 
 ## Deaktivierung
 
+Stoppen Sie den Sender zuerst. Danach kann der Deaktivierungsbefehl den lokalen Zustand sperren und aktualisieren.
+
 ```bash
-"${connect[@]}" run --rm --no-deps pkws-connect disable
 "${connect[@]}" stop pkws-connect
+"${connect[@]}" run --rm --no-deps pkws-connect disable
+"${connect[@]}" run --rm --no-deps pkws-connect status
 ```
 
 Bei dauerhafter Trennung widerrufen Sie den Schlüssel im System Monitor. Danach löscht `"${connect[@]}" run --rm --no-deps pkws-connect forget` die lokale Kopplung.

@@ -25,10 +25,19 @@ final class PkwsConnectProbeTest extends TestCase
     {
         $probe = require dirname(__DIR__, 2) . '/docker/pkws-connect/probe.php';
 
-        self::assertSame(
-            ['checks' => ['app' => $status, 'db' => 'unknown', 'reminders' => 'unknown'], 'capabilities' => ['app', 'db', 'reminders']],
-            $probe(static fn (): ?int => $response)
-        );
+        $savedDirectory = getenv('OHA_CONNECT_EVIDENCE_DIR');
+        $savedReminders = getenv('OHA_CONNECT_REMINDERS');
+        putenv('OHA_CONNECT_EVIDENCE_DIR');
+        putenv('OHA_CONNECT_REMINDERS');
+        try {
+            self::assertSame(
+                ['checks' => ['app' => $status, 'db' => 'unknown', 'reminders' => 'unknown'], 'capabilities' => ['app', 'db', 'reminders']],
+                $probe(static fn (): ?int => $response)
+            );
+        } finally {
+            putenv($savedDirectory === false ? 'OHA_CONNECT_EVIDENCE_DIR' : 'OHA_CONNECT_EVIDENCE_DIR=' . $savedDirectory);
+            putenv($savedReminders === false ? 'OHA_CONNECT_REMINDERS' : 'OHA_CONNECT_REMINDERS=' . $savedReminders);
+        }
     }
 
     public function testPrivateDatabaseAndReminderEvidenceStates(): void

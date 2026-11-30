@@ -1,4 +1,33 @@
+x-connect-evidence: &connect-evidence
+  type: bind
+  source: ${OHA_CONNECT_HOST_EVIDENCE_DIR:?Provision the private OpenHausakte evidence directory}
+  target: /var/lib/openhausakte-connect-evidence
+  bind:
+    create_host_path: false
+
 services:
+  web:
+    networks:
+      - default
+      - pkws-connect-probe
+
+  app:
+    environment:
+      OHA_CONNECT_EVIDENCE_DIR: /var/lib/openhausakte-connect-evidence
+    volumes:
+      - *connect-evidence
+    healthcheck:
+      test: ["CMD", "php", "-d", "mysqlnd.net_read_timeout=2", "app/bin/pkws-connect-db-evidence.php"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+
+  scheduler:
+    environment:
+      OHA_CONNECT_EVIDENCE_DIR: /var/lib/openhausakte-connect-evidence
+    volumes:
+      - *connect-evidence
+
   pkws-connect:
     image: pkws-connect-product:1
     pull_policy: never
@@ -13,10 +42,15 @@ services:
       - no-new-privileges:true
     environment:
       PKWS_CONNECT_PRODUCT: openhausakte
+      OHA_CONNECT_EVIDENCE_DIR: /var/lib/openhausakte-connect-evidence
+      OHA_CONNECT_REMINDERS: ${OHA_CONNECT_REMINDERS:-}
+      OHA_CONNECT_REMINDER_INTERVAL_SECONDS: ${REMINDER_SCHEDULER_INTERVAL_SECONDS:-86400}
       PKWS_CONNECT_CLIENT_RECEIVER_URL: ${PKWS_CONNECT_CLIENT_RECEIVER_URL:?set the HTTPS monitoring receiver}
       PKWS_CONNECT_CLIENT_STATE_DIR: /var/lib/pkws-connect
       PKWS_CONNECT_PRODUCT_HEALTH_FILE: /opt/pkws-connect-probe/probe.php
     volumes:
+      - <<: *connect-evidence
+        read_only: true
       - type: bind
         source: ${PKWS_CONNECT_CLIENT_HOST_STATE_DIR:?create the private monitoring state directory}
         target: /var/lib/pkws-connect
@@ -28,3 +62,11 @@ services:
         read_only: true
         bind:
           create_host_path: false
+    networks:
+      - pkws-connect-probe
+      - pkws-connect-egress
+
+networks:
+  pkws-connect-probe:
+    internal: true
+  pkws-connect-egress: {}

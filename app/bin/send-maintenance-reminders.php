@@ -5,6 +5,7 @@ declare(strict_types=1);
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 use OpenHausakte\Core\Database;
+use OpenHausakte\Core\ConnectEvidence;
 use OpenHausakte\Core\Env;
 use OpenHausakte\Core\Logger;
 use OpenHausakte\Repositories\NotificationRepository;
@@ -40,6 +41,9 @@ $remaining = $limit;
 $totalCandidates = 0;
 $totalSent = 0;
 $hadError = false;
+$recordEvidence = count($argv) === 1 && Env::get('OHA_CONNECT_EVIDENCE_DIR') !== null;
+$hadEnabledChannel = false;
+$lockContended = false;
 $channels = channelsForOption($options['channel']);
 
 echo 'OpenHausakte Wartungserinnerungen fuer ' . $today . PHP_EOL;
@@ -53,6 +57,7 @@ try {
         }
 
         $enabled = channelEnabled($channel, $mailer, $telegram, $webPush);
+        $hadEnabledChannel = $hadEnabledChannel || $enabled;
         echo PHP_EOL . 'Kanal: ' . $channel . ' (' . ($enabled ? 'aktiv' : 'global deaktiviert') . ')' . PHP_EOL;
 
         if (!$dryRun && !$enabled) {
@@ -68,6 +73,7 @@ try {
         if (!$dryRun) {
             $lockName = 'oha:reminders:' . $channel . ':' . $today;
             if (!acquireChannelLock($lockName)) {
+                $lockContended = true;
                 $hadError = true;
                 fwrite(STDERR, 'Kanal ' . $channel . " wird bereits von einem anderen Lauf verarbeitet.\n");
                 continue;
@@ -156,6 +162,9 @@ try {
         }
     }
 } catch (Throwable $throwable) {
+    if ($recordEvidence) {
+        ConnectEvidence::write('reminders', 'error');
+    }
     Logger::exception($throwable);
     fwrite(STDERR, 'Fehler: ' . $throwable->getMessage() . PHP_EOL);
     exit(1);
@@ -167,6 +176,9 @@ echo sprintf(
     $totalSent
 );
 
+if ($recordEvidence && !$lockContended) {
+    ConnectEvidence::write('reminders', $hadError ? 'error' : ($hadEnabledChannel ? 'ok' : 'not_applicable'));
+}
 exit($hadError ? 1 : 0);
 
 function parseOptions(array $argv): array

@@ -10,7 +10,7 @@ final class Database
 {
     private static ?PDO $connection = null;
 
-    public static function connection(): PDO
+    public static function connection(?int $connectTimeout = null): PDO
     {
         if (self::$connection instanceof PDO) {
             return self::$connection;
@@ -24,11 +24,15 @@ final class Database
 
         $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $database);
 
-        self::$connection = new PDO($dsn, $username, $password, [
+        $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
+        ];
+        if ($connectTimeout !== null) {
+            $options[PDO::ATTR_TIMEOUT] = $connectTimeout;
+        }
+        self::$connection = new PDO($dsn, $username, $password, $options);
 
         return self::$connection;
     }

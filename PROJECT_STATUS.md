@@ -14,6 +14,8 @@ E-Mail-Erinnerungen sind MVP-nahe serverseitig vorbereitet. Telegram und Browser
 
 ## Letzte Aenderung
 
+2026-12-17 Europe/Berlin: Lizenz auf `AGPL-3.0-or-later` festgelegt. `LICENSE` mit dem unveraenderten FSF-Text ergaenzt, `composer.json` von `MIT` auf `AGPL-3.0-or-later` umgestellt, README-Abschnitt `Lizenz` ergaenzt, Release Notes ergaenzt. `composer.lock` bleibt gueltig, weil das Lizenzfeld nicht in den Content-Hash eingeht. Keine Code-, DB-, API- oder Routen-Aenderungen; deshalb keine Tests ausgefuehrt. Entscheidung: Auftrag des Rechteinhabers, damit veraenderte Fassungen auch beim Betrieb als Netzwerkdienst offen bleiben.
+
 Der optionale Connect-Dienst meldet Anwendungsantwort, lesende
 Datenbankprüfung und den getrennten Nachweis eines regulären Erinnerungszyklus.
 Die Prüftest-Fallgruppe ist unter PHP 8.4.27 mit sechs Tests und neun Assertions

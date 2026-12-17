@@ -330,3 +330,11 @@ Release-Notizen fuer den aktuellen Kandidatenstand liegen unter `docs/RELEASE_NO
 Der aktuelle Arbeitsstand wird kompakt in `PROJECT_STATUS.md` gepflegt. Offene oder blockierte naechste Aufgaben stehen in `TASKS.md`; erledigte Aufgaben werden dort nicht als Historie archiviert.
 
 Die fachlichen Source-of-Truth-Dateien fuer den aktuellen Stand sind `PROJECT.md`, `FEATURES.md`, `DATABASE.md`, `SECURITY.md`, `UI_FLOW.md`, `DOCKER.md` und `FILEMAP.md`. `ACCEPTANCE_CRITERIA.md` bleibt das Abnahme-Gate, `docs/RELEASE_NOTES.md` die kompakte Aenderungs- und Release-Historie.
+
+## Lizenz
+
+OpenHausakte steht unter der GNU Affero General Public License, Version 3 oder spaeter (`AGPL-3.0-or-later`). Der vollstaendige Lizenztext liegt in [`LICENSE`](LICENSE).
+
+Erlaubt sind Nutzung, Aenderung, Weitergabe und kommerzieller Betrieb. Wer OpenHausakte veraendert und die veraenderte Fassung Nutzern ueber ein Netzwerk anbietet, muss diesen Nutzern den vollstaendigen Quelltext seiner Fassung unter derselben Lizenz zugaenglich machen (Abschnitt 13 der AGPL). Rechteinhaber ist Christian Pittroff.
+
+Bisher war in `composer.json` MIT angegeben, eine Lizenzdatei fehlte. Die vor diesem Wechsel veroeffentlichten Staende bleiben unter MIT erhaeltlich. Drittkomponenten behalten ihre eigenen Lizenzen; `phpmailer/phpmailer` steht unter `LGPL-2.1-only` und ist mit der AGPL vereinbar.

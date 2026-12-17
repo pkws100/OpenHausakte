@@ -2,7 +2,7 @@
   "name": "openhausakte/openhausakte",
   "description": "Mobile-first, self-hosted maintenance and inventory MVP for buildings, rooms, assets, documents, and maintenance histories.",
   "type": "project",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "require": {
     "php": "^8.3",
     "ext-curl": "*",

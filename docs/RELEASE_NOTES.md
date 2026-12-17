@@ -1,5 +1,11 @@
 # OpenHausakte Release Notes
 
+## Lizenz: AGPL-3.0-or-later
+
+Stand: 2026-12-17
+
+- OpenHausakte steht ab diesem Stand unter `AGPL-3.0-or-later`. `LICENSE` enthaelt den vollstaendigen Lizenztext, `composer.json` das SPDX-Kennzeichen. Zuvor war nur in `composer.json` MIT angegeben; fruehere Staende bleiben unter MIT erhaeltlich.
+
 ## Nach `v0.1.0-pl1-rc1` - Release-Nachtrag fuer aktuellen Arbeitsstand
 
 Stand: 2026-05-31
